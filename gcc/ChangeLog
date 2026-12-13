@@ -1,5 +1,14 @@
 2026-12-13  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* config/mips/mips.h (MOVE_MAX): 16 on the R5900.
+	(MAX_MOVE_MAX): 16.
+	* config/mips/mips.c (expand_block_move): Keep a 16-byte alignment
+	on the R5900, take any other above a word as a word; move by pieces
+	at the alignment of a word or more.
+	(output_block_move): Use lq/sq for 16 aligned bytes on the R5900.
+
+2026-12-13  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* config/mips/mips.md (type): Add vload, vstore, vxfer and vmove.
 	(mode): Add TI.
 	(movti, movti_internal): New patterns.
