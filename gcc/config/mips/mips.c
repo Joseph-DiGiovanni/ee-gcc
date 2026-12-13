@@ -226,6 +226,11 @@ const char *mips_no_mips16_string;
    set this option if such an option is used. */
 const char *mips_explicit_type_size_string;
 
+/* The -mvu0-use-vf0-vf<n> option, and the last VU0 register it lets the
+   compiler allocate (vf1 to vf<n>; none without the option).  */
+const char *mips_vu0_string;
+int mips_vu0_last;
+
 /* Whether we are generating mips16 hard float code.  In mips16 mode
    we always set TARGET_SOFT_FLOAT; this variable is nonzero if
    -msoft-float was not specified by the user, which means that we
@@ -318,7 +323,11 @@ char mips_reg_names[][8] =
  "$f16", "$f17", "$f18", "$f19", "$f20", "$f21", "$f22", "$f23",
  "$f24", "$f25", "$f26", "$f27", "$f28", "$f29", "$f30", "$f31",
  "hi",   "lo",   "accum","$fcc0","$fcc1","$fcc2","$fcc3","$fcc4",
- "$fcc5","$fcc6","$fcc7","$rap"
+ "$fcc5","$fcc6","$fcc7","$rap", "hi1", "lo1", "accum1",
+ "vf0",  "vf1",  "vf2",  "vf3",  "vf4",  "vf5",  "vf6",  "vf7",
+ "vf8",  "vf9",  "vf10", "vf11", "vf12", "vf13", "vf14", "vf15",
+ "vf16", "vf17", "vf18", "vf19", "vf20", "vf21", "vf22", "vf23",
+ "vf24", "vf25", "vf26", "vf27", "vf28", "vf29", "vf30", "vf31"
 };
 
 /* Mips software names for the registers, used to overwrite the
@@ -335,7 +344,11 @@ char mips_sw_reg_names[][8] =
   "$f16", "$f17", "$f18", "$f19", "$f20", "$f21", "$f22", "$f23",
   "$f24", "$f25", "$f26", "$f27", "$f28", "$f29", "$f30", "$f31",
   "hi",   "lo",   "accum","$fcc0","$fcc1","$fcc2","$fcc3","$fcc4",
-  "$fcc5","$fcc6","$fcc7","$rap"
+  "$fcc5","$fcc6","$fcc7","$rap", "hi1", "lo1", "accum1",
+  "vf0",  "vf1",  "vf2",  "vf3",  "vf4",  "vf5",  "vf6",  "vf7",
+  "vf8",  "vf9",  "vf10", "vf11", "vf12", "vf13", "vf14", "vf15",
+  "vf16", "vf17", "vf18", "vf19", "vf20", "vf21", "vf22", "vf23",
+  "vf24", "vf25", "vf26", "vf27", "vf28", "vf29", "vf30", "vf31"
 };
 
 /* Map hard register number to register class */
@@ -359,7 +372,16 @@ enum reg_class mips_regno_to_class[] =
   FP_REGS,	FP_REGS,	FP_REGS,	FP_REGS,
   HI_REG,	LO_REG,		HILO_REG,	ST_REGS,
   ST_REGS,	ST_REGS,	ST_REGS,	ST_REGS,
-  ST_REGS,	ST_REGS,	ST_REGS,	GR_REGS
+  ST_REGS,	ST_REGS,	ST_REGS,	GR_REGS,
+  HI1_REG,	LO1_REG,	HILO1_REG,
+  VU_REGS,	VU_REGS,	VU_REGS,	VU_REGS,
+  VU_REGS,	VU_REGS,	VU_REGS,	VU_REGS,
+  VU_REGS,	VU_REGS,	VU_REGS,	VU_REGS,
+  VU_REGS,	VU_REGS,	VU_REGS,	VU_REGS,
+  VU_REGS,	VU_REGS,	VU_REGS,	VU_REGS,
+  VU_REGS,	VU_REGS,	VU_REGS,	VU_REGS,
+  VU_REGS,	VU_REGS,	VU_REGS,	VU_REGS,
+  VU_REGS,	VU_REGS,	VU_REGS,	VU_REGS
 };
 
 /* Map register constraint character to register class.  */
@@ -4033,10 +4055,12 @@ override_options ()
   /* If both single-float and soft-float are set, then clear the one that
      was set by TARGET_DEFAULT, leaving the one that was set by the
      user.  We assume here that the specs prevent both being set by the 
-     user. */
+     user.  The 64-bit floating-point registers go with the one cleared,
+     if TARGET_DEFAULT sets them.  */
 #ifdef TARGET_DEFAULT
   if (TARGET_SINGLE_FLOAT && TARGET_SOFT_FLOAT)
-    target_flags &= ~(TARGET_DEFAULT&(MASK_SOFT_FLOAT|MASK_SINGLE_FLOAT));
+    target_flags &= ~(TARGET_DEFAULT & (MASK_SOFT_FLOAT | MASK_SINGLE_FLOAT
+					| MASK_FLOAT64));
 #endif
 
   /* Get the architectural level.  */
@@ -4237,6 +4261,8 @@ override_options ()
 	case '5':
 	  if (!strcmp (p, "5000") || !strcmp (p, "5k") || !strcmp (p, "5K"))
 	    mips_cpu = PROCESSOR_R5000;
+	  else if (!strcmp (p, "5900"))
+	    mips_cpu = PROCESSOR_R5900;
 	  break;
 
 	case '6':
@@ -4340,8 +4366,9 @@ override_options ()
      standard linker for this configuration.  */
   /* ??? This does not work when target addresses are DImode.
      This is because we are missing DImode high/lo_sum patterns.  */
-  if (TARGET_GAS && ! TARGET_MIPS16 && TARGET_SPLIT_ADDRESSES && optimize && ! flag_pic
-      && Pmode == SImode)
+  /* R5900 code is always linked by GNU ld, whatever the assembler.  */
+  if ((TARGET_GAS || TARGET_MIPS5900) && ! TARGET_MIPS16
+      && TARGET_SPLIT_ADDRESSES && optimize && ! flag_pic && Pmode == SImode)
     mips_split_addresses = 1;
   else
     mips_split_addresses = 0;
@@ -4428,6 +4455,21 @@ override_options ()
   mips_char_to_class['b'] = ALL_REGS;
   mips_char_to_class['y'] = GR_REGS;
   mips_char_to_class['z'] = ST_REGS;
+  mips_char_to_class['j'] = VU_REGS;
+  mips_char_to_class['q'] = HI1_REG;
+  mips_char_to_class['u'] = LO1_REG;
+  mips_char_to_class['v'] = HILO1_REG;
+  mips_char_to_class['w'] = MD1_REGS;
+
+  /* -mvu0-use-vf0-vf<n> lets the compiler allocate vf1 to vf<n>.  */
+  if (mips_vu0_string == 0)
+    mips_vu0_last = 0;
+  else if (! strncmp (mips_vu0_string, "vf", 2))
+    mips_vu0_last = atoi (mips_vu0_string + 2);
+  else
+    mips_vu0_last = VU_REG_NUM - 1;
+  if (mips_vu0_last > VU_REG_NUM - 1)
+    mips_vu0_last = VU_REG_NUM - 1;
 
   /* Set up array to map GCC register number to debug register number.
      Ignore the special purpose register numbers.  */
@@ -4470,6 +4512,10 @@ override_options ()
 			|| FP_REG_P (regno));
 	    }
 
+	  else if (GP_REG_P (regno) && TARGET_MIPS5900 && class == MODE_INT
+		   && (TARGET_64BIT || mode == TImode))
+	    temp = (size <= 16);
+
 	  else if (GP_REG_P (regno))
 	    temp = ((regno & 1) == 0 || size <= UNITS_PER_WORD);
 
@@ -4486,6 +4532,9 @@ override_options ()
 			|| (regno == MD_REG_FIRST
 			    && size == 2 * UNITS_PER_WORD)));
 
+	  else if (VU_REG_P (regno))
+	    temp = (mode == TImode);
+
 	  else
 	    temp = 0;
 
@@ -4495,7 +4544,8 @@ override_options ()
 
   /* Save GPR registers in word_mode sized hunks.  word_mode hasn't been
      initialized yet, so we can't use that here.  */
-  gpr_mode = TARGET_64BIT ? DImode : SImode;
+  /* The R5900's general registers are 128 bits wide: save them whole.  */
+  gpr_mode = TARGET_MIPS5900 ? TImode : TARGET_64BIT ? DImode : SImode;
 }
 
 /* On the mips16, we want to allocate $24 (T_REG) before other

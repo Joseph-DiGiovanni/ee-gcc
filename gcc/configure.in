@@ -2639,6 +2639,11 @@ changequote([,])dnl
 		tm_file="mips/elfl64.h"
 		tmake_file=mips/t-elf
 		;;
+	mips64r5900el-*-elf*)
+		tm_file="mips/r5900.h mips/elfl64.h mips/abi64.h mips/ee.h"
+		tmake_file=mips/t-ee
+		default_languages=c,c++
+		;;
 	mips64orionel-*-elf*)
 		tm_file="mips/elforion.h mips/elfl64.h libgloss.h"
 		tmake_file=mips/t-elf
@@ -3574,7 +3579,8 @@ fi
 if test x$enable_haifa = x
 then
   case $target in
-    alpha*-* | hppa*-* | powerpc*-* | rs6000-* | *sparc*-* | m32r*-*)
+    alpha*-* | hppa*-* | powerpc*-* | rs6000-* | *sparc*-* | m32r*-* \
+    | mips64r5900el-*)
       enable_haifa=yes;;
   esac
 fi
@@ -4096,12 +4102,13 @@ AC_MSG_RESULT($gcc_cv_as_instructions)
 # Figure out what language subdirectories are present.
 # Look if the user specified --enable-languages="..."; if not, use
 # the environment variable $LANGUAGES if defined. $LANGUAGES might
-# go away some day.
+# go away some day.  Otherwise build the languages the target
+# configuration names in default_languages, by default all.
 if test x"${enable_languages+set}" != xset; then
 	if test x"${LANGUAGES+set}" = xset; then
 		enable_languages="`echo ${LANGUAGES} | tr ' ' ','`"
 	else
-		enable_languages=all
+		enable_languages=${default_languages-all}
 	fi
 fi
 subdirs=

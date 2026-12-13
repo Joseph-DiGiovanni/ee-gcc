@@ -1,0 +1,2 @@
+# The ee configuration installs only what the gcc directory installs.
+INSTALL_TARGET = installdirs install-gcc

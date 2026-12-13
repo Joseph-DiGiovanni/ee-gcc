@@ -1,5 +1,42 @@
 2026-12-13  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* config/mips/ee.h, config/mips/r5900.h, config/mips/t-ee: New
+	files.
+	* config/mips/ee.h (SCCS_DIRECTIVE): Undefine.
+	* configure.in (mips64r5900el-*-elf*): New target.  Use the haifa
+	scheduler and build C and C++ by default.
+	(enable_languages): Default to default_languages if the target
+	configuration sets it.
+	* configure: Regenerate.
+	* config/mips/mips.h (PROCESSOR_R5900, MASK_MIPS5900)
+	(TARGET_MIPS5900): New.
+	(TARGET_SWITCHES): Add -m5900.
+	(TARGET_OPTIONS): Add -mvu0-use-vf0-.
+	(FIRST_PSEUDO_REGISTER, FIXED_REGISTERS, CALL_USED_REGISTERS)
+	(REG_ALLOC_ORDER, REGISTER_NAMES, DEBUG_REGISTER_NAMES): Add hi1,
+	lo1, accum1 and vf0-vf31.
+	(MD1_REG_*, VU_REG_*, HI1_REGNUM, LO1_REGNUM, HILO1_REGNUM)
+	(MD1_REG_P, VU_REG_P): New.
+	(HARD_REGNO_NREGS, CLASS_MAX_NREGS): An R5900 general register
+	holds 16 bytes of a MODE_INT mode, with -mgp32 of TImode only; a
+	VU0 register holds 16 bytes.
+	(enum reg_class, REG_CLASS_NAMES, REG_CLASS_CONTENTS): Add the R5900
+	classes.
+	(CONDITIONAL_REGISTER_USAGE): Fix vf0 and the VU0 registers past
+	-mvu0-use-vf0-vf<n>.
+	* config/mips/mips.c (mips_vu0_string, mips_vu0_last): New.
+	(mips_reg_names, mips_sw_reg_names, mips_regno_to_class): Add the
+	new registers.
+	(override_options): Accept -mcpu=r5900, map j, q, u, v, w, parse
+	-mvu0-use-vf0-.  Allow MODE_INT values up to 16 bytes in R5900
+	general registers, TImode only with -mgp32, and TImode in VU0
+	registers.  Save general registers in TImode on the R5900.  Clear
+	MASK_FLOAT64 with the floating-point option TARGET_DEFAULT set.
+	Split addresses on the R5900 also without -mgas.
+	* config/mips/mips.md (cpu): Add r5900.
+
+2026-12-13  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* config/mips/abi64.h (SETUP_INCOMING_VARARGS): Round the space for
 	single-float argument registers up.
 

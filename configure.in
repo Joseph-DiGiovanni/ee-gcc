@@ -340,6 +340,9 @@ case "${target}" in
   *-*-linux-gnu)
     target_makefile_frag="${target_makefile_frag} config/mt-linux"
     ;;
+  mips64r5900el-*-*)
+    target_makefile_frag="${target_makefile_frag} config/mt-ee"
+    ;;
 esac
 
 # If --enable-target-optspace always use -Os instead of -O2 to build
@@ -749,6 +752,11 @@ case "${target}" in
     noconfigdirs="$noconfigdirs gprof"   # same as generic mips
     target_configdirs="${target_configdirs} target-libstub target-cygmon"
    ;;
+  mips64r5900el-*-*)
+    # The ee configuration builds only the compilers, which are used
+    # with the target's own libraries.
+    noconfigdirs="$noconfigdirs gprof texinfo target-libiberty target-libio target-librx target-libstdc++ target-libg++ target-libf2c target-libchill target-libjava target-zlib target-boehm-gc target-qthreads target-libobjc"
+    ;;
   mips*-*-*)
     noconfigdirs="$noconfigdirs gprof"
     ;;

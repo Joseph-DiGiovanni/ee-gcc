@@ -1,0 +1,23 @@
+# The ee configuration builds the compilers only: no collect2, protoize
+# or gcov, and no run-time library or start files, which come with the
+# target's libraries.
+USE_COLLECT2 =
+LANGUAGES = c $(CONFIG_LANGUAGES)
+LIBGCC1 =
+LIBGCC1_TEST =
+CROSS_LIBGCC1 =
+LIBGCC =
+INSTALL_LIBGCC =
+
+# `make install' installs the preprocessor and the compilers only, as
+# PREFIX/lib/gcc-lib/ee/VERSION/cpp, cc1 and cc1plus.
+INSTALL_TARGET = install-compilers
+
+install-compilers: native cpp0$(exeext)
+	$(SHELL) $(srcdir)/../mkinstalldirs $(libsubdir)
+	-rm -f $(libsubdir)/cpp$(exeext)
+	$(INSTALL_PROGRAM) cpp0$(exeext) $(libsubdir)/cpp$(exeext)
+	for file in $(COMPILERS); do \
+	  rm -f $(libsubdir)/$$file; \
+	  $(INSTALL_PROGRAM) $$file $(libsubdir)/$$file; \
+	done

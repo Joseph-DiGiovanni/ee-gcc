@@ -1,0 +1,58 @@
+/* Definitions of target machine for GNU compiler.
+   The PlayStation 2's Emotion Engine (MIPS R5900), ELF.
+   Copyright (C) 2026 Free Software Foundation, Inc.
+
+This file is part of GNU CC.
+
+GNU CC is free software; you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation; either version 2, or (at your option)
+any later version.
+
+GNU CC is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with GNU CC; see the file COPYING.  If not, write to
+the Free Software Foundation, 59 Temple Place - Suite 330,
+Boston, MA 02111-1307, USA.  */
+
+/* For compatibility with SN Systems' GCC 2.95.3, cpp does not know
+   #sccs: like any unknown directive it is passed through.  */
+#undef SCCS_DIRECTIVE
+
+/* What `-version' lists as enabled without options: -mlong64
+   -msplit-addresses -mgas -mfp64 -mgp64 -msingle-float -m5900.  */
+#undef TARGET_DEFAULT
+#define TARGET_DEFAULT (MASK_FLOAT64 | MASK_64BIT | MASK_SINGLE_FLOAT	\
+			| MASK_MIPS5900 | MASK_SPLIT_ADDR | MASK_GAS)
+
+/* long is 64 bits, long long 128 (a TImode register), pointers 32.  */
+#undef LONG_LONG_TYPE_SIZE
+#define LONG_LONG_TYPE_SIZE 128
+#undef MAX_LONG_TYPE_SIZE
+#define MAX_LONG_TYPE_SIZE 128
+#undef Pmode
+#define Pmode SImode
+#undef POINTER_SIZE
+#define POINTER_SIZE 32
+#undef POINTER_BOUNDARY
+#define POINTER_BOUNDARY 32
+
+/* 128-bit values are aligned on 16 bytes, and so is the stack.  */
+#undef BIGGEST_ALIGNMENT
+#define BIGGEST_ALIGNMENT 128
+#undef STACK_BOUNDARY
+#define STACK_BOUNDARY 128
+#undef MIPS_STACK_ALIGN
+#define MIPS_STACK_ALIGN(LOC) (((LOC) + 15) & ~15)
+
+/* Arguments on the stack take doubleword slots also with -mgp32.  */
+#undef PARM_BOUNDARY
+#define PARM_BOUNDARY 64
+
+/* Functions start on 8 bytes (`.align 3').  */
+#undef FUNCTION_BOUNDARY
+#define FUNCTION_BOUNDARY 64

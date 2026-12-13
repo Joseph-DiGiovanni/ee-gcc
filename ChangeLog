@@ -1,5 +1,12 @@
 2026-12-13  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* config.sub (ee): New alias for mips64r5900el-sn-elf.
+	(mips64r5900el): New cpu.
+	* configure.in (mips64r5900el-*-*): Do not configure texinfo, gprof
+	and the target libraries.  Use config/mt-ee.
+
+2026-12-13  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* configure (cflags_given): New variable.  Unless CFLAGS was given,
 	add the options current compilers need for these sources that the
 	host compiler takes.  Take CC naming gcc with options as gcc.
