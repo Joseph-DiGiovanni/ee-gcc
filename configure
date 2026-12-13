@@ -824,6 +824,10 @@ t loop
   rm -f Makefile.cc
 fi
 
+# Remember whether CFLAGS was given: if not, it gets the options below
+# that current compilers need for these sources.
+cflags_given=${CFLAGS}
+
 if [ -z "${CXX}" ] && [ -r Makefile ]; then
   sed -n -e ':loop
 /\\$/ N
@@ -1031,7 +1035,7 @@ else
       # Here CC is set but CFLAGS is not.  Use a quick hack to use -O2 if CC
       # is set to a version of gcc.
       case "${CC}" in
-      *gcc)
+      *gcc | *gcc\ *)
 	echo 'void f(){}' > conftest.c
 	if test -z "`${CC} -g -c conftest.c 2>&1`"; then
 	  CFLAGS=${CFLAGS-"-g -O2"}
@@ -1049,6 +1053,24 @@ else
   CXX=${CXX-"c++"}
   CFLAGS=${CFLAGS-"-g"}
   CXXFLAGS=${CXXFLAGS-"-g -O2"}
+fi
+
+# Current versions of GCC no longer compile these sources as the
+# compilers of their time did: they default to a later C standard, no
+# longer merge the tentative definitions of a variable in several
+# files, and optimize on assumptions the code does not meet (type-based
+# aliasing, no signed overflow, a block-local variable whose address is
+# kept being dead after its block).  Unless CFLAGS was given, use each
+# option for this that the host compiler takes.
+if [ -z "${cflags_given}" ]; then
+  echo 'int x;' > conftest.c
+  for flag in -std=gnu89 -fcommon -fno-strict-aliasing -fwrapv \
+	      -fstack-reuse=none -w; do
+    if ${CC} ${CFLAGS} ${flag} -c conftest.c > /dev/null 2>&1; then
+      CFLAGS="${CFLAGS} ${flag}"
+    fi
+  done
+  rm -f conftest*
 fi
 
 export CC

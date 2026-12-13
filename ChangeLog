@@ -1,3 +1,9 @@
+2026-12-13  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
+	* configure (cflags_given): New variable.  Unless CFLAGS was given,
+	add the options current compilers need for these sources that the
+	host compiler takes.  Take CC naming gcc with options as gcc.
+
 Fri Mar 16 12:46:19 GMT 2001 Bernd Schmidt  (bernds@redhat.com)
 
 	* gcc-2.95.3 Released.
