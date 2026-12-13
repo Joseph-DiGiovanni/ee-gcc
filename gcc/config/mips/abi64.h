@@ -161,7 +161,7 @@ extern struct rtx_def *mips_function_value ();
 	      if (! TARGET_SINGLE_FLOAT)				\
 	        off &= ~ 7;						\
 	      if (! TARGET_FLOAT64 || TARGET_SINGLE_FLOAT)		\
-		off -= (mips_save_fp_regs / 2) * size;			\
+		off -= ((mips_save_fp_regs + 1) / 2) * size;		\
 	      else							\
 		off -= mips_save_fp_regs * size;			\
 	      for (i = 0; i < mips_save_fp_regs; i++)			\

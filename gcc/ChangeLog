@@ -1,5 +1,10 @@
 2026-12-13  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* config/mips/abi64.h (SETUP_INCOMING_VARARGS): Round the space for
+	single-float argument registers up.
+
+2026-12-13  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* Makefile.in (all.cross): Depend on $(GCC_PASSES).
 
 2026-12-13  Joseph DiGiovanni  <good.yard7176@jdigi.net>
