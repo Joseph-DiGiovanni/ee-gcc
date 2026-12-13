@@ -1,5 +1,10 @@
 2026-12-13  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* config/mips/mips.c (simple_memory_operand): Accept a small
+	symbol (SYMBOL_REF_FLAG); reject a symbol plus an offset.
+
+2026-12-13  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* config/mips/ee.h (RETURN_IN_MEMORY): Define.
 
 2026-12-13  Joseph DiGiovanni  <good.yard7176@jdigi.net>

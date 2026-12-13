@@ -766,41 +766,17 @@ simple_memory_operand (op, mode)
       else
 	return 0;
 
-#if 0
-      /* We used to allow small symbol refs here (ie, stuff in .sdata
-	 or .sbss), but this causes some bugs in G++.  Also, it won't
-	 interfere if the MIPS linker rewrites the store instruction
-	 because the function is PIC.  */
-
-    case LABEL_REF:		/* never gp relative */
-      break;
-
+    /* A symbol plus an offset takes two instructions, even in .sdata
+       or .sbss.  */
     case CONST:
-      /* If -G 0, we can never have a GP relative memory operation.
-	 Also, save some time if not optimizing.  */
-      if (!TARGET_GP_OPT)
-	return 0;
+    case LABEL_REF:
+      return 0;
 
-      {
-	rtx offset = const0_rtx;
-	addr = eliminate_constant_term (XEXP (addr, 0), &offset);
-	if (GET_CODE (op) != SYMBOL_REF)
-	  return 0;
-
-	/* let's be paranoid.... */
-	if (! SMALL_INT (offset))
-	  return 0;
-      }
-
-      /* fall through */
-
+    /* A small symbol (in .sdata or .sbss) takes one.  */
     case SYMBOL_REF:
-      return SYMBOL_REF_FLAG (addr);
-#endif
+      if (! TARGET_MIPS16)
+	return SYMBOL_REF_FLAG (addr);
 
-      /* This SYMBOL_REF case is for the mips16.  If the above case is
-         reenabled, this one should be merged in.  */
-    case SYMBOL_REF:
       /* References to the constant pool on the mips16 use a small
          offset if the function is small.  The only time we care about
          getting this right is during delayed branch scheduling, so
