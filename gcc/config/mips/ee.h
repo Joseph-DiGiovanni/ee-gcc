@@ -57,6 +57,14 @@ Boston, MA 02111-1307, USA.  */
 #undef FUNCTION_BOUNDARY
 #define FUNCTION_BOUNDARY 64
 
+/* Values in BLKmode wider than a word are returned in memory; a 128-bit
+   integer and the complex modes come back in registers.  */
+#undef RETURN_IN_MEMORY
+#define RETURN_IN_MEMORY(TYPE)						\
+  ((TYPE_MODE (TYPE) == BLKmode						\
+    && (unsigned HOST_WIDE_INT) int_size_in_bytes (TYPE) > UNITS_PER_WORD) \
+   || (unsigned HOST_WIDE_INT) int_size_in_bytes (TYPE) > 2 * UNITS_PER_WORD)
+
 /* A 128-bit integer is one .octa of its low 64 bits in hex; the
    assembler extends it with zeros.  */
 #define ASM_OUTPUT_QUADRUPLE_INT(STREAM,VALUE)				\
