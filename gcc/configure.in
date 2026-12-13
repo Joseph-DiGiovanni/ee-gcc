@@ -342,6 +342,16 @@ AC_PROG_RANLIB
 AC_PROG_YACC
 EGCS_PROG_INSTALL
 
+# Build the info files only if makeinfo is installed.
+AC_CHECK_PROG(have_makeinfo, makeinfo, yes, no)
+if test x$have_makeinfo = xyes; then
+  BUILD_INFO=info
+else
+  AC_MSG_WARN([makeinfo is missing: the info files will not be built.])
+  BUILD_INFO=
+fi
+AC_SUBST(BUILD_INFO)
+
 AC_HEADER_STDC
 AC_HEADER_TIME
 GCC_HEADER_STRING
