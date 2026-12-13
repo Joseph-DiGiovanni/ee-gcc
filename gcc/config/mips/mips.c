@@ -2070,6 +2070,74 @@ mips_move_1word (operands, insn, unsignedp)
 }
 
 
+/* Return the instructions for a 128-bit move on the R5900: OPERANDS[0]
+   and OPERANDS[1] are a general register, a VU0 register, memory or (into
+   a general register) a constant.  A constant is at most 64 bits (the
+   host's two words); its upper 64 bits are zero except for a small
+   negative one.  */
+
+const char *
+mips_move_ti (operands, insn)
+     rtx operands[];
+     rtx insn ATTRIBUTE_UNUSED;
+{
+  rtx op0 = operands[0], op1 = operands[1];
+
+  if (GET_CODE (op0) == REG && GP_REG_P (REGNO (op0)))
+    {
+      if (GET_CODE (op1) == REG && GP_REG_P (REGNO (op1)))
+	return "por %0,$0,%1";
+      if (GET_CODE (op1) == REG && VU_REG_P (REGNO (op1)))
+	return "qmfc2 %0, %1";
+      if (GET_CODE (op1) == MEM)
+	return "lq %0,%1";
+      if (op1 == const0_rtx)
+	return "por %0,$0,$0";
+      if (GET_CODE (op1) == CONST_INT)
+	{
+	  HOST_WIDE_INT v = INTVAL (op1);
+
+	  if (v < 0 && v > -0x10000)
+	    return "dli\t%0,%1\n\tpcpyld\t%0,%0,$0\n\tdli\t%0,%1";
+	  if (v >= 0 && v < 0x10000)
+	    return "por\t%0,$0,$0\n\tli\t%0,%1 \t\t\t# ori";
+	  if ((v & 0xffff) == 0
+	      && ((v & ~(HOST_WIDE_INT) 0x7fffffff) == 0
+		  || (v & ~(HOST_WIDE_INT) 0x7fffffff)
+		     == ~(HOST_WIDE_INT) 0x7fffffff))
+	    return "por\t%0,$0,$0\n\tli\t%0,%1 \t\t\t# lui";
+	}
+      if (GET_CODE (op1) == CONST_DOUBLE)
+	{
+	  operands[2] = GEN_INT (CONST_DOUBLE_HIGH (op1));
+	  operands[3] = GEN_INT (CONST_DOUBLE_LOW (op1));
+	  return "dli\t%0,%X2\n\tpcpyld\t%0,%0,$0\n\tdli\t%0,%X3";
+	}
+      return "por\t%0,$0,$0\n\tdli\t%0,%X1 \t\t\t# general li macro";
+    }
+
+  if (GET_CODE (op0) == REG && VU_REG_P (REGNO (op0)))
+    {
+      if (GET_CODE (op1) == REG && GP_REG_P (REGNO (op1)))
+	return "qmtc2 %1, %0";
+      if (GET_CODE (op1) == REG && VU_REG_P (REGNO (op1)))
+	return "vmove %0,%1";
+      if (GET_CODE (op1) == MEM)
+	return "lqc2 %0,%1";
+    }
+
+  if (GET_CODE (op0) == MEM && GET_CODE (op1) == REG)
+    {
+      if (GP_REG_P (REGNO (op1)))
+	return "sq %1,%0";
+      if (VU_REG_P (REGNO (op1)))
+	return "sqc2 %1,%0";
+    }
+
+  abort_with_insn (insn, "Bad move");
+  return 0;
+}
+
 /* Return the appropriate instructions to move 2 words */
 
 const char *
@@ -3703,6 +3771,12 @@ function_arg_advance (cum, mode, type, named)
       cum->arg_words += (TARGET_64BIT ? 1 : 2);
       break;
 
+    case TImode:
+      /* An R5900 general register holds 128 bits.  */
+      cum->gp_reg_found = 1;
+      cum->arg_words += (TARGET_MIPS5900 ? 1 : 2);
+      break;
+
     case QImode:
     case HImode:
     case SImode:
@@ -3823,6 +3897,13 @@ function_arg (cum, mode, type, named)
       if (! TARGET_64BIT)
 	cum->arg_words += (cum->arg_words & 1);
       regbase = GP_ARG_FIRST;
+      break;
+
+    case TImode:
+      if (! TARGET_MIPS5900)
+	abort ();
+      regbase = GP_ARG_FIRST;
+      break;
     }
 
   if (*arg_words >= MAX_ARGS_IN_REGISTERS)
@@ -4901,6 +4982,11 @@ print_operand (file, op, letter)
 
   else if (letter == 'X' && GET_CODE(op) == CONST_INT)
     fprintf (file, HOST_WIDE_INT_PRINT_HEX, INTVAL (op));
+
+  else if (letter == 'X' && GET_CODE (op) == CONST_DOUBLE
+	   && GET_MODE (op) == VOIDmode)
+    fprintf (file, HOST_WIDE_INT_PRINT_DOUBLE_HEX,
+	     CONST_DOUBLE_HIGH (op), CONST_DOUBLE_LOW (op));
 
   else if (letter == 'd' && GET_CODE(op) == CONST_INT)
     fprintf (file, HOST_WIDE_INT_PRINT_DEC, (INTVAL(op)));
@@ -7148,6 +7234,10 @@ function_arg_pass_by_reference (cum, mode, type, named)
 
   /* ??? How should SCmode be handled?  */
   if (type == NULL_TREE || mode == DImode || mode == DFmode)
+    return 0;
+
+  /* An R5900 general register holds a 128-bit argument.  */
+  if (mode == TImode && TARGET_MIPS5900)
     return 0;
 
   size = int_size_in_bytes (type);

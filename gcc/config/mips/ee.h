@@ -56,3 +56,15 @@ Boston, MA 02111-1307, USA.  */
 /* Functions start on 8 bytes (`.align 3').  */
 #undef FUNCTION_BOUNDARY
 #define FUNCTION_BOUNDARY 64
+
+/* A 128-bit integer is one .octa of its low 64 bits in hex; the
+   assembler extends it with zeros.  */
+#define ASM_OUTPUT_QUADRUPLE_INT(STREAM,VALUE)				\
+  do {									\
+    fprintf (STREAM, "\t.octa\t");					\
+    if (GET_CODE (VALUE) == CONST_INT)					\
+      print_operand (STREAM, VALUE, 'X');				\
+    else								\
+      output_addr_const (STREAM, VALUE);				\
+    fprintf (STREAM, "\n");						\
+  } while (0)

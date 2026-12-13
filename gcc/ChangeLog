@@ -1,5 +1,20 @@
 2026-12-13  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* config/mips/mips.md (type): Add vload, vstore, vxfer and vmove.
+	(mode): Add TI.
+	(movti, movti_internal): New patterns.
+	* config/mips/mips.c (mips_move_ti): New function.
+	(print_operand): Print a VOIDmode CONST_DOUBLE with %X.
+	(function_arg_advance, function_arg): Pass TImode in one general
+	register on the R5900.
+	(function_arg_pass_by_reference): Not TImode on the R5900.
+	* config/mips/mips.h (mips_move_ti): Declare.
+	(MIPS_TI_ADDRESS_MODE_P): New.
+	(GO_IF_LEGITIMATE_ADDRESS): Only a register plus offset for it.
+	* config/mips/ee.h (ASM_OUTPUT_QUADRUPLE_INT): Define.
+
+2026-12-13  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* config/mips/ee.h, config/mips/r5900.h, config/mips/t-ee: New
 	files.
 	* config/mips/ee.h (SCCS_DIRECTIVE): Undefine.

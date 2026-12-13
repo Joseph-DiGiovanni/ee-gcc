@@ -209,6 +209,7 @@ extern int		mips_check_split ();
 extern char	       *mips_fill_delay_slot ();
 extern const char       *mips_move_1word ();
 extern const char       *mips_move_2words ();
+extern const char       *mips_move_ti ();
 extern void		mips_output_double ();
 extern int		mips_output_external ();
 extern void		mips_output_float ();
@@ -2931,6 +2932,9 @@ typedef struct mips_args {
 #define GO_DEBUG_RTX(x)
 #endif
 
+/* Nonzero if a MODE memory reference must be a register plus offset.  */
+#define MIPS_TI_ADDRESS_MODE_P(MODE) (TARGET_MIPS5900 && (MODE) == TImode)
+
 #define GO_IF_LEGITIMATE_ADDRESS(MODE, X, ADDR)				\
 {									\
   register rtx xinsn = (X);						\
@@ -2947,12 +2951,15 @@ typedef struct mips_args {
   if (GET_CODE (xinsn) == REG && REG_MODE_OK_FOR_BASE_P (xinsn, MODE))	\
     goto ADDR;								\
 									\
+  /* lq, sq, lqc2 and sqc2 take only a register and an offset.  */	\
   if (CONSTANT_ADDRESS_P (xinsn)					\
+      && ! MIPS_TI_ADDRESS_MODE_P (MODE)				\
       && ! (mips_split_addresses && mips_check_split (xinsn, MODE))	\
       && (! TARGET_MIPS16 || mips16_constant (xinsn, MODE, 1, 0)))	\
     goto ADDR;								\
 									\
-  if (GET_CODE (xinsn) == LO_SUM && mips_split_addresses)		\
+  if (GET_CODE (xinsn) == LO_SUM && mips_split_addresses		\
+      && ! MIPS_TI_ADDRESS_MODE_P (MODE))				\
     {									\
       register rtx xlow0 = XEXP (xinsn, 0);				\
       register rtx xlow1 = XEXP (xinsn, 1);				\
@@ -3005,6 +3012,7 @@ typedef struct mips_args {
           /* ??? Reject combining an address with a register for the MIPS  \
 	     64 bit ABI, because the SGI assembler can not handle this.  */ \
 	  if (!TARGET_DEBUG_A_MODE					\
+	      && ! MIPS_TI_ADDRESS_MODE_P (MODE)			\
 	      && (mips_abi == ABI_32					\
 		  || mips_abi == ABI_O64				\
 		  || mips_abi == ABI_EABI)				\

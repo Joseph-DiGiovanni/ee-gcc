@@ -56,15 +56,19 @@
 ;; fcmp		floating point compare
 ;; fcvt		floating point convert
 ;; fsqrt	floating point square root
+;; vload	load of a VU0 register (lqc2)
+;; vstore	store of a VU0 register (sqc2)
+;; vxfer	transfer between a general and a VU0 register (qmtc2, qmfc2)
+;; vmove	move between VU0 registers
 ;; multi	multiword sequence (or user asm statements)
 ;; nop		no operation
 
 (define_attr "type"
-  "unknown,branch,jump,call,load,store,move,xfer,hilo,arith,darith,imul,idiv,icmp,fadd,fmul,fmadd,fdiv,fabs,fneg,fcmp,fcvt,fsqrt,multi,nop"
+  "unknown,branch,jump,call,load,store,move,xfer,hilo,arith,darith,imul,idiv,icmp,fadd,fmul,fmadd,fdiv,fabs,fneg,fcmp,fcvt,fsqrt,vload,vstore,vxfer,vmove,multi,nop"
   (const_string "unknown"))
 
 ;; Main data type used by the insn
-(define_attr "mode" "unknown,none,QI,HI,SI,DI,SF,DF,FPSW" (const_string "unknown"))
+(define_attr "mode" "unknown,none,QI,HI,SI,DI,TI,SF,DF,FPSW" (const_string "unknown"))
 
 ;; # instructions (4 bytes each)
 (define_attr "length" "" (const_int 1))
@@ -4774,6 +4778,39 @@ move\\t%0,%z4\\n\\
 ;; Unlike most other insns, the move insns can't be split with
 ;; different predicates, because register spilling and other parts of
 ;; the compiler, have memoized the insn number already.
+
+(define_expand "movti"
+  [(set (match_operand:TI 0 "nonimmediate_operand" "")
+	(match_operand:TI 1 "general_operand" ""))]
+  "TARGET_MIPS5900"
+  "
+{
+  if ((reload_in_progress | reload_completed) == 0
+      && !register_operand (operands[0], TImode)
+      && !register_operand (operands[1], TImode)
+      && operands[1] != const0_rtx)
+    {
+      rtx temp = force_reg (TImode, operands[1]);
+      emit_move_insn (operands[0], temp);
+      DONE;
+    }
+}")
+
+;; The constants: zero, 16 bits unsigned (ori), the upper half of a word
+;; (lui), anything else (a 64-bit li macro), a negative 16-bit value
+;; (copied into the upper doubleword with pcpyld) or a constant wider
+;; than a HOST_WIDE_INT (high doubleword, pcpyld, low doubleword).
+(define_insn "movti_internal"
+  [(set (match_operand:TI 0 "nonimmediate_operand" "=d,j,j,d,d,d,R,m,j,j,R,m,d,d,d,d,d")
+	(match_operand:TI 1 "general_operand" "d,j,d,j,R,m,d,d,R,m,j,j,J,K,L,M,NF"))]
+  "TARGET_MIPS5900
+   && (register_operand (operands[0], TImode)
+       || register_operand (operands[1], TImode)
+       || operands[1] == const0_rtx)"
+  "* return mips_move_ti (operands, insn);"
+  [(set_attr "type"	"move,vmove,vxfer,vxfer,load,load,store,store,vload,vload,vstore,vstore,arith,arith,arith,arith,arith")
+   (set_attr "mode"	"TI")
+   (set_attr "length"	"1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,8,15")])
 
 (define_expand "movdi"
   [(set (match_operand:DI 0 "nonimmediate_operand" "")
