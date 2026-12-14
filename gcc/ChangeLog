@@ -1,5 +1,10 @@
 2026-12-13  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* config/mips/mips.c (override_options): Allow -mint64 and
+	-mlong64 with -mips1 and -mips2 (Gavin Romig-Koch, 1999-03-16).
+
+2026-12-13  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* function.c (assign_parms): Locate a parameter that arrives on
 	the stack, and make its stack slot, in its promoted mode
 	(Andreas Schwab, 1999-03-27).
