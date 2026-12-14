@@ -1,5 +1,11 @@
 2026-12-13  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* tree.c (cp_build_qualified_type): If we're asking for the
+	same quals we already have, just return (from Jason Merrill's
+	change of 1999-08-25).
+
+2026-12-13  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	From Mark Mitchell's change of 1999-05-25:
 	* pt.c (tsubst_expr, case ASM_STMT): Don't tsubst into
 	ASM_CV_QUAL.
