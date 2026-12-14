@@ -1,5 +1,11 @@
 2026-12-13  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* function.c (assign_stack_temp_for_type): Round the size of a
+	BLKmode slot to the alignment in bytes, not bits (Jeff Law,
+	1999-09-07).
+
+2026-12-13  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* config/mips/r5900.h (FUNCTION_BOUNDARY, LOOP_ALIGN)
 	(LABEL_ALIGN_AFTER_BARRIER, ASM_OUTPUT_MAX_SKIP_ALIGN)
 	(FUNCTION_ALIGN_MAX_SKIP, ASM_OUTPUT_ALIGNED_LOCAL)
