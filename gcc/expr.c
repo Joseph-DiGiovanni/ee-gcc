@@ -6969,7 +6969,9 @@ expand_expr (exp, target, tmode, modifier)
 				       TREE_OPERAND (exp, 1)));
 
 	  /* Deal with the case where we can't negate the constant
-	     in TYPE.  */
+	     in TYPE.  If TYPE has no signed version (a pointer in C++,
+	     whose signed_type gives TYPE back), leave the constant alone
+	     and expand_binop will negate it.  */
 	  if (TREE_UNSIGNED (type) || TREE_OVERFLOW (negated))
 	    {
 	      tree newtype = signed_type (type);
@@ -6977,7 +6979,7 @@ expand_expr (exp, target, tmode, modifier)
 	      tree newop1 = convert (newtype, TREE_OPERAND (exp, 1));
 	      tree newneg = fold (build1 (NEGATE_EXPR, newtype, newop1));
 
-	      if (! TREE_OVERFLOW (newneg))
+	      if (! TREE_UNSIGNED (newtype) && ! TREE_OVERFLOW (newneg))
 		return expand_expr (convert (type, 
 					     build (PLUS_EXPR, newtype,
 						    newop0, newneg)),

@@ -1,5 +1,10 @@
 2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* expr.c (expand_expr, case MINUS_EXPR): If the type has no
+	signed version, leave the constant to expand_binop.
+
+2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* config/mips/mips.c (simple_memory_operand): On the R5900,
 	accept a small symbol but with -membedded-data; reject a symbol
 	plus an offset.
