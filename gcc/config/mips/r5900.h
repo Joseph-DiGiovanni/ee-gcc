@@ -23,3 +23,7 @@ Boston, MA 02111-1307, USA.  */
 
 #undef CPP_PREDEFINES
 #define CPP_PREDEFINES "-Dmips -DMIPSEL -DR5900 -D_mips -D_MIPSEL -D_R5900"
+
+/* The extended profile header counts ten words, for compatibility
+   with GNU 2.9-ee-991111b and 2.9-ee-991111-01.  */
+#define PROFILE_EXTENDED_WORDS 10

@@ -1,5 +1,11 @@
 2026-12-13  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* final.c (PROFILE_EXTENDED_WORDS): New, default 11.
+	(end_final): Use it.
+	* config/mips/r5900.h (PROFILE_EXTENDED_WORDS): Define as 10.
+
+2026-12-13  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* cpplib.c, cpplib.h, cpphash.c, cpphash.h, cppalloc.c,
 	cpperror.c, cppexp.c, cppfiles.c, cppmain.c: Go back to the
 	versions of 1999-01-26.

@@ -117,6 +117,12 @@ Boston, MA 02111-1307, USA.  */
 #define CC_STATUS_INIT
 #endif
 
+/* The number of words the extended structure of the profile header
+   counts.  */
+#ifndef PROFILE_EXTENDED_WORDS
+#define PROFILE_EXTENDED_WORDS 11
+#endif
+
 /* How to start an assembler comment.  */
 #ifndef ASM_COMMENT_START
 #define ASM_COMMENT_START ";#"
@@ -413,7 +419,8 @@ end_final (filename)
 	assemble_integer (const0_rtx, pointer_bytes, 1);
 
       /* byte count for extended structure.  */
-      assemble_integer (GEN_INT (11 * UNITS_PER_WORD), long_bytes, 1);
+      assemble_integer (GEN_INT (PROFILE_EXTENDED_WORDS * UNITS_PER_WORD),
+			long_bytes, 1);
 
       /* address of function name table */
       if (profile_block_flag)
