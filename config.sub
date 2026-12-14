@@ -189,6 +189,9 @@ case $basic_machine in
 	mips64vr5000 | mips64vr5000el) # EGCS LOCAL ian/vr5000
 		basic_machine=$basic_machine-unknown
 		;;
+	mips64r5900 | mips64r5900el)
+		basic_machine=$basic_machine-unknown
+		;;
 	mips16)
 		basic_machine=$basic_machine-unknown
 		;;
@@ -234,6 +237,8 @@ case $basic_machine in
 	mips64vr4300-* | mips64vr4300el-*) # EGCS LOCAL jsmith/vr4300
 		;;
 	mips64vr4100-* | mips64vr4100el-*) # EGCS LOCAL jsmith/vr4100
+		;;
+	mips64r5900-* | mips64r5900el-*)
 		;;
 	mips16-*) # EGCS LOCAL krk/mips16
 		;;
@@ -533,6 +538,10 @@ case $basic_machine in
 		;;
 	miniframe)
 		basic_machine=m68000-convergent
+		;;
+	ee)
+		basic_machine=mips64r5900el-scei
+		os=-elf
 		;;
 	mipsel*-linux*)
 		basic_machine=mipsel-unknown

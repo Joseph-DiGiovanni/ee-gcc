@@ -1,5 +1,12 @@
 2026-12-13  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* config.sub (ee): New alias for mips64r5900el-scei-elf.
+	(mips64r5900, mips64r5900el): Accept.
+	* configure.in (mips64r5900*-*-*): Configure no target libraries
+	or programs, and no gprof, texinfo or etc.
+
+2026-12-13  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* configure: Build with -std=gnu89 -fcommon -fno-strict-aliasing
 	-fwrapv -w and -O1 -g -fno-inline when CFLAGS is not given and
 	CC is GCC 4 or later.

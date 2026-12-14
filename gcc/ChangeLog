@@ -1,3 +1,19 @@
+2026-12-13  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
+	* configure.in (mips64r5900el-*-elf*): New target.  Build C and
+	C++ unless --enable-languages is given; GNU as unless
+	--without-gnu-as.
+	(--enable-c-cpplib): Act on it once the target is known.  The
+	default for mips64r5900*.
+	(enable_haifa): Default to yes for mips64r5900* too.
+	* configure: Regenerate.
+	* config/mips/r5900.h: New file.
+	* config/mips/t-r5900: New file.
+	* Makefile.in (BUILD_INFO, INSTALL_INFO): New.
+	(doc, install-normal): Use them.
+	(installdirs): Do not make assertdir.
+	(install-assert-h): Make it.
+
 Mon Mar 15 12:39:38 1999  Nick Clifton  <nickc@cygnus.com>
 
 	* config/m32r/m32r.c (init_idents): New function.  Initialise

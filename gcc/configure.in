@@ -191,16 +191,12 @@ if test x$enable_cpplib != xno; then
   cpp_main=cppmain
 fi)
 
-# Link cpplib into the compiler proper, for C/C++/ObjC.
+# Link cpplib into the compiler proper, for C/C++/ObjC (below, once the
+# target is known).
 AC_ARG_ENABLE(c-cpplib,
 [  --enable-c-cpplib       link cpplib directly into C and C++ compilers
-                          (implies --enable-cpplib).],
-if test x$enable_c_cpplib != xno; then
-  extra_c_objs="${extra_c_objs} libcpp.a"
-  extra_cxx_objs="${extra_cxx_objs} ../libcpp.a"
-  extra_c_flags="${extra_c_flags} -DUSE_CPPLIB=1"
-  cpp_main=cppmain
-fi)
+                          (implies --enable-cpplib; the default for the
+                          EE target).])
 
 # Enable Multibyte Characters for C/C++
 AC_ARG_ENABLE(c-mbchar,
@@ -2546,6 +2542,18 @@ changequote([,])dnl
 		tm_file="mips/elfl64.h libgloss.h"
 		tmake_file=mips/t-ecoff
 		;;
+	mips64r5900el-*-elf*)
+		tm_file="mips/r5900.h libgloss.h"
+		tmake_file="mips/t-ecoff mips/t-r5900"
+		# C and C++, unless --enable-languages says otherwise.
+		if test x"${enable_languages+set}" != xset; then
+			enable_languages=c++
+		fi
+		# The EE toolchain's assembler is GNU as.
+		if test x$with_gnu_as != xno; then
+			gas=yes
+		fi
+		;;
 	mips64orionel-*-elf*)
 		tm_file="mips/elforion.h mips/elfl64.h libgloss.h"
 		tmake_file=mips/t-ecoff
@@ -3458,9 +3466,24 @@ fi
 if test x$enable_haifa = x
 then
   case $target in
-    alpha*-* | hppa*-* | powerpc*-* | rs6000-* | *sparc*-* | m32r*-*)
+    alpha*-* | hppa*-* | powerpc*-* | rs6000-* | *sparc*-* | m32r*-* \
+    | mips64r5900*-*)
       enable_haifa=yes;;
   esac
+fi
+
+if test x$enable_c_cpplib = x
+then
+  case $target in
+    mips64r5900*-*)
+      enable_c_cpplib=yes;;
+  esac
+fi
+if test x$enable_c_cpplib != x && test x$enable_c_cpplib != xno; then
+  extra_c_objs="${extra_c_objs} libcpp.a"
+  extra_cxx_objs="${extra_cxx_objs} ../libcpp.a"
+  extra_c_flags="${extra_c_flags} -DUSE_CPPLIB=1"
+  cpp_main=cppmain
 fi
 
 # Handle cpp installation.

@@ -1,0 +1,14 @@
+# Only the compilers are built and installed: the driver, cpp, cc1
+# and cc1plus.  The run-time
+# library, the headers and the documentation come with the ee
+# libraries; no collect2, protoize or gcov.
+LANGUAGES = c c++
+COMPILERS = cc1$(exeext) cc1plus$(exeext)
+LIBGCC1 =
+LIBGCC =
+INSTALL_LIBGCC =
+LIBGCC1_TEST =
+INSTALL_HEADERS =
+USE_COLLECT2 =
+BUILD_INFO =
+INSTALL_INFO =
