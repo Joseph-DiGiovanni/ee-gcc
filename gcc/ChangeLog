@@ -1,5 +1,11 @@
 2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	Backport from the mainline (Jeff Law, 1999-05-31):
+	* alias.c (find_base_term): Improve handling of addresses
+	constructed from binary operations.
+
+2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	Backport from the mainline (Andrew Haley, 1999-11-04):
 	* reload1.c (reload_reg_free_for_value_p): Don't use a register
 	that is in reload_reg_used.
