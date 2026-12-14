@@ -7332,12 +7332,13 @@ mips_secondary_reload_class (class, mode, x, in_p)
   /* We always require a general register when copying anything to
      HILO_REGNUM, except when copying an SImode value from HILO_REGNUM
      to a general register, or when copying from register 0.  */
-  if (class == HILO_REG && regno != GP_REG_FIRST + 0)
+  if ((class == HILO_REG || class == HILO1_REG || class == HILO01_REG)
+      && regno != GP_REG_FIRST + 0)
     return ((! in_p
 	     && gp_reg_p
 	     && GET_MODE_SIZE (mode) <= GET_MODE_SIZE (SImode))
 	    ? NO_REGS : gr_regs);
-  else if (regno == HILO_REGNUM)
+  else if (regno == HILO_REGNUM || regno == HILO1_REGNUM)
     return ((in_p
 	     && class == gr_regs
 	     && GET_MODE_SIZE (mode) <= GET_MODE_SIZE (SImode))
@@ -7345,7 +7346,9 @@ mips_secondary_reload_class (class, mode, x, in_p)
 
   /* Copying from HI or LO to anywhere other than a general register
      requires a general register.  */
-  if (class == HI_REG || class == LO_REG || class == MD_REGS)
+  if (class == HI_REG || class == LO_REG || class == MD_REGS
+      || class == HI1_REG || class == LO1_REG || class == MD1_REGS
+      || class == HI01_REG || class == LO01_REG)
     {
       if (TARGET_MIPS16 && in_p)
 	{
@@ -7354,7 +7357,7 @@ mips_secondary_reload_class (class, mode, x, in_p)
 	}
       return gp_reg_p ? NO_REGS : gr_regs;
     }
-  if (MD_REG_P (regno))
+  if (MD_REG_P (regno) || MD1_REG_P (regno))
     {
       if (TARGET_MIPS16 && ! in_p)
 	{

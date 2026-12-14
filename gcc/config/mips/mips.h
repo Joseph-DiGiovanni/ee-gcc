@@ -3826,6 +3826,16 @@ while (0)
    compare/branch to test the input value to see which instruction we
    need to use.  This gets pretty messy, but it is feasible. */
 
+/* The multiply/divide register classes, of either R5900 pipeline.  */
+
+#define MD_REG_CLASS_P(CLASS)						\
+  ((CLASS) == HI_REG || (CLASS) == LO_REG				\
+   || (CLASS) == MD_REGS || (CLASS) == HILO_REG				\
+   || (CLASS) == HI1_REG || (CLASS) == LO1_REG				\
+   || (CLASS) == MD1_REGS || (CLASS) == HILO1_REG			\
+   || (CLASS) == HI01_REG || (CLASS) == LO01_REG			\
+   || (CLASS) == HILO01_REG)
+
 #define REGISTER_MOVE_COST(FROM, TO)	\
   ((FROM) == M16_REGS && GR_REG_CLASS_P (TO) ? 2			\
    : (FROM) == M16_NA_REGS && GR_REG_CLASS_P (TO) ? 2			\
@@ -3835,16 +3845,14 @@ while (0)
    : (FROM) == FP_REGS && (TO) == FP_REGS ? 2				\
    : GR_REG_CLASS_P (FROM) && (TO) == FP_REGS ? 4			\
    : (FROM) == FP_REGS && GR_REG_CLASS_P (TO) ? 4			\
-   : (((FROM) == HI_REG || (FROM) == LO_REG				\
-       || (FROM) == MD_REGS || (FROM) == HILO_REG)			\
+   : (MD_REG_CLASS_P (FROM)						\
       && ((TO) == M16_REGS || (TO) == M16_NA_REGS)) ? 6			\
-   : (((FROM) == HI_REG || (FROM) == LO_REG				\
-       || (FROM) == MD_REGS || (FROM) == HILO_REG)			\
+   : (MD_REG_CLASS_P (FROM)						\
       && GR_REG_CLASS_P (TO)) ? (TARGET_MIPS16 ? 12 : 6)		\
-   : (((TO) == HI_REG || (TO) == LO_REG					\
-       || (TO) == MD_REGS || (TO) == HILO_REG)				\
+   : (MD_REG_CLASS_P (TO)						\
       && GR_REG_CLASS_P (FROM)) ? (TARGET_MIPS16 ? 12 : 6)		\
    : (FROM) == ST_REGS && GR_REG_CLASS_P (TO) ? 4			\
+   : (FROM) == VU_REGS && (TO) == GR_REGS ? 3			\
    : (FROM) == FP_REGS && (TO) == ST_REGS ? 8				\
    : 12)
 

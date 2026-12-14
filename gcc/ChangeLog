@@ -1,5 +1,14 @@
 2026-12-13  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* config/mips/mips.h (MD_REG_CLASS_P): New macro.
+	(REGISTER_MOVE_COST): Use it: the R5900 HI1, LO1, MD1, HILO1,
+	HI01, LO01 and HILO01 classes cost as HI and LO.  A move from
+	VU_REGS to GR_REGS costs 3.
+	* config/mips/mips.c (mips_secondary_reload_class): Treat them and
+	hi1, lo1 and the second accumulator as HI, LO and HILO.
+
+2026-12-13  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* config/mips/mips.md (mulsi3): Use mulsi3_mult3_r5900 on the R5900,
 	clobbering HI, LO and the accumulator through new pseudos.
 	(mulsi3_mult3_r5900, *mul_acc_si_r5900, mulsidi3_64bit_r5900)
