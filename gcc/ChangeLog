@@ -1,5 +1,10 @@
 2026-12-13  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* reload1.c (MODES_OK_FOR_MOVE2ADD): New macro, from GCC 3.0.
+	(reload_cse_move2add): Use it.
+
+2026-12-13  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* config/mips/mips.md (memory, imuldiv, adder, mult, divide): Not
 	for the R5900, but loads, which take 2 cycles.
 	(memory, alu, r5900imuldiv, fmac, fdiv, flop, vu0_alu, vu0): New
