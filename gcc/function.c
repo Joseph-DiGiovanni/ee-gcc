@@ -6622,20 +6622,19 @@ thread_prologue_and_epilogue_insns (f)
   /* Emit sibling epilogues before any sibling call sites.  */
   if (HAVE_sibcall_epilogue)
     {
-      edge e;
+      rtx insn;
 
-      for (e = EXIT_BLOCK_PTR->pred; e ; e = e->pred_next)
+      /* A sibling call's block ends with the USE find_basic_blocks puts
+	 after a call that ends a block, so it has no edge to the exit
+	 block: look for the calls themselves.  */
+      for (insn = get_insns (); insn; insn = NEXT_INSN (insn))
 	{
-	  basic_block bb = e->src;
-	  rtx insn = bb->end;
 	  rtx seq;
 
 	  if (GET_CODE (insn) != CALL_INSN
 	      || ! SIBLING_CALL_P (insn))
 	    continue;
 
-	  /* The insn to block map is gone after life analysis; only the
-	     block ends are kept, and the call still ends its block.  */
 	  start_sequence ();
 	  seq = gen_sibcall_epilogue ();
 	  end_sequence ();

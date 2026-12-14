@@ -160,6 +160,22 @@ extern rtx forced_labels;
 
 int n_basic_blocks;
 
+/* Nonzero if find_basic_blocks may keep the basic block notes it finds
+   (and their basic block structures).  */
+
+int reuse_basic_block_notes = 1;
+
+/* Nonzero if merge_blocks may move blocks to merge them: only in the
+   rebuilds that follow the jump passes before loop.  The other
+   rebuilds (the sibling call pass's, flow's) keep the block order.  */
+
+int move_basic_blocks;
+
+/* Nonzero if find_basic_blocks deletes the unreachable blocks and tidies
+   and merges the others.  */
+
+int clean_basic_blocks = 1;
+
 /* The basic block array.  */
 
 varray_type basic_block_info;
@@ -287,6 +303,14 @@ static int delete_block			PROTO((basic_block));
 static void expunge_block		PROTO((basic_block));
 static rtx flow_delete_insn		PROTO((rtx));
 static int can_delete_label_p		PROTO((rtx));
+static int can_merge_at_label_p		PROTO((rtx));
+static int last_block_p			PROTO((basic_block));
+static int merge_blocks_move_successor_nojumps PROTO((edge, basic_block,
+						      basic_block));
+static int merge_blocks_move_successor_jumps PROTO((edge, basic_block,
+						    basic_block));
+static int merge_blocks_move_predecessor_jumps PROTO((edge, basic_block,
+						      basic_block));
 static void merge_blocks_nomove		PROTO((basic_block, basic_block));
 static int merge_blocks			PROTO((edge,basic_block,basic_block));
 static void tidy_fallthru_edge		PROTO((edge,basic_block,basic_block));
@@ -330,6 +354,7 @@ static void count_reg_references	PROTO ((rtx));
 static void notice_stack_pointer_modification PROTO ((rtx, rtx));
 static void invalidate_mems_from_autoinc	PROTO ((rtx));
 
+
 /* Find basic blocks of the current function.
    F is the first insn of the function and NREGS the number of register
    numbers in use.  */
@@ -399,7 +424,8 @@ find_basic_blocks (f, nregs, file)
   /* Delete unreachable blocks.  */
   /* ??? Do this conditionally, or make this another entry point?  */
 
-  delete_unreachable_blocks ();
+  if (clean_basic_blocks)
+    delete_unreachable_blocks ();
 
   /* Mark critical edges.  */
 
@@ -588,8 +614,7 @@ find_basic_blocks_1 (f, bb_eh_end)
 		 does not imply an abnormal edge, it will be a bit before
 		 everything can be updated.  So continue to emit a noop at
 		 the end of such a block.  */
-	      if (GET_CODE (end) == CALL_INSN
-		  && ! SIBLING_CALL_P (end))
+	      if (GET_CODE (end) == CALL_INSN)
 		{
 		  rtx nop = gen_rtx_USE (VOIDmode, const0_rtx);
 		  end = emit_insn_after (nop, end);
@@ -642,8 +667,7 @@ find_basic_blocks_1 (f, bb_eh_end)
 	     imply an abnormal edge, it will be a bit before everything can
 	     be updated.  So continue to emit a noop at the end of such a
 	     block.  */
-	  if (GET_CODE (end) == CALL_INSN
-	      && ! SIBLING_CALL_P (end))
+	  if (GET_CODE (end) == CALL_INSN)
 	    {
 	      rtx nop = gen_rtx_USE (VOIDmode, const0_rtx);
 	      end = emit_insn_after (nop, end);
@@ -736,6 +760,7 @@ create_basic_block (index, head, end, bb_note)
   basic_block bb;
 
   if (bb_note
+      && reuse_basic_block_notes
       && ! RTX_INTEGRATED_P (bb_note)
       && (bb = NOTE_BASIC_BLOCK (bb_note)) != NULL
       && bb->aux == NULL)
@@ -1564,11 +1589,15 @@ delete_unreachable_blocks ()
       edge s;
 
       /* We only need care for simple unconditional jumps, which implies
-	 a single successor.  */
+	 a single successor.  An edge that already falls through is not
+	 tidied: the deleted notes before its destination stay.  */
       if ((s = b->succ) != NULL
 	  && s->succ_next == NULL
 	  && s->dest == c
-	  && ! (s->flags & EDGE_FALLTHRU))
+	  && ! (s->flags & EDGE_FALLTHRU)
+	  /* If the jump insn has side effects, we can't tidy the edge.  */
+	  && (GET_CODE (b->end) != JUMP_INSN
+	      || onlyjump_p (b->end)))
 	tidy_fallthru_edge (s, b, c);
     }
 
@@ -1581,17 +1610,26 @@ delete_unreachable_blocks ()
       basic_block c, b = BASIC_BLOCK (i);
       edge s;
 
-      /* A loop because chains of blocks might be combineable.  */
-      while ((s = b->succ) != NULL
+      /* A loop because chains of blocks might be combineable.  The
+	 blocks of the jumps merge_blocks adds are left alone until the
+	 next rebuild.  */
+      while (b->aux == NULL
+	     && (s = b->succ) != NULL
 	     && s->succ_next == NULL
+	     && (s->flags & EDGE_EH) == 0
 	     && (c = s->dest) != EXIT_BLOCK_PTR
 	     && c->pred->pred_next == NULL
+	     /* If the jump insn has side effects, we can't kill the edge.  */
+	     && (GET_CODE (b->end) != JUMP_INSN
+		 || onlyjump_p (b->end))
 	     && merge_blocks (s, b, c))
 	continue;
 
       /* Don't get confused by the index shift caused by deleting blocks.  */
       i = b->index + 1;
     }
+  for (i = 0; i < n_basic_blocks; ++i)
+    BASIC_BLOCK (i)->aux = NULL;
 
   /* If we deleted an exception handler, we may have EH region begin/end
      blocks to remove as well. */
@@ -1650,7 +1688,11 @@ delete_insn_chain (start, finish)
   while (1)
     {
       next = NEXT_INSN (start);
-      if (GET_CODE (start) != NOTE || delete_note_p (start))
+      if (GET_CODE (start) == NOTE && ! delete_note_p (start))
+	;
+      else if (GET_CODE (start) == CODE_LABEL && ! can_delete_label_p (start))
+	;
+      else
 	next = flow_delete_insn (start);
 
       if (start == finish)
@@ -1829,6 +1871,226 @@ can_delete_label_p (label)
   return 1;
 }
 
+/* True if a block starting with LABEL may be merged with another: the
+   label can be deleted and the user did not declare it.  User declared
+   labels are still deleted with the unreachable blocks they start.  */
+
+static int
+can_merge_at_label_p (label)
+     rtx label;
+{
+  return can_delete_label_p (label) && LABEL_NAME (label) == 0;
+}
+
+/* Nonzero if nothing but notes and barriers follows block B.  */
+
+static int
+last_block_p (b)
+     basic_block b;
+{
+  rtx insn;
+
+  for (insn = NEXT_INSN (b->end); insn; insn = NEXT_INSN (insn))
+    if (GET_CODE (insn) != NOTE && GET_CODE (insn) != BARRIER)
+      return 0;
+  return 1;
+}
+
+/* Blocks A and B are to be merged into a single block.  B has no outgoing
+   fallthru edge, so it can be moved after A without adding or modifying
+   any jumps (aside from the jump from A to B).  B moves with its BARRIER
+   and A's goes, then A's jump and B's label; a user declared label
+   becomes a deleted label note.  The blocks are left unmerged: B's note
+   keeps its block number, also when
+   B's label is one the compiler made.  Returns 0.  */
+
+static int
+merge_blocks_move_successor_nojumps (e, a, b)
+     edge e;
+     basic_block a, b;
+{
+  rtx start, end, insertpoint, barrier, a_barrier;
+
+  start = b->head;
+  end = b->end;
+  insertpoint = a->end;
+
+  /* We want to delete the BARRIER after the end of the insns we are
+     going to move.  If we don't find a BARRIER, then do nothing.  This
+     can happen in some cases if we have labels we can not delete. 
+
+     Similarly, do nothing if we can not delete the label at the start
+     of the target block.  */
+  barrier = next_nonnote_insn (end);
+  if (GET_CODE (barrier) != BARRIER
+      || (GET_CODE (b->head) == CODE_LABEL
+	  && ! can_delete_label_p (b->head)))
+    return 0;
+
+  /* Move block and loop notes out of the chain so that we do not
+     disturb their order.
+
+     ??? A better solution would be to squeeze out all the non-nested notes
+     and adjust the block trees appropriately.   Even better would be to have
+     a tighter connection between block trees and rtl so that this is not
+     necessary.  */
+  start = squeeze_notes (start, end);
+
+  /* Scramble the insn chain.  */
+  a_barrier = next_nonnote_insn (insertpoint);
+  if (a_barrier != 0 && GET_CODE (a_barrier) == BARRIER)
+    {
+      flow_delete_insn (a_barrier);
+      reorder_insns (start, barrier, insertpoint);
+    }
+  else
+    {
+      flow_delete_insn (barrier);
+      reorder_insns (start, end, insertpoint);
+    }
+
+  /* Delete A's jump and B's label, a user declared one becoming a
+     deleted label note; B keeps its note.  */
+  if (GET_CODE (insertpoint) == JUMP_INSN)
+    {
+      a->end = PREV_INSN (insertpoint);
+      flow_delete_insn (insertpoint);
+    }
+  if (GET_CODE (b->head) == CODE_LABEL && LABEL_NAME (b->head) != 0)
+    {
+      PUT_CODE (b->head, NOTE);
+      NOTE_LINE_NUMBER (b->head) = NOTE_INSN_DELETED_LABEL;
+      NOTE_SOURCE_FILE (b->head) = 0;
+    }
+  else if (GET_CODE (b->head) == CODE_LABEL)
+    b->head = flow_delete_insn (b->head);
+  e->flags |= EDGE_FALLTHRU;
+  return 0;
+}
+
+/* Blocks A and B are to be merged into a single block.  A has an incoming
+   fallthru edge and B an outgoing one into C, which is not the exit block.
+   Move B in place of A's jump, B's label going, and end it with a new jump
+   to C (after a new label before C's head unless C starts with one) and a
+   barrier.  The jump makes a block of its own, without a note; A and B are
+   left unmerged and keep their notes.  Returns 0.  */
+
+static int
+merge_blocks_move_successor_jumps (e, a, b)
+     edge e;
+     basic_block a, b;
+{
+  edge fall, *pp;
+  basic_block c, jump_block;
+  rtx a_jump, barrier, start, end, insertpoint, label, jump;
+
+  for (fall = b->succ; ! (fall->flags & EDGE_FALLTHRU); fall = fall->succ_next)
+    continue;
+  c = fall->dest;
+
+  a_jump = a->end;
+  if (GET_CODE (a_jump) != JUMP_INSN
+      || (barrier = next_nonnote_insn (a_jump)) == NULL_RTX
+      || GET_CODE (barrier) != BARRIER
+      || GET_CODE (b->head) != CODE_LABEL
+      || ! can_merge_at_label_p (b->head))
+    return 0;
+
+  /* The new label, jump and barrier, in this order.  */
+  label = c->head;
+  if (GET_CODE (label) != CODE_LABEL)
+    {
+      label = gen_label_rtx ();
+      emit_label_before (label, c->head);
+      c->head = label;
+      set_block_for_insn (label, c);
+    }
+  jump = emit_jump_insn_after (gen_jump (label), b->end);
+  JUMP_LABEL (jump) = label;
+  ++LABEL_NUSES (label);
+  end = emit_barrier_after (jump);
+
+  /* Remove A's jump and B's label, then move B.  */
+  insertpoint = PREV_INSN (a_jump);
+  flow_delete_insn (barrier);
+  flow_delete_insn (a_jump);
+  a->end = insertpoint;
+  start = flow_delete_insn (b->head);
+  start = squeeze_notes (start, end);
+  reorder_insns (start, end, insertpoint);
+  b->head = start;
+  e->flags |= EDGE_FALLTHRU;
+
+  /* The block of the new jump, last in the array.  */
+  jump_block = (basic_block) obstack_alloc (function_obstack,
+					    sizeof (*jump_block));
+  memset (jump_block, 0, sizeof (*jump_block));
+  jump_block->head = jump_block->end = jump;
+  VARRAY_GROW (basic_block_info, ++n_basic_blocks);
+  jump_block->index = n_basic_blocks - 1;
+  BASIC_BLOCK (jump_block->index) = jump_block;
+  set_block_for_insn (jump, jump_block);
+
+  /* B falls into it, it jumps to C.  */
+  for (pp = &c->pred; *pp != fall; pp = &(*pp)->pred_next)
+    continue;
+  *pp = fall->pred_next;
+  fall->pred_next = NULL;
+  fall->dest = jump_block;
+  jump_block->pred = fall;
+  make_edge (jump_block, c, 0);
+
+  /* The merging loop does not look at it.  */
+  jump_block->aux = jump_block;
+  return 0;
+}
+
+/* Blocks A and B are to be merged into a single block.  B's label must
+   stay or B ends the insn chain.  Move A's insns, but its label and
+   its jump to B, to just after B's label: A keeps only the jump (and the
+   label), B's note stays where it is.  The blocks are left unmerged and
+   keep their notes.  Returns nonzero if anything moved.  */
+
+static int
+merge_blocks_move_predecessor_jumps (e, a, b)
+     edge e ATTRIBUTE_UNUSED;
+     basic_block a, b;
+{
+  rtx start, end, before, insn;
+
+  if (GET_CODE (a->end) != JUMP_INSN
+      || GET_CODE (b->head) != CODE_LABEL)
+    return 0;
+
+  start = a->head;
+  if (GET_CODE (start) == CODE_LABEL)
+    start = NEXT_INSN (start);
+  end = PREV_INSN (a->end);
+
+  /* Nothing but notes to move: A is a forwarder.  */
+  for (insn = start; insn != a->end; insn = NEXT_INSN (insn))
+    if (GET_RTX_CLASS (GET_CODE (insn)) == 'i')
+      break;
+  if (insn == a->end)
+    return 0;
+
+  before = PREV_INSN (start);
+  start = squeeze_notes (start, end);
+  reorder_insns (start, end, b->head);
+
+  for (insn = start; ; insn = NEXT_INSN (insn))
+    {
+      set_block_for_insn (insn, b);
+      if (insn == end)
+	break;
+    }
+  if (b->end == b->head)
+    b->end = end;
+  if (GET_CODE (a->head) != CODE_LABEL)
+    a->head = NEXT_INSN (before);
+  return 1;
+}
+
 /* Blocks A and B are to be merged into a single block.  The insns
    are already contiguous, hence `nomove'.  */
 
@@ -1837,39 +2099,58 @@ merge_blocks_nomove (a, b)
      basic_block a, b;
 {
   edge e;
-  rtx insn;
-  int done = 0;
+  rtx b_head, b_end, a_end;
+  int b_empty = 0;
+
+  /* If there was a CODE_LABEL beginning B, delete it.  */
+  b_head = b->head;
+  b_end = b->end;
+  if (GET_CODE (b_head) == CODE_LABEL)
+    {
+      /* Detect basic blocks with nothing but a label.  This can happen
+	 in particular at the end of a function.  */
+      if (b_head == b_end)
+	b_empty = 1;
+      b_head = flow_delete_insn (b_head);
+    }
+
+  /* Delete the basic block note.  */
+  if (GET_CODE (b_head) == NOTE 
+      && NOTE_LINE_NUMBER (b_head) == NOTE_INSN_BASIC_BLOCK)
+    {
+      if (b_head == b_end)
+	b_empty = 1;
+      b_head = flow_delete_insn (b_head);
+    }
 
   /* If there was a jump out of A, delete it.  */
-  if (GET_CODE (a->end) == JUMP_INSN)
+  a_end = a->end;
+  if (GET_CODE (a_end) == JUMP_INSN)
     {
-      /* If the jump was the only insn in A, turn the jump into a deleted
-	 note, since we may yet not be able to merge the blocks.  */
-      if (a->end == a->head)
-	{
-	  PUT_CODE (a->head, NOTE);
-	  NOTE_LINE_NUMBER (a->head) = NOTE_INSN_DELETED;
-	  NOTE_SOURCE_FILE (a->head) = 0;
-	}
-      else
-	{
-	  rtx tmp = a->end;
+      rtx prev;
 
-	  a->end = prev_nonnote_insn (tmp);
+      prev = prev_nonnote_insn (a_end);
+      if (!prev) 
+	prev = a->head;
 
 #ifdef HAVE_cc0
-	  /* If this was a conditional jump, we need to also delete
-	     the insn that set cc0.  */
-	  if (! simplejump_p (tmp) && condjump_p (tmp))
-	    {
-	      PUT_CODE (PREV_INSN (tmp), NOTE);
-	      NOTE_LINE_NUMBER (PREV_INSN (tmp)) = NOTE_INSN_DELETED;
-	      NOTE_SOURCE_FILE (PREV_INSN (tmp)) = 0;
-	    }
-#endif
+      /* If this was a conditional jump, we need to also delete
+	 the insn that set cc0.  */
 
+      if (prev && sets_cc0_p (prev))
+	{
+          rtx tmp = prev;
+	  prev = prev_nonnote_insn (prev);
+	  if (!prev)
+	    prev = a->head;
 	  flow_delete_insn (tmp);
 	}
+#endif
+
+      /* Note that a->head != a->end, since we should have at least a
+	 bb note plus the jump, so prev != insn.  */
+      flow_delete_insn (a_end);
+      a_end = prev;
     }
 
   /* By definition, there should only be one successor of A, and that is
@@ -1881,37 +2162,18 @@ merge_blocks_nomove (a, b)
     e->src = a;
   a->succ = b->succ;
 
-  /* If there was a CODE_LABEL beginning B, delete it.  */
-  insn = b->head;
-  if (GET_CODE (insn) == CODE_LABEL)
-    {
-      /* Detect basic blocks with nothing but a label.  This can happen
-	 in particular at the end of a function.  */
-      if (insn == b->end)
-	done = 1;
-      insn = flow_delete_insn (insn);
-    }
-
-  /* Delete the basic block note.  */
-  if (GET_CODE (insn) == NOTE 
-      && NOTE_LINE_NUMBER (insn) == NOTE_INSN_BASIC_BLOCK)
-    {
-      if (insn == b->end)
-	done = 1;
-      insn = flow_delete_insn (insn);
-    }
-
   /* Reassociate the insns of B with A.  */
-  if (!done)
+  if (!b_empty)
     {
-      BLOCK_FOR_INSN (insn) = a;
-      while (insn != b->end)
+      BLOCK_FOR_INSN (b_head) = a;
+      while (b_head != b_end)
 	{
-	  insn = NEXT_INSN (insn);
-	  BLOCK_FOR_INSN (insn) = a;
+	  b_head = NEXT_INSN (b_head);
+	  BLOCK_FOR_INSN (b_head) = a;
 	}
-      a->end = insn;
+      a_end = b_head;
     }
+  a->end = a_end;
   
   /* Compact the basic block array.  */
   expunge_block (b);
@@ -1928,30 +2190,70 @@ merge_blocks (e, b, c)
   /* If B has a fallthru edge to C, no need to move anything.  */
   if (!(e->flags & EDGE_FALLTHRU))
     {
+      edge c_fallthru;
+
       /* ??? From here on out we must make sure to not munge nesting
-	 of exception regions and lexical blocks.  Need to think about
-	 these cases before this gets implemented.  */
-      return 0;
+	 of exception regions and lexical blocks.
 
-      /* If C has an outgoing fallthru, and B does not have an incoming
-	 fallthru, move B before C.  The later clause is somewhat arbitrary,
-	 but avoids modifying blocks other than the two we've been given.  */
+	 A few notes on the subject:
 
-      /* Otherwise, move C after B.  If C had a fallthru, which doesn't
-	 happen to be the physical successor to B, insert an unconditional
-	 branch.  If C already ended with a conditional branch, the new
-	 jump must go in a new basic block D.  */
+	  Not only do we have to be careful not to lose the nesting of
+	  exception regions or lexical blocks, we also have to be careful
+	  about merging blocks which are in different EH regions.
+
+	  A call that throws may end a block.  The insn to copy the return
+	  value from its hard reg into a pseudo could end up in a
+	  different block than the call.  Moving either block might cause
+	  problems for SMALL_REGISTER_CLASS machines.
+
+	  A throw/catch edge (or any abnormal edge) should be rarely
+	  executed and we may want to treat blocks which have two out
+	  edges, one normal, one abnormal as only having one edge for
+	  block merging purposes.
+
+	  For now we avoid the EH issues by not allowing any physical
+	  block movement when exception handling is enabled.  */
+      if (flag_exceptions || ! move_basic_blocks)
+	return 0;
+
+      for (c_fallthru = c->succ; c_fallthru ;
+	   c_fallthru = c_fallthru->succ_next)
+	if (c_fallthru->flags & EDGE_FALLTHRU)
+	  break;
+
+      /* If C's label must stay or C ends the insn chain, move B's insns
+	 into C after its label, B keeping its jump to C; this whether or
+	 not B has an incoming fallthru, but not when B is only a jump.
+	 Nothing else moves a block ending the chain (the rebuild after
+	 cse may leave a lone jump to it).
+
+	 Else if C does not have an outgoing fallthru, then it can be moved
+	 immediately after B without introducing or modifying jumps, also
+	 when its label is a user declared one.
+
+	 Else move C after B and end it with a new jump to the block it
+	 fell into.  */
+      if (last_block_p (c))
+	{
+	  merge_blocks_move_predecessor_jumps (e, b, c);
+	  return 0;
+	}
+      if (! can_merge_at_label_p (c->head)
+	  && merge_blocks_move_predecessor_jumps (e, b, c))
+	return 0;
+      if (! c_fallthru)
+	return merge_blocks_move_successor_nojumps (e, b, c);
+      return merge_blocks_move_successor_jumps (e, b, c);
     }
 
-  /* If a label still appears somewhere, we cannot delete the label, which
-     means we cannot merge the blocks.  We have still won a tad by tidying
-     the interface between the two blocks.  */
-  if (GET_CODE (c->head) == CODE_LABEL
-      && ! can_delete_label_p (c->head))
-    {
-      tidy_fallthru_edge (e, b, c);
-      return 0;
-    }
+  /* If a label still appears somewhere and we cannot delete the label,
+     then we cannot merge the blocks.  The edge was tidied already.  */
+  {
+    rtx insn, stop = NEXT_INSN (c->head);
+    for (insn = NEXT_INSN (b->end); insn != stop; insn = NEXT_INSN (insn))
+      if (GET_CODE (insn) == CODE_LABEL && !can_delete_label_p (insn))
+	return 0;
+  }
 
   merge_blocks_nomove (b, c);
   return 1;
@@ -1966,26 +2268,19 @@ tidy_fallthru_edge (e, b, c)
      edge e;
      basic_block b, c;
 {
-  rtx q, h;
+  rtx q;
 
   /* ??? In a late-running flow pass, other folks may have deleted basic
      blocks by nopping out blocks, leaving multiple BARRIERs between here
      and the target label. They ought to be chastized and fixed.
 
-     In the mean time, search for the last barrier in a sequence of
-     barriers and notes.  */
+     We can also wind up with a sequence of undeletable labels between
+     one block and the next.
 
-  q = NEXT_INSN (b->end);
-  if (q && GET_CODE (q) == NOTE)
-    q = next_nonnote_insn (q);
-  while (q && GET_CODE (q) == BARRIER)
-    q = next_nonnote_insn (q);
+     So search through a sequence of barriers, labels, and notes for
+     the head of block C and assert that we really do fall through.  */
 
-  /* Assert that we now actually do fall through.  */
-  h = c->head;
-  if (GET_CODE (h) == NOTE)
-    h = next_nonnote_insn (h);
-  if (q != h)
+  if (next_real_insn (b->end) != next_real_insn (PREV_INSN (c->head)))
     return;
 
   /* Remove what will soon cease being the jump insn from the source block.
@@ -1997,7 +2292,7 @@ tidy_fallthru_edge (e, b, c)
 #ifdef HAVE_cc0
       /* If this was a conditional jump, we need to also delete
 	 the insn that set cc0.  */
-      if (! simplejump_p (q) && condjump_p (q))
+      if (! simplejump_p (q) && condjump_p (q) && sets_cc0_p (PREV_INSN (q)))
 	q = PREV_INSN (q);
 #endif
 

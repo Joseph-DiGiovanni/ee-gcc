@@ -276,6 +276,11 @@ const char *dump_base_name;
 
 extern int target_flags;
 
+/* Nonzero if the basic blocks the sibling call pass finds are cleaned
+   up: the unreachable ones deleted, the others tidied and merged.  */
+
+int clean_sibcall_blocks = 1;
+
 /* Flags saying which kinds of debugging dump have been requested.  */
 
 int rtl_dump = 0;
@@ -3531,6 +3536,9 @@ rest_of_compilation (decl)
   /* Likewise, for DECL_ARGUMENTS.  */
   tree saved_arguments = 0;
   int failure = 0;
+  /* Nonzero if the function is output from the insns saved when its
+     compilation was deferred.  */
+  int reconsidering = DECL_SAVED_INSNS (decl) != 0;
 
   /* If we are reconsidering an inline function
      at the end of compilation, skip the stuff for making it inline.  */
@@ -3543,7 +3551,11 @@ rest_of_compilation (decl)
       /* We may have potential sibling or tail recursion sites.  Select one
 	 (of possibly multiple) methods of performing the call.  */
       if (optimize)
-	optimize_sibling_and_tail_recursive_calls ();
+	{
+	  clean_basic_blocks = clean_sibcall_blocks;
+	  optimize_sibling_and_tail_recursive_calls ();
+	  clean_basic_blocks = 1;
+	}
 
       /* If requested, consider whether to make this function inline.  */
       if (DECL_INLINE (decl) || flag_inline_functions)
@@ -3763,6 +3775,25 @@ rest_of_compilation (decl)
      for all references to such slots.  */
 /*   fixup_stack_slots (); */
 
+  /* A function output from the insns saved when its compilation was
+     deferred has its basic blocks found and cleaned up first, as the
+     sibling call pass does where clean_sibcall_blocks is set: the
+     unreachable blocks go (the exception handlers nothing in their
+     regions can reach, the region notes becoming deleted notes in
+     place), the jumps to a block that now follows go, the blocks
+     merge.  So the first jump pass of a deferred function no longer
+     threads a jump through the jump over a dead handler.  A function
+     compiled at once, as a global's constructor in the static
+     initializers, keeps its blocks as they are, and so do the copies
+     inlined before.  */
+  if (reconsidering && optimize)
+    {
+      find_exception_handler_labels ();
+      jump_optimize_minimal (insns);
+      find_basic_blocks (insns, max_reg_num (), 0);
+      free_basic_block_vars (0);
+    }
+
   /* Find all the EH handlers.  */
   find_exception_handler_labels ();
 
@@ -3772,6 +3803,19 @@ rest_of_compilation (decl)
   TIMEVAR (jump_time, reg_scan (insns, max_reg_num (), 0));
   TIMEVAR (jump_time, jump_optimize (insns, !JUMP_CROSS_JUMP, !JUMP_NOOP_MOVES,
 				     JUMP_AFTER_REGSCAN));
+  /* Rebuild the basic blocks the sibling call pass found: stray block
+     notes go, the others are renumbered and move to the head of their
+     blocks.  Where the sibling call pass left its blocks as they were
+     (clean_sibcall_blocks), their structures are still marked used
+     and get new notes here.  Only at -O2 and above: at -O1 (with any
+     of -O2's -f options) the sibling call pass's notes stay, before
+     their labels and with empty blocks, and no blocks move.  */
+  if (optimize > 1)
+    {
+      move_basic_blocks = 1;
+      TIMEVAR (jump_time, find_basic_blocks (insns, max_reg_num (), NULL));
+      move_basic_blocks = 0;
+    }
 
   /* Now is when we stop if -fsyntax-only and -Wreturn-type.  */
   if (rtl_dump_and_exit || flag_syntax_only || DECL_DEFER_OUTPUT (decl))
@@ -3806,6 +3850,15 @@ rest_of_compilation (decl)
 	TIMEVAR (jump_time, jump_optimize (insns, !JUMP_CROSS_JUMP,
 					   !JUMP_NOOP_MOVES,
 					   !JUMP_AFTER_REGSCAN));
+
+      /* Rebuild the basic blocks, as after the first jump pass.  */
+      if (optimize > 1)
+	{
+	  move_basic_blocks = 1;
+	  TIMEVAR (jump_time, find_basic_blocks (insns, max_reg_num (),
+						 NULL));
+	  move_basic_blocks = 0;
+	}
 
       /* Dump rtl code after cse, if we are doing that.  */
 
@@ -3843,6 +3896,13 @@ rest_of_compilation (decl)
 	  TIMEVAR (jump_time, jump_optimize (insns, !JUMP_CROSS_JUMP,
 					     !JUMP_NOOP_MOVES,
 					     !JUMP_AFTER_REGSCAN));
+
+	  /* Rebuild the basic blocks, as after the first jump pass;
+	     this may move blocks and add a jump.  */
+	  move_basic_blocks = 1;
+	  TIMEVAR (jump_time, find_basic_blocks (insns, max_reg_num (),
+						 NULL));
+	  move_basic_blocks = 0;
         }
 
       if (gcse_dump)
@@ -3913,9 +3973,18 @@ rest_of_compilation (decl)
 	  TIMEVAR (cse2_time, tem = cse_main (insns, max_reg_num (),
 					      1, rtl_dump_file));
 	  if (tem)
-	    TIMEVAR (jump_time, jump_optimize (insns, !JUMP_CROSS_JUMP,
-					       !JUMP_NOOP_MOVES,
-					       !JUMP_AFTER_REGSCAN));
+	    {
+	      TIMEVAR (jump_time, jump_optimize (insns, !JUMP_CROSS_JUMP,
+						 !JUMP_NOOP_MOVES,
+						 !JUMP_AFTER_REGSCAN));
+
+	      /* Rebuild the basic blocks, as after the first jump pass;
+		 this may move a block and add a jump.  */
+	      move_basic_blocks = 1;
+	      TIMEVAR (jump_time, find_basic_blocks (insns, max_reg_num (),
+						     NULL));
+	      move_basic_blocks = 0;
+	    }
 	}
 
       if (flag_thread_jumps)

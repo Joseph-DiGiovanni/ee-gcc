@@ -1,5 +1,50 @@
 2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* toplev.c (rest_of_compilation): When optimizing, rebuild the
+	basic blocks, with block moves, after the first jump pass and
+	after the jump passes that follow cse, gcse and cse2.  Find and
+	clean up the basic blocks of a function output from its saved
+	insns before its first jump pass.
+	(clean_sibcall_blocks): New.
+
+	Backport from the mainline (Jeff Law, 1999-09-20; Richard
+	Henderson, 1999-08-07):
+	* flow.c (merge_blocks): Move the blocks when they are not
+	adjacent.
+	(delete_unreachable_blocks): Do not merge across EH edges or
+	jumps with side effects.
+	* jump.c (onlyjump_p): New.
+	* rtl.h (onlyjump_p): Declare.
+
+	* flow.c (reuse_basic_block_notes, move_basic_blocks)
+	(clean_basic_blocks): New.
+	(find_basic_blocks): Delete unreachable blocks only if
+	clean_basic_blocks is set.
+	(create_basic_block): Reuse a note only if
+	reuse_basic_block_notes is set.
+	(find_basic_blocks_1): Put the USE after sibling calls too.
+	(can_merge_at_label_p, last_block_p): New.
+	(merge_blocks_move_successor_nojumps)
+	(merge_blocks_move_successor_jumps)
+	(merge_blocks_move_predecessor_jumps): New.
+	(merge_blocks): Use them, only if move_basic_blocks is set and
+	not with -fexceptions.
+	(delete_unreachable_blocks): Do not tidy an edge that already
+	falls through.
+	(delete_insn_chain): Keep labels that cannot be deleted.
+	* basic-block.h (reuse_basic_block_notes, move_basic_blocks)
+	(clean_basic_blocks): Declare.
+	* function.c (thread_prologue_and_epilogue_insns): Find sibling
+	calls in the insn chain.
+	* integrate.c (save_for_inline_nocopy): Remove the
+	NOTE_INSN_BASIC_BLOCK notes.
+	(save_for_inline_copying): Do not copy them.
+	(integrate_decl_tree): Leave a deleted label's DECL_RTL alone.
+	(copy_rtx_and_substitute): Copy a NOTE_INSN_DELETED_LABEL as the
+	copy of the note.
+
+2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	Backport from the mainline (Jeff Law, 1999-04-08; Nick Clifton,
 	1999-03-18; Joern Rennecke, 1999-03-26 to 1999-08-18):
 	* loop.c (strength_reduce): Re-enable Joern's loop improvements,
