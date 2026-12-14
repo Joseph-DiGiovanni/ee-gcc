@@ -1,5 +1,27 @@
 2026-12-13  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* config/mips/mips.md (memory, alu, r5900imuldiv, fmac, fdiv)
+	(flop): New function units for the R5900.
+	(imuldiv, adder, mult, divide): Not for the R5900.
+	(mulsi3_mult3_r5900, *mul_acc_si_r5900, mulsidi3_64bit_r5900)
+	(xmulsi3_highpart_r5900, divmodsi4_internal_r5900)
+	(udivmodsi4_internal_r5900, minsf3, maxsf3, movdf_internal2a):
+	New patterns.
+	(mulsi3_mult3, muldi3, muldi3_internal, muldi3_internal2)
+	(smuldi3_highpart, umuldi3_highpart, divmodsi4, divmoddi4)
+	(udivmodsi4, udivmoddi4, divsi3, divdi3, modsi3, moddi3)
+	(udivsi3, udivdi3, umodsi3, umoddi3, fix_truncsfsi2)
+	(fixuns_truncsfsi2, movdf_internal2): Handle the R5900.
+	(div_trap): Make it one insn comparing with a register.
+	(div_trap_normal, div_trap_mips16): Remove.
+	(movsicc, movdicc): Fail on a floating point condition.
+	New split of a constant added to the sum of a register and the
+	frame or argument pointer.
+	* config/mips/mips.h (RTX_COSTS): R5900 costs.
+	* config/mips/r5900.h (ISSUE_RATE): Define as 2.
+
+2026-12-13  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* config/mips/mips.h (FIRST_PSEUDO_REGISTER): 79.
 	(FIXED_REGISTERS, CALL_USED_REGISTERS, REG_ALLOC_ORDER)
 	(REGISTER_NAMES, DEBUG_REGISTER_NAMES): Add hi1, lo1 and accum1.

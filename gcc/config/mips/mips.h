@@ -3262,7 +3262,8 @@ while (0)
 #endif
 
 /* Max number of bytes we can move from memory to memory
-   in one reasonably fast instruction.  */
+   in one reasonably fast instruction.  The R5900's lq/sq are never
+   used for block moves.  */
 #define MOVE_MAX (TARGET_64BIT ? 8 : 4)
 #define MAX_MOVE_MAX 8
 
@@ -3550,6 +3551,15 @@ while (0)
 	    return COSTS_N_INSNS (8);					\
 	}								\
 									\
+      /* The R5900 multiplies words in 4 cycles but has no doubleword	\
+	 multiply: x*6 is li and mult, x*0x12345 in DImode still shifts \
+	 and adds.  A TImode product, as for the high part of a	\
+	 doubleword product, would take a library call as long as a	\
+	 doubleword division.  */					\
+      if (mips_cpu == PROCESSOR_R5900)					\
+	return COSTS_N_INSNS (xmode == TImode ? 69			\
+			      : xmode == DImode ? 12 : 3);		\
+									\
       if (mips_cpu == PROCESSOR_R3000)					\
 	return COSTS_N_INSNS (12);					\
       else if (mips_cpu == PROCESSOR_R3900)				\
@@ -3592,6 +3602,11 @@ while (0)
 									\
   case UDIV:								\
   case UMOD:								\
+    /* The R5900 divides words with div even by a constant; doubleword	\
+       division is a library call.  */					\
+    if (mips_cpu == PROCESSOR_R5900					\
+	&& GET_MODE (X) != DImode && GET_MODE (X) != TImode)		\
+      return COSTS_N_INSNS (12);					\
     if (mips_cpu == PROCESSOR_R3000					\
         || mips_cpu == PROCESSOR_R3900)					\
       return COSTS_N_INSNS (35);					\

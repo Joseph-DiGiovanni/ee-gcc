@@ -59,6 +59,10 @@ Boston, MA 02111-1307, USA.  */
   (TYPE_MODE (TYPE) == BLKmode						\
    && (unsigned HOST_WIDE_INT) int_size_in_bytes (TYPE) > UNITS_PER_WORD)
 
+/* Two instructions issue each cycle, as on the R5900, for every
+   -mcpu.  */
+#define ISSUE_RATE 2
+
 /* The extended profile header counts ten words, for compatibility
    with GNU 2.9-ee-991111b and 2.9-ee-991111-01.  */
 #define PROFILE_EXTENDED_WORDS 10
