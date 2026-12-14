@@ -3008,6 +3008,19 @@
    (set_attr "mode"	"SF")
    (set_attr "length"	"1")])
 
+;; The R5900's rsqrt.s divides its first operand by the square root of
+;; its second: `a / __builtin_sqrtf (b)' with -ffast-math is
+;; `rsqrt.s $f0,$f12,$f13'.
+(define_insn ""
+  [(set (match_operand:SF 0 "register_operand" "=f")
+	(div:SF (match_operand:SF 1 "register_operand" "f")
+		(sqrt:SF (match_operand:SF 2 "register_operand" "f"))))]
+  "TARGET_MIPS5900 && TARGET_HARD_FLOAT && flag_fast_math"
+  "rsqrt.s\\t%0,%1,%2"
+  [(set_attr "type"	"fsqrt")
+   (set_attr "mode"	"SF")
+   (set_attr "length"	"1")])
+
 
 ;;
 ;;  ....................

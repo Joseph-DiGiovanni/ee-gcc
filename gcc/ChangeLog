@@ -1,3 +1,7 @@
+2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
+	* config/mips/mips.md: New pattern for rsqrt.s.
+
 2026-12-13  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
 	* sibcall.c: New file.
