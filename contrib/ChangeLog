@@ -1,3 +1,11 @@
+2026-12-13  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
+	* gcc_update: Renamed from egcs_update.  New option --touch,
+	which touches the generated files that are older than their
+	sources without updating the tree.  Look for the generated files
+	in a list of each one's sources.
+	* egcs_update: Remove.
+
 1999-02-04  Robert Lipe  <robertlipe@usa.net>
 
 	* egcs_update: Test return values of 'cvs update'.  Propogate 

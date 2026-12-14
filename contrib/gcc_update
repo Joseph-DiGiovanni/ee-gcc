@@ -1,0 +1,158 @@
+#! /bin/sh
+#
+# Update a local CVS tree from the egcs repository, with an emphasis
+# on treating generated files correctly, so that autoconf, bison et
+# al are not required for the ``end'' user.
+#
+# By default all command-line options are passed to `cvs update` in
+# addition to $UPDATE_OPTIONS (defined below). If the first parameter
+# reads --nostdflags, $UPDATE_OPTIONS as well as this parameter itself
+# are omitted. 
+#
+# If the first parameter reads --touch, no CVS operation is performed,
+# only generated files that appear to be out of date in the local tree
+# are touched.  Use this in a tree that was not checked out from CVS
+# (for instance a snapshot, or a checkout made with another version
+# control system) before you configure it.
+#
+# Examples:
+#
+# contrib/gcc_update -r egcs_latest_snapshot
+# contrib/gcc_update -A
+# contrib/gcc_update --nostdflags -P -r egcs_1_1_branch gcc/testsuite
+# contrib/gcc_update --touch
+#
+#
+# (C) 1998, 1999 Free Software Foundation
+# Originally by Gerald Pfeifer <pfeifer@dbai.tuwien.ac.at>, August 1998.
+#
+# This script is Free Software, and it can be copied, distributed and
+# modified as defined in the GNU General Public License.  A copy of
+# its license can be downloaded from http://www.gnu.org/copyleft/gpl.html
+
+
+UPDATE_OPTIONS=-P
+# Add -d to create any directories that exist in the repository but not
+#        locally.
+# Add -A to reset any sticky tags, dates, or `-k' options.
+
+
+# This function prints a list of all generated files, each followed by
+# the files it is generated from.  A generated file must come after
+# the files it is generated from when those are generated as well.
+files_and_dependencies () {
+    sed -e 's/ *#.*//' -e '/^$/d' <<\EOF
+# fixincludes
+gcc/fixinc/fixincl.x: gcc/fixinc/fixincl.tpl gcc/fixinc/inclhack.def
+gcc/fixinc/inclhack.sh: gcc/fixinc/inclhack.def gcc/fixinc/inclhack.tpl gcc/fixinc/hackshell.tpl
+gcc/fixinc/fixincl.sh: gcc/fixinc/inclhack.def gcc/fixinc/inclhack.tpl
+# gcc
+gcc/configure: gcc/configure.in gcc/aclocal.m4
+gcc/cstamp-h.in: gcc/configure.in gcc/acconfig.h
+gcc/config.in: gcc/cstamp-h.in
+gcc/c-parse.y: gcc/c-parse.in
+gcc/c-parse.c: gcc/c-parse.y
+gcc/c-parse.h: gcc/c-parse.c
+gcc/c-gperf.h: gcc/c-parse.gperf
+gcc/cexp.c: gcc/cexp.y
+gcc/cp/parse.c: gcc/cp/parse.y
+gcc/cp/parse.h: gcc/cp/parse.c
+gcc/cp/hash.h: gcc/cp/gxx.gperf
+gcc/objc/objc-parse.y: gcc/c-parse.in
+gcc/objc/objc-parse.c: gcc/objc/objc-parse.y
+gcc/java/parse.c: gcc/java/parse.y
+gcc/java/parse-scan.c: gcc/java/parse-scan.y
+# libiberty
+libiberty/configure: libiberty/configure.in
+# libraries and tools that use automake
+libf2c/libU77/stamp-h.in: libf2c/libU77/configure.in
+texinfo/aclocal.m4: texinfo/configure.in texinfo/acinclude.m4
+texinfo/Makefile.in: texinfo/Makefile.am texinfo/configure.in texinfo/aclocal.m4
+texinfo/configure: texinfo/configure.in texinfo/aclocal.m4
+texinfo/stamp-h.in: texinfo/configure.in texinfo/aclocal.m4 texinfo/acconfig.h
+texinfo/config.h.in: texinfo/stamp-h.in
+EOF
+}
+
+
+# Touch each generated file that is older than a file it is generated
+# from, in the order of the list above.
+touch_files () {
+    files_and_dependencies | while read target deps; do
+	target=`echo $target | sed -e 's/:$//'`
+	test -f $target || continue
+	for dep in $deps; do
+	    if test -f $dep && test -n "`find $dep -newer $target -print`"; then
+		echo "Touching $target..."
+		touch $target
+		break
+	    fi
+	done
+    done
+    # Configure scripts are not in the list above: each one must be
+    # newer than its configure.in.
+    for f in `find . -name configure.in -print`; do
+	d=`dirname $f`
+	if test -f $d/configure && test -n "`find $f -newer $d/configure -print`"; then
+	    echo "Touching $d/configure..."
+	    touch $d/configure
+	fi
+    done
+}
+
+
+echo "Current directory is `pwd`."
+
+# First of all, check whether this indeed looks like a GCC tree.
+if [ ! -f gcc/version.c ]; then
+	echo "This does not seem to be a GCC tree!"
+	exit 1
+fi
+
+case "$1" in
+--touch)
+	touch_files
+	exit 0
+	;;
+esac
+
+if [ ! -d CVS ]; then
+	echo "This does not seem to be a GCC CVS tree!"
+	exit 1
+fi
+
+# Check command-line options
+
+if [ x"${1}"x = x"--nostdflags"x ]; then
+    shift
+else
+    set -- $UPDATE_OPTIONS ${1+"$@"}
+fi
+
+
+echo "Pass 1: Updating autoconf and bison generated files"
+# Do a CVS update on those files that exist in CVS directories.  libg++
+# makes sense to drop into the tree, but it isn't CVS-controlled.
+X=`for i in \`find . -name configure.in -o -name '*.y'\`
+do
+    D=\`dirname $i\`/CVS
+    if [ -f $i -a -d $D ]; then 
+        echo $i
+    fi
+done`
+cvs -q update $X
+if [ $? -ne 0 ]; then 
+    echo "CVS update of generated files failed." >&2
+    exit 1
+fi
+
+
+echo "Pass 2: Updating full tree"
+cvs -q update ${1+"$@"}
+if [ $? -ne 0 ]; then 
+    echo "CVS update of full tree failed." >&2
+    exit 1
+fi
+
+echo "Pass 3: Fixing local tree"
+touch_files
