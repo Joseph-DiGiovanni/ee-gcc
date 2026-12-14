@@ -1,5 +1,11 @@
 2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	Backport from the mainline (Andrew Haley, 1999-11-04):
+	* reload1.c (reload_reg_free_for_value_p): Don't use a register
+	that is in reload_reg_used.
+
+2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	Backport from the mainline (Bernd Schmidt, 1999-04-17):
 	* gcse.c (compute_local_properties): If setp is nonzero, clear
 	TRANSP instead of setting it to all ones.
