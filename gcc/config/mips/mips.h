@@ -215,6 +215,7 @@ extern char	       *mips_fill_delay_slot ();
 extern const char       *mips_move_1word ();
 extern const char       *mips_move_2words ();
 extern const char       *mips_move_ti ();
+extern int		mips_mul_acc_ok ();
 extern void		mips_output_double ();
 extern int		mips_output_external ();
 extern void		mips_output_float ();
@@ -1509,7 +1510,9 @@ do {							\
 /* 1 for registers that have pervasive standard uses
    and are not available for the register allocator.
 
-   On the MIPS, see conventions, page D-2  */
+   On the MIPS, see conventions, page D-2.  hi1, lo1 and accum1 are not
+   fixed: loop.c's threshold for moving invariants counts them, and
+   local-alloc may put a second multiplication's clobbers there.  */
 
 #define FIXED_REGISTERS							\
 {									\
@@ -1517,7 +1520,7 @@ do {							\
   0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 1,			\
   0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,			\
   0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,			\
-  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1			\
+  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0			\
 }
 
 
@@ -1759,6 +1762,7 @@ enum reg_class
   HI01_REG,			/* hi and hi1 */
   LO01_REG,			/* lo and lo1 */
   HILO01_REG,			/* hilo and hilo1 */
+  MD01_REGS,			/* hi, lo, hi1 and lo1 (`x' on the R5900) */
   HI01_AND_GR_REGS,		/* union classes */
   LO01_AND_GR_REGS,
   HILO01_AND_GR_REGS,
@@ -1798,6 +1802,7 @@ enum reg_class
   "HI01_REG",								\
   "LO01_REG",								\
   "HILO01_REG",								\
+  "MD01_REGS",								\
   "HI01_AND_GR_REGS",							\
   "LO01_AND_GR_REGS",							\
   "HILO01_AND_GR_REGS",							\
@@ -1839,6 +1844,7 @@ enum reg_class
   { 0x00000000, 0x00000000, 0x00001001 },	/* hi, hi1 */		\
   { 0x00000000, 0x00000000, 0x00002002 },	/* lo, lo1 */		\
   { 0x00000000, 0x00000000, 0x00004004 },	/* hilo, hilo1 */	\
+  { 0x00000000, 0x00000000, 0x00003003 },	/* hi, lo, hi1, lo1 */	\
   { 0xffffffff, 0x00000000, 0x00001001 },	/* union classes */	\
   { 0xffffffff, 0x00000000, 0x00002002 },				\
   { 0xffffffff, 0x00000000, 0x00004004 },				\
@@ -2060,18 +2066,24 @@ extern enum reg_class mips_char_to_class[];
 extern enum reg_class	mips_secondary_reload_class ();
 
 /* Return the maximum number of consecutive registers
-   needed to represent mode MODE in a register of class CLASS.  */
+   needed to represent mode MODE in a register of class CLASS.
+
+   A TImode value in general registers counts as two words (the reload
+   of `(long long) a * b' from accum spills the pair $6, $7 for
+   reload_outdi's TImode scratch), though it takes one register (`sq
+   $5' for the second argument).  */
 
 #define CLASS_UNITS(mode, size)						\
   ((GET_MODE_SIZE (mode) + (size) - 1) / (size))
+
+#define TI_REG_CLASS_P(CLASS) 0
 
 #define CLASS_MAX_NREGS(CLASS, MODE)					\
   ((CLASS) == FP_REGS							\
    ? (TARGET_FLOAT64							\
       ? CLASS_UNITS (MODE, 8)						\
       : 2 * CLASS_UNITS (MODE, 8))					\
-   : TARGET_MIPS5900 && (MODE) == TImode				\
-     && GR_REG_CLASS_P (CLASS)						\
+   : TARGET_MIPS5900 && TI_REG_CLASS_P (CLASS) && (MODE) == TImode	\
    ? CLASS_UNITS (MODE, 16)						\
    : CLASS_UNITS (MODE, UNITS_PER_WORD))
 
@@ -3711,6 +3723,16 @@ while (0)
    met.  You should do this if the `movM' pattern's constraints do
    not allow such copying.  */
 
+/* The multiply/divide register classes, of either R5900 pipeline.  */
+
+#define MD_REG_CLASS_P(CLASS)						\
+  ((CLASS) == HI_REG || (CLASS) == LO_REG				\
+   || (CLASS) == MD_REGS || (CLASS) == HILO_REG				\
+   || (CLASS) == HI1_REG || (CLASS) == LO1_REG				\
+   || (CLASS) == MD1_REGS || (CLASS) == HILO1_REG			\
+   || (CLASS) == HI01_REG || (CLASS) == LO01_REG			\
+   || (CLASS) == HILO01_REG || (CLASS) == MD01_REGS)
+
 #define REGISTER_MOVE_COST(FROM, TO)	\
   ((FROM) == M16_REGS && GR_REG_CLASS_P (TO) ? 2			\
    : (FROM) == M16_NA_REGS && GR_REG_CLASS_P (TO) ? 2			\
@@ -3720,14 +3742,11 @@ while (0)
    : (FROM) == FP_REGS && (TO) == FP_REGS ? 2				\
    : GR_REG_CLASS_P (FROM) && (TO) == FP_REGS ? 4			\
    : (FROM) == FP_REGS && GR_REG_CLASS_P (TO) ? 4			\
-   : (((FROM) == HI_REG || (FROM) == LO_REG				\
-       || (FROM) == MD_REGS || (FROM) == HILO_REG)			\
+   : (MD_REG_CLASS_P (FROM)						\
       && ((TO) == M16_REGS || (TO) == M16_NA_REGS)) ? 6			\
-   : (((FROM) == HI_REG || (FROM) == LO_REG				\
-       || (FROM) == MD_REGS || (FROM) == HILO_REG)			\
+   : (MD_REG_CLASS_P (FROM)						\
       && GR_REG_CLASS_P (TO)) ? (TARGET_MIPS16 ? 8 : 6)			\
-   : (((TO) == HI_REG || (TO) == LO_REG					\
-       || (TO) == MD_REGS || (TO) == HILO_REG)				\
+   : (MD_REG_CLASS_P (TO)						\
       && GR_REG_CLASS_P (FROM)) ? (TARGET_MIPS16 ? 12 : 6)		\
    : (FROM) == ST_REGS && GR_REG_CLASS_P (TO) ? 4			\
    : (FROM) == FP_REGS && (TO) == ST_REGS ? 8				\

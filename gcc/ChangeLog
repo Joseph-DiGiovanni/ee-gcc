@@ -1,5 +1,31 @@
 2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* config/mips/mips.h (FIXED_REGISTERS): Do not fix hi1, lo1 and
+	accum1.
+	(enum reg_class, REG_CLASS_NAMES, REG_CLASS_CONTENTS): Add
+	MD01_REGS.
+	(MD_REG_CLASS_P): New.
+	(REGISTER_MOVE_COST): Use it.
+	(TI_REG_CLASS_P): New.
+	(CLASS_MAX_NREGS): Use it.
+	(SECONDARY_OUTPUT_RELOAD_CLASS): Handle the second pipeline.
+	(mips_mul_acc_ok): Declare.
+	* config/mips/mips.c (mips_fill_delay_slot): hi1 and lo1 are the
+	hazards after a move to or from the second pipeline.
+	(mips_move_1word, mips_move_2words): Move to and from hi1, lo1
+	and accum1.
+	(override_options): `x' is MD01_REGS on the R5900.  hi1, lo1 and
+	accum1 take what hi, lo and accum take.
+	(mips_secondary_reload_class): Handle the second pipeline's
+	classes.
+	(mips_mul_acc_ok): New.
+	* config/mips/mips.md (reload_indi, reload_outdi, reload_outsi):
+	Handle HILO1_REGNUM.
+	(*mul_acc_si_r5900): Use mips_mul_acc_ok.  Type imul in every
+	alternative.
+
+2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* config/mips/mips.md: New pattern for rsqrt.s.
 
 2026-12-13  Joseph DiGiovanni  <good.yard7176@jdigi.net>
