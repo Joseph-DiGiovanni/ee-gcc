@@ -981,7 +981,11 @@ assemble_start_function (decl, fnname)
   /* Tell assembler to move to target machine's alignment for functions.  */
   align = floor_log2 (FUNCTION_BOUNDARY / BITS_PER_UNIT);
   if (align > 0)
+#ifdef FUNCTION_ALIGN_MAX_SKIP
+    ASM_OUTPUT_MAX_SKIP_ALIGN (asm_out_file, align, FUNCTION_ALIGN_MAX_SKIP);
+#else
     ASM_OUTPUT_ALIGN (asm_out_file, align);
+#endif
 
 #ifdef ASM_OUTPUT_FUNCTION_PREFIX
   ASM_OUTPUT_FUNCTION_PREFIX (asm_out_file, fnname);

@@ -66,6 +66,39 @@ Boston, MA 02111-1307, USA.  */
    ? (unsigned HOST_WIDE_INT) int_size_in_bytes (TYPE) > UNITS_PER_WORD \
    : int_size_in_bytes (TYPE) > 2 * UNITS_PER_WORD)
 
+/* Functions and loops start on 8 bytes, labels after a barrier on 4, all
+   with `.p2align' (`\t.p2align 3', a space after it), where data has
+   `\t.align\t3'.  */
+#undef FUNCTION_BOUNDARY
+#define FUNCTION_BOUNDARY 64
+#define LOOP_ALIGN(LABEL) 3
+#define LABEL_ALIGN_AFTER_BARRIER(LABEL) 2
+#define ASM_OUTPUT_MAX_SKIP_ALIGN(STREAM, LOG, MAX_SKIP)		\
+  fprintf (STREAM, "\t.p2align %d\n", (LOG))
+
+/* Functions are aligned with `.p2align' too.  */
+#define FUNCTION_ALIGN_MAX_SKIP 0
+
+/* Uninitialized statics go to .bss (.sbss within -G): a label, then the
+   alignment and the size, between .section and .previous.  */
+#define ASM_OUTPUT_ALIGNED_LOCAL(STREAM, NAME, SIZE, ALIGN)		\
+  do {									\
+    fprintf (STREAM, "\t.section\t%s\n",				\
+	     ((SIZE) > 0 && (SIZE) <= mips_section_threshold		\
+	      ? ".sbss" : ".bss"));					\
+    mips_declare_object (STREAM, NAME, "", ":\n", 0);			\
+    ASM_OUTPUT_ALIGN (STREAM, floor_log2 ((ALIGN) / BITS_PER_UNIT));	\
+    ASM_OUTPUT_SKIP (STREAM, (SIZE));					\
+    fputs ("\t.previous\n", STREAM);					\
+  } while (0)
+
+/* Common symbols give their alignment in bytes (`.comm c,1,1').  */
+#define ASM_OUTPUT_ALIGNED_COMMON(STREAM, NAME, SIZE, ALIGN)		\
+  do {									\
+    mips_declare_object (STREAM, NAME, "\n\t.comm\t", ",%u,", (SIZE));	\
+    fprintf (STREAM, "%u\n", (ALIGN) / BITS_PER_UNIT);			\
+  } while (0)
+
 /* The stack is aligned on 16 bytes, frames and alloca, but for the 32
    and o64 ABIs, which keep their 8.  A local array or structure is
    aligned on 16 bytes (__alignof__ of a local `int p[2]' is 16).  */
@@ -84,6 +117,28 @@ Boston, MA 02111-1307, USA.  */
    128-bit integer other than a move is an error (`unsupported wide
    integer operation').  */
 #define MAX_INTEGER_COMPUTATION_MODE DImode
+
+/* Global constructors and destructors are public functions that the
+   linker finds by name (collect2's way): no .ctors or .dtors sections.  */
+#undef ASM_OUTPUT_CONSTRUCTOR
+#undef ASM_OUTPUT_DESTRUCTOR
+
+/* No one-only sections: template instances and vtables are weak
+   symbols in the ordinary sections (.text, .rdata).  */
+#undef MAKE_DECL_ONE_ONLY
+#undef UNIQUE_SECTION_P
+
+/* 128-bit integers are one .octa holding the low 64 bits in hex; the
+   assembler extends them with zeros (-1 is .octa 0xffffffffffffffff).  */
+#define ASM_OUTPUT_QUADRUPLE_INT(STREAM,VALUE)				\
+  do {									\
+    fprintf (STREAM, "\t.octa\t");					\
+    if (GET_CODE (VALUE) == CONST_INT)					\
+      print_operand (STREAM, VALUE, 'X');				\
+    else								\
+      output_addr_const (STREAM, VALUE);				\
+    fprintf (STREAM, "\n");						\
+  } while (0)
 
 /* Two instructions issue each cycle, as on the R5900, for every
    -mcpu.  */

@@ -1,5 +1,18 @@
 2026-12-13  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* config/mips/r5900.h (FUNCTION_BOUNDARY, LOOP_ALIGN)
+	(LABEL_ALIGN_AFTER_BARRIER, ASM_OUTPUT_MAX_SKIP_ALIGN)
+	(FUNCTION_ALIGN_MAX_SKIP, ASM_OUTPUT_ALIGNED_LOCAL)
+	(ASM_OUTPUT_ALIGNED_COMMON, ASM_OUTPUT_QUADRUPLE_INT): Define.
+	(ASM_OUTPUT_CONSTRUCTOR, ASM_OUTPUT_DESTRUCTOR)
+	(MAKE_DECL_ONE_ONLY, UNIQUE_SECTION_P): Undefine.
+	* configure.in (mips64r5900el-*-elf*): Use collect2.
+	* configure: Regenerate.
+	* varasm.c (assemble_start_function): Align with
+	ASM_OUTPUT_MAX_SKIP_ALIGN if FUNCTION_ALIGN_MAX_SKIP is defined.
+
+2026-12-13  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* config/mips/mips.c (GP_SAVE_SLOT_SIZE): New.
 	(compute_frame_size): Use it.
 	(note_wide_reg_sets): New function.

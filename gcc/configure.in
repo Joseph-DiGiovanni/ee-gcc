@@ -2553,6 +2553,7 @@ changequote([,])dnl
 		if test x$with_gnu_as != xno; then
 			gas=yes
 		fi
+		use_collect2=yes
 		;;
 	mips64orionel-*-elf*)
 		tm_file="mips/elforion.h mips/elfl64.h libgloss.h"
