@@ -78,6 +78,12 @@ Boston, MA 02111-1307, USA.  */
 #define SYMBOL__MAIN __main
 #endif
 
+/* Nonzero if temporary stack slots are kept apart by alias set with
+   -fstrict-aliasing.  */
+#ifndef TEMP_SLOT_ALIAS_SETS
+#define TEMP_SLOT_ALIAS_SETS 1
+#endif
+
 /* Round a value to the lowest integer less than it that is a multiple of
    the required alignment.  Avoid using division in case the value is
    negative.  Assume the alignment is a power of two.  */
@@ -909,7 +915,7 @@ assign_stack_temp_for_type (mode, size, keep, type)
   /* If we know the alias set for the memory that will be used, use
      it.  If there's no TYPE, then we don't know anything about the
      alias set for the memory.  */
-  if (type)
+  if (type && TEMP_SLOT_ALIAS_SETS)
     alias_set = get_alias_set (type);
   else 
     alias_set = 0;
@@ -929,7 +935,7 @@ assign_stack_temp_for_type (mode, size, keep, type)
   for (p = temp_slots; p; p = p->next)
     if (p->align >= align && p->size >= size && GET_MODE (p->slot) == mode
 	&& ! p->in_use
-	&& (!flag_strict_aliasing
+	&& (!flag_strict_aliasing || !TEMP_SLOT_ALIAS_SETS
 	    || (alias_set && p->alias_set == alias_set))
 	&& (best_p == 0 || best_p->size > p->size
 	    || (best_p->size == p->size && best_p->align > p->align)))
@@ -952,7 +958,7 @@ assign_stack_temp_for_type (mode, size, keep, type)
 	  /* We can't split slots if -fstrict-aliasing because the
 	     information about the alias set for the new slot will be
 	     lost.  */
-	  && !flag_strict_aliasing)
+	  && (!flag_strict_aliasing || !TEMP_SLOT_ALIAS_SETS))
 	{
 	  int alignment = best_p->align / BITS_PER_UNIT;
 	  HOST_WIDE_INT rounded_size = CEIL_ROUND (size, alignment);
@@ -1135,7 +1141,7 @@ combine_temp_slots ()
 
   /* We can't combine slots, because the information about which slot
      is in which alias set will be lost.  */
-  if (flag_strict_aliasing)
+  if (flag_strict_aliasing && TEMP_SLOT_ALIAS_SETS)
     return;
 
   /* If there are a lot of temp slots, don't do anything unless 

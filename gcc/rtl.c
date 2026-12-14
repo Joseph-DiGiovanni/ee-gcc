@@ -321,6 +321,15 @@ copy_rtx (orig)
 
   copy = rtx_alloc (code);
 
+#ifdef COPY_RTX_FEW_FLAGS
+  /* Copy the mode and these flags only: a copied MEM loses
+     MEM_SCALAR_P.  */
+  PUT_MODE (copy, GET_MODE (orig));
+  copy->in_struct = orig->in_struct;
+  copy->volatil = orig->volatil;
+  copy->unchanging = orig->unchanging;
+  copy->integrated = orig->integrated;
+#else
   /* Copy the various flags, and other information.  We assume that
      all fields need copying, and then clear the fields that should
      not be copied.  That is the sensible default behavior, and forces
@@ -334,6 +343,7 @@ copy_rtx (orig)
   /* We do not copy FRAME_RELATED for INSNs.  */
   if (GET_RTX_CLASS (code) == 'i')
     copy->frame_related = 0;
+#endif
   copy->jump = orig->jump;
   copy->call = orig->call;
 

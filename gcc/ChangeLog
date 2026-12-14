@@ -1,5 +1,15 @@
 2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* function.c (TEMP_SLOT_ALIAS_SETS): New, default 1.
+	(assign_stack_temp_for_type, combine_temp_slots): Use it.
+	* rtl.c (copy_rtx): With COPY_RTX_FEW_FLAGS, copy the mode and
+	the in_struct, volatil, unchanging, integrated, jump and call
+	flags only.
+	* config/mips/r5900.h (TEMP_SLOT_ALIAS_SETS)
+	(COPY_RTX_FEW_FLAGS): Define.
+
+2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* config/mips/r5900.h (NEW_COOKIE_ALIGN_TYPE): Define.
 
 2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
