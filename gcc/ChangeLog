@@ -1,5 +1,19 @@
 2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* c-typeck.c (init_component_length, init_component): New.
+	(error_init, pedwarn_init, warning_init): Take a format and the
+	text naming the component.  All callers changed.
+	(warn_for_assignment): Name the argument by number.
+	* c-tree.h (error_init, pedwarn_init): Update prototypes.
+	* fold-const.c (fold_truthop, optimize_bit_field_compare): Say
+	`comparison is always zero/one'.
+	* c-decl.c (parmlist_tags_warning): Warn of a tag's scope in two
+	warnings.
+	* real.c (mtherr): Word the warning `singularity during real
+	division'.
+
+2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* gcse.c (invalidate_nonnull_info, delete_null_pointer_checks):
 	New functions, from the mainline (Jeff Law, 1999-09-20), on the
 	blocks the caller found.  Return nonzero if a check was deleted.

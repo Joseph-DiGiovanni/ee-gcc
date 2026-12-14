@@ -5688,17 +5688,14 @@ mtherr (name, code)
     name = "square root";
   if (extra_warnings)
     {
-      switch (code)
-	{
-	case DOMAIN:    warning ("%s: argument domain error"    , name); break;
-	case SING:      warning ("%s: function singularity"     , name); break;
-	case OVERFLOW:  warning ("%s: overflow range error"     , name); break;
-	case UNDERFLOW: warning ("%s: underflow range error"    , name); break;
-	case TLOSS:     warning ("%s: total loss of precision"  , name); break;
-	case PLOSS:     warning ("%s: partial loss of precision", name); break;
-	case INVALID:   warning ("%s: NaN - producing operation", name); break;
-	default:        abort ();
-	}
+      static const char *const ermsg[] =
+	{ "unknown", "domain error", "singularity", "overflow",
+	  "underflow", "total loss of precision",
+	  "partial loss of precision", "`not-a-number' produced" };
+
+      if (code <= 0 || code > INVALID)
+	code = 0;
+      warning ("%s during real %s", ermsg[code], name);
     }
 
   /* Set global error message word */

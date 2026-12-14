@@ -66,7 +66,7 @@ static void push_member_name		PROTO((tree));
 static void push_array_bounds		PROTO((int));
 static int spelling_length		PROTO((void));
 static char *print_spelling		PROTO((char *));
-static void warning_init		PROTO((const char *));
+static void warning_init		PROTO((const char *, const char *));
 static tree digest_init			PROTO((tree, tree, int, int));
 static void check_init_type_bitfields	PROTO((tree));
 static void output_init_element		PROTO((tree, tree, tree, int));
@@ -4317,7 +4317,7 @@ warn_for_assignment (msgid, opname, function, argnum)
       else
 	{
 	  /* Function name unknown (call through ptr); just give arg number.*/
-	  const char *argnofun = _("passing arg %d of pointer to function");
+	  const char *argnofun = _("passing arg %d");
 	  new_opname = (char *) alloca (strlen (argnofun) + 1 + 25 /*%d*/ + 1);
 	  sprintf (new_opname, argnofun, argnum);
 	}
@@ -4690,52 +4690,64 @@ print_spelling (buffer)
   return buffer;
 }
 
+/* Store into BUFFER (init_component_length (LOCAL) bytes) and return the
+   text that names the initializer component in a message: LOCAL (which
+   contains one `%s') with the component name from the spelling stack,
+   or an empty string if there is no name.  */
+
+#define init_component_length(LOCAL) \
+  (strlen (LOCAL) + spelling_length () + 1)
+
+static char *
+init_component (buffer, local)
+     char *buffer;
+     const char *local;
+{
+  char *ofwhat = print_spelling ((char *) alloca (spelling_length () + 1));
+
+  if (*ofwhat)
+    sprintf (buffer, local, ofwhat);
+  else
+    buffer[0] = 0;
+  return buffer;
+}
+
 /* Issue an error message for a bad initializer component.
-   MSGID identifies the message.
-   The component name is taken from the spelling stack.  */
+   FORMAT has one `%s', which becomes LOCAL with the component name from
+   the spelling stack in its own `%s', or nothing if there is no name,
+   as egcs did before its 1999-01-27 merge of the gcc2 message changes:
+   `initializer element for `x.a' is not constant'.  */
 
 void
-error_init (msgid)
-     const char *msgid;
+error_init (format, local)
+     const char *format, *local;
 {
-  char *ofwhat;
+  char *buffer = (char *) alloca (init_component_length (local));
 
-  error (msgid);
-  ofwhat = print_spelling ((char *) alloca (spelling_length () + 1));
-  if (*ofwhat)
-    error ("(near initialization for `%s')", ofwhat);
+  error (format, init_component (buffer, local));
 }
 
-/* Issue a pedantic warning for a bad initializer component.
-   MSGID identifies the message.
-   The component name is taken from the spelling stack.  */
+/* Issue a pedantic warning for a bad initializer component, as
+   error_init.  */
 
 void
-pedwarn_init (msgid)
-     const char *msgid;
+pedwarn_init (format, local)
+     const char *format, *local;
 {
-  char *ofwhat;
+  char *buffer = (char *) alloca (init_component_length (local));
 
-  pedwarn (msgid);
-  ofwhat = print_spelling ((char *) alloca (spelling_length () + 1));
-  if (*ofwhat)
-    pedwarn ("(near initialization for `%s')", ofwhat);
+  pedwarn (format, init_component (buffer, local));
 }
 
-/* Issue a warning for a bad initializer component.
-   MSGID identifies the message.
-   The component name is taken from the spelling stack.  */
+/* Issue a warning for a bad initializer component, as error_init.  */
 
 static void
-warning_init (msgid)
-     const char *msgid;
+warning_init (format, local)
+     const char *format, *local;
 {
-  char *ofwhat;
+  char *buffer = (char *) alloca (init_component_length (local));
 
-  warning (msgid);
-  ofwhat = print_spelling ((char *) alloca (spelling_length () + 1));
-  if (*ofwhat)
-    warning ("(near initialization for `%s')", ofwhat);
+  warning (format, init_component (buffer, local));
 }
 
 /* Digest the parser output INIT as an initializer for type TYPE.
@@ -4783,14 +4795,14 @@ digest_init (type, init, require_constant, constructor_constant)
 	       != char_type_node)
 	      && TYPE_PRECISION (typ1) == TYPE_PRECISION (char_type_node))
 	    {
-	      error_init ("char-array initialized from wide string");
+	      error_init ("char-array%s initialized from wide string", " `%s'");
 	      return error_mark_node;
 	    }
 	  if ((TYPE_MAIN_VARIANT (TREE_TYPE (TREE_TYPE (inside_init)))
 	       == char_type_node)
 	      && TYPE_PRECISION (typ1) != TYPE_PRECISION (char_type_node))
 	    {
-	      error_init ("int-array initialized from non-wide string");
+	      error_init ("int-array%s initialized from non-wide string", " `%s'");
 	      return error_mark_node;
 	    }
 
@@ -4807,7 +4819,8 @@ digest_init (type, init, require_constant, constructor_constant)
 		  - (TYPE_PRECISION (typ1) != TYPE_PRECISION (char_type_node)
 		     ? TYPE_PRECISION (wchar_type_node) / BITS_PER_UNIT
 		     : 1))
-		pedwarn_init ("initializer-string for array of chars is too long");
+		pedwarn_init ("initializer-string for array of chars%s is too long",
+			      " `%s'");
 	    }
 	  return inside_init;
 	}
@@ -4834,7 +4847,8 @@ digest_init (type, init, require_constant, constructor_constant)
       else if (code == ARRAY_TYPE && TREE_CODE (inside_init) != STRING_CST
 	       && TREE_CODE (inside_init) != CONSTRUCTOR)
 	{
-	  error_init ("array initialized from non-constant array expression");
+	  error_init ("array%s initialized from non-constant array expression",
+		      " `%s'");
 	  return error_mark_node;
 	}
 
@@ -4851,21 +4865,22 @@ digest_init (type, init, require_constant, constructor_constant)
 	    = valid_compound_expr_initializer (inside_init,
 					       TREE_TYPE (inside_init));
 	  if (inside_init == error_mark_node)
-	    error_init ("initializer element is not constant");
+	    error_init ("initializer element%s is not constant", " for `%s'");
 	  else
-	    pedwarn_init ("initializer element is not constant");
+	    pedwarn_init ("initializer element%s is not constant", " for `%s'");
 	  if (flag_pedantic_errors)
 	    inside_init = error_mark_node;
 	}
       else if (require_constant && ! TREE_CONSTANT (inside_init))
 	{
-	  error_init ("initializer element is not constant");
+	  error_init ("initializer element%s is not constant", " for `%s'");
 	  inside_init = error_mark_node;
 	}
       else if (require_constant
 	       && initializer_constant_valid_p (inside_init, TREE_TYPE (inside_init)) == 0)
 	{
-	  error_init ("initializer element is not computable at load time");
+	  error_init ("initializer element%s is not computable at load time",
+		  " for `%s'");
 	  inside_init = error_mark_node;
 	}
 
@@ -4886,13 +4901,14 @@ digest_init (type, init, require_constant, constructor_constant)
 
       if (require_constant && ! TREE_CONSTANT (inside_init))
 	{
-	  error_init ("initializer element is not constant");
+	  error_init ("initializer element%s is not constant", " for `%s'");
 	  inside_init = error_mark_node;
 	}
       else if (require_constant
 	       && initializer_constant_valid_p (inside_init, TREE_TYPE (inside_init)) == 0)
 	{
-	  error_init ("initializer element is not computable at load time");
+	  error_init ("initializer element%s is not computable at load time",
+		  " for `%s'");
 	  inside_init = error_mark_node;
 	}
 
@@ -4903,7 +4919,7 @@ digest_init (type, init, require_constant, constructor_constant)
 
   if (TYPE_SIZE (type) && TREE_CODE (TYPE_SIZE (type)) != INTEGER_CST)
     {
-      error_init ("variable-sized object may not be initialized");
+      error_init ("variable-sized object%s may not be initialized", " `%s'");
       return error_mark_node;
     }
 
@@ -4929,7 +4945,7 @@ digest_init (type, init, require_constant, constructor_constant)
 	    type = TREE_TYPE (TYPE_FIELDS (type));
 	  else
 	    {
-	      error_init ("invalid initializer");
+	      error_init ("invalid initializer%s", " for `%s'");
 	      return error_mark_node;
 	    }
 	}
@@ -4945,7 +4961,7 @@ digest_init (type, init, require_constant, constructor_constant)
       else
 	return error_mark_node;
     }
-  error_init ("invalid initializer");
+  error_init ("invalid initializer%s", " for `%s'");
   return error_mark_node;
 }
 
@@ -5422,7 +5438,7 @@ push_init_level (implicit)
 
   if (constructor_type == 0)
     {
-      error_init ("extra brace group at end of initializer");
+      error_init ("extra brace group at end of initializer%s", " for `%s'");
       constructor_fields = 0;
       constructor_unfilled_fields = 0;
       return;
@@ -5434,7 +5450,7 @@ push_init_level (implicit)
   if (implicit && warn_missing_braces && !missing_braces_mentioned)
     {
       missing_braces_mentioned = 1;
-      warning_init ("missing braces around initializer");
+      warning_init ("missing braces around initializer%s", " for `%s'");
     }
 
   if (TREE_CODE (constructor_type) == RECORD_TYPE
@@ -5465,7 +5481,7 @@ push_init_level (implicit)
     }
   else
     {
-      warning_init ("braces around scalar initializer");
+      warning_init ("braces around scalar initializer%s", " for `%s'");
       constructor_fields = constructor_type;
       constructor_unfilled_fields = constructor_type;
     }
@@ -5546,7 +5562,7 @@ pop_init_level (implicit)
       && constructor_unfilled_fields)
     {
       push_member_name (constructor_unfilled_fields);
-      warning_init ("missing initializer");
+      warning_init ("missing initializer%s", " for `%s'");
       RESTORE_SPELLING_DEPTH (constructor_depth);
     }
 
@@ -5559,7 +5575,7 @@ pop_init_level (implicit)
       && (TREE_CODE (constructor_type) == ARRAY_TYPE
 	  ? integer_zerop (constructor_unfilled_index)
 	  : constructor_unfilled_fields == TYPE_FIELDS (constructor_type)))
-    pedwarn_init ("empty braces in initializer");
+    pedwarn_init ("empty braces in initializer%s", " for `%s'");
 #endif
 
   /* Pad out the end of the structure.  */
@@ -5623,12 +5639,12 @@ pop_init_level (implicit)
 	 the element, after verifying there is just one.  */
       if (constructor_elements == 0)
 	{
-	  error_init ("empty scalar initializer");
+	  error_init ("empty scalar initializer%s", " for `%s'");
 	  constructor = error_mark_node;
 	}
       else if (TREE_CHAIN (constructor_elements) != 0)
 	{
-	  error_init ("extra elements in scalar initializer");
+	  error_init ("extra elements in scalar initializer%s", " for `%s'");
 	  constructor = TREE_VALUE (constructor_elements);
 	}
       else
@@ -5762,20 +5778,20 @@ set_init_index (first, last)
       (last) = TREE_OPERAND (last, 0);
 
   if (TREE_CODE (first) != INTEGER_CST)
-    error_init ("nonconstant array index in initializer");
+    error_init ("nonconstant array index in initializer%s", " for `%s'");
   else if (last != 0 && TREE_CODE (last) != INTEGER_CST)
-    error_init ("nonconstant array index in initializer");
+    error_init ("nonconstant array index in initializer%s", " for `%s'");
   else if (! constructor_unfilled_index)
-    error_init ("array index in non-array initializer");
+    error_init ("array index in non-array initializer%s", " for `%s'");
   else if (tree_int_cst_lt (first, constructor_unfilled_index))
-    error_init ("duplicate array index in initializer");
+    error_init ("duplicate array index in initializer%s", " for `%s'");
   else
     {
       TREE_INT_CST_LOW (constructor_index) = TREE_INT_CST_LOW (first);
       TREE_INT_CST_HIGH (constructor_index) = TREE_INT_CST_HIGH (first);
 
       if (last != 0 && tree_int_cst_lt (last, first))
-	error_init ("empty index range in initializer");
+	error_init ("empty index range in initializer%s", " for `%s'");
       else
 	{
 	  if (pedantic)
@@ -6106,13 +6122,14 @@ output_init_element (value, type, field, pending)
 
   if (require_constant_value && ! TREE_CONSTANT (value))
     {
-      error_init ("initializer element is not constant");
+      error_init ("initializer element%s is not constant", " for `%s'");
       value = error_mark_node;
     }
   else if (require_constant_elements
 	   && initializer_constant_valid_p (value, TREE_TYPE (value)) == 0)
     {
-      error_init ("initializer element is not computable at load time");
+      error_init ("initializer element%s is not computable at load time",
+		  " for `%s'");
       value = error_mark_node;
     }
 
@@ -6128,7 +6145,7 @@ output_init_element (value, type, field, pending)
 	{
 	  if (pending_init_member (field))
 	    {
-	      error_init ("duplicate initializer");
+	      error_init ("duplicate initializer%s", " for `%s'");
 	      duplicate = 1;
 	    }
 	}
@@ -6481,7 +6498,7 @@ process_init_element (value)
 
   if (constructor_stack->replacement_value != 0)
     {
-      error_init ("excess elements in struct initializer");
+      error_init ("excess elements in struct initializer%s", " after `%s'");
       return;
     }
 
@@ -6516,7 +6533,8 @@ process_init_element (value)
 
 	  if (constructor_fields == 0)
 	    {
-	      pedwarn_init ("excess elements in struct initializer");
+	      pedwarn_init ("excess elements in struct initializer%s",
+			    " after `%s'");
 	      break;
 	    }
 
@@ -6580,7 +6598,8 @@ process_init_element (value)
 
 	  if (constructor_fields == 0)
 	    {
-	      pedwarn_init ("excess elements in union initializer");
+	      pedwarn_init ("excess elements in union initializer%s",
+			    " after `%s'");
 	      break;
 	    }
 
@@ -6654,7 +6673,7 @@ process_init_element (value)
 	  if (constructor_max_index != 0
 	      && tree_int_cst_lt (constructor_max_index, constructor_index))
 	    {
-	      pedwarn_init ("excess elements in array initializer");
+	      pedwarn_init ("excess elements in array initializer%s", " after `%s'");
 	      break;
 	    }
 
@@ -6665,7 +6684,7 @@ process_init_element (value)
 		  && tree_int_cst_lt (constructor_max_index, 
 				      constructor_range_end))
 		{
-		  pedwarn_init ("excess elements in array initializer");
+		  pedwarn_init ("excess elements in array initializer%s", " after `%s'");
 		  TREE_INT_CST_HIGH (constructor_range_end)
 		    = TREE_INT_CST_HIGH (constructor_max_index);
 		  TREE_INT_CST_LOW (constructor_range_end)
@@ -6716,7 +6735,7 @@ process_init_element (value)
 	 for a scalar variable.  */
       if (constructor_fields == 0)
 	{
-	  pedwarn_init ("excess elements in scalar initializer");
+	  pedwarn_init ("excess elements in scalar initializer%s", " after `%s'");
 	  break;
 	}
 

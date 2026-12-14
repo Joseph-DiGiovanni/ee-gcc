@@ -5656,7 +5656,8 @@ parmlist_tags_warning ()
 
       if (! already)
 	{
-	  warning ("its scope is only this definition or declaration, which is probably not what you want.");
+	  warning ("its scope is only this definition or declaration,");
+	  warning ("which is probably not what you want.");
 	  already = 1;
 	}
     }
