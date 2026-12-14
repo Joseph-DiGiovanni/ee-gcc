@@ -1,5 +1,11 @@
 2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	Backport from the mainline (Richard Henderson, 1999-09-05):
+	* integrate.c (function_cannot_inline_p): Do not inline
+	functions with forced labels.
+
+2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	Backport from the mainline (Gavin Romig-Koch, 1999-08-25):
 	* combine.c (nonzero_bits): Allow single-ly set registers to be
 	anywhere in the function only if they are pseudos and set before
