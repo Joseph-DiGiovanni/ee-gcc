@@ -1,5 +1,10 @@
 2026-12-13  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* config/mips/ee.h (MAKE_DECL_ONE_ONLY, UNIQUE_SECTION_P):
+	Undefine.
+
+2026-12-13  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* configure.in (mips64r5900el-*-elf*): Set use_collect2.
 	* configure: Regenerate.
 	* config/mips/ee.h (ASM_OUTPUT_CONSTRUCTOR, ASM_OUTPUT_DESTRUCTOR)

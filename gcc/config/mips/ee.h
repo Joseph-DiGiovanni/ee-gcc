@@ -119,3 +119,10 @@ Boston, MA 02111-1307, USA.  */
       output_addr_const (STREAM, VALUE);				\
     fprintf (STREAM, "\n");						\
   } while (0)
+
+/* No one-only sections: template instances and vtables are weak
+   symbols in the ordinary sections (.text, .rdata).  With
+   -ffunction-sections and -fdata-sections each function or variable
+   still gets a section of its own, .text.NAME or .data.NAME.  */
+#undef MAKE_DECL_ONE_ONLY
+#undef UNIQUE_SECTION_P
