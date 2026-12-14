@@ -1,5 +1,80 @@
 2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	Backport from the mainline (Andrew MacLeod, 1999-08-25 and
+	1999-10-17; Jeff Law, 1999-03-21 and 1999-09-20):
+	* basic-block.h (struct edge_list, EDGE_INDEX_NO_EDGE)
+	(EDGE_INDEX, INDEX_EDGE_PRED_BB, INDEX_EDGE_SUCC_BB, INDEX_EDGE)
+	(NUM_EDGES): New.
+	(create_edge_list, free_edge_list, print_edge_list)
+	(verify_edge_list, find_edge_index, remove_fake_edges)
+	(add_noreturn_fake_exit_edges, pre_edge_lcm, pre_edge_rev_lcm)
+	(compute_available, pre_lcm, pre_rev_lcm)
+	(compute_flow_dominators): Declare.
+	* flow.c (create_basic_block): Always include the bb note in the
+	block.
+	(split_edge): Link the new edge into the successor's
+	predecessors, handle splitting edges to the exit block.
+	(commit_one_edge_insertion): Record the block of the new insns.
+	(create_edge_list, free_edge_list, print_edge_list)
+	(verify_edge_list, find_edge_index, remove_edge)
+	(remove_fake_successors, remove_fake_edges)
+	(add_noreturn_fake_exit_edges, compute_flow_dominators): New.
+	* sbitmap.c (sbitmap_intersection_of_succs)
+	(sbitmap_intersection_of_preds, sbitmap_union_of_succs)
+	(sbitmap_union_of_preds): New.
+	* sbitmap.h: Declare them.
+	* lcm.c (compute_antinout_edge, compute_earliest)
+	(compute_laterin, compute_insert_delete, pre_edge_lcm)
+	(compute_available, compute_farthest, compute_nearerout)
+	(compute_rev_insert_delete, pre_edge_rev_lcm): New.
+	* flags.h (flag_edge_lcm, flag_edge_lm, flag_edge_sm): Declare.
+	* toplev.c (flag_edge_lcm, flag_edge_lm, flag_edge_sm): New.
+	(f_options): Add edge-lcm, edge-lm and edge-sm.
+	* gcse.c (gcse_main): Dump the flow info, run alias analysis,
+	recompute the memory and register sets when edge based PRE
+	changed something, and rerun jump only when a pass changed
+	something.  Split critical edges for block based LCM.  When
+	optimizing for size, run code hoisting after PRE.
+	(split_critical_edges): New.
+	(struct expr): New fields antic_occr_last and avail_occr_last.
+	(insert_expr_in_table, insert_set_in_table): Use them.
+	(hash_scan_set): Record anticipatable expressions when
+	optimizing for size too.
+	(alloc_code_hoist_mem, free_code_hoist_mem)
+	(compute_code_hoist_vbeinout, compute_code_hoist_data)
+	(hoist_expr_reaches_here_p, hoist_code, one_code_hoisting_pass):
+	New.
+	(compute_rd, compute_cprop_avinout, expr_reaches_here_p): Use
+	the edges.
+	(mem_set_in_block): Remove.
+	(modify_mem_list, gcse_mems_conflict_p, gcse_mem_operand)
+	(mems_conflict_for_gcse_p, load_killed_in_block_p): New.
+	(mark_call, mark_set, mark_clobber, alloc_gcse_mem)
+	(free_gcse_mem, compute_hash_table, record_last_mem_set_info):
+	Keep modify_mem_list.
+	(oprs_unchanged_p, oprs_not_set_p, expr_killed_p)
+	(compute_transp): Kill a load only by calls and by the stores
+	that may alias it.
+	(compute_pre_avinout, compute_pre_antinout)
+	(compute_pre_pavinout, compute_pre_ppinout, compute_available):
+	Remove.
+	(compute_transpout): Renamed from compute_pre_transpout.
+	(alloc_pre_mem, free_pre_mem, compute_pre_data): Use lcm.c.
+	(pre_expr_reaches_here_p): New argument CHECK_PRE_COMP; use the
+	edges.
+	(process_insert_insn, pre_edge_insert, store_motion): New.
+	(insert_insn_end_bb): Renamed from pre_insert_insn.
+	(pre_insert, pre_insert_copies, pre_delete, pre_gcse)
+	(one_pre_gcse_pass): Use the insertion and deletion points of
+	edge or block based LCM.
+	(pre_insert_copy_insn): Update the end of the block.
+	* rtl.def (DEFINE_PEEPHOLE2, DEFINE_COND_EXEC, COND_EXEC): New
+	rtx codes, from the later mainline (Richard Henderson).
+	* invoke.texi: Document -fedge-lcm, -fedge-lm and
+	-fedge-sm.
+
+2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* config/mips/mips.c (r5900_short_loop_count)
 	(mips_r5900_pad_short_loops): New.
 	(machine_dependent_reorg): Pad the R5900's short loops.

@@ -329,6 +329,11 @@ struct expr
      basic block and the operands are not modified by following statements in
      the basic block [including this insn].  */
   struct occr *avail_occr;
+  /* The last occurrences of these lists.  The blocks are scanned from
+     the first to the last, so an occurrence in the same basic block as
+     the one being recorded can only be the last one.  */
+  struct occr *antic_occr_last;
+  struct occr *avail_occr_last;
   /* Non-null if the computation is PRE redundant.
      The value is the newly created pseudo-reg to record a copy of the
      expression in all the places that reach the redundant copy.  */
@@ -455,14 +460,10 @@ static sbitmap reg_set_bitmap;
    gcse) and it's currently not easy to realloc sbitmap vectors.  */
 static sbitmap *reg_set_in_block;
 
-/* For each block, non-zero if memory is set in that block.
-   This is computed during hash table computation and is used by
-   expr_killed_p and compute_transp.
-   ??? Handling of memory is very simple, we don't make any attempt
-   to optimize things (later).
-   ??? This can be computed by compute_sets since the information
-   doesn't change.  */
-static char *mem_set_in_block;
+/* For each block, a list of the insns in that block which modify memory
+   (INSN_LIST).  A load is only killed by the ones that may store to its
+   location (alias analysis) and by calls.  */
+static rtx *modify_mem_list;
 
 /* Various variables for statistics gathering.  */
 
@@ -513,6 +514,7 @@ static sbitmap *ae_kill, *ae_gen, *ae_in, *ae_out;
 
 static void compute_can_copy	  PROTO ((void));
 
+static int split_critical_edges	  PROTO ((void));
 static char *gmalloc		  PROTO ((unsigned int));
 static char *grealloc		 PROTO ((char *, unsigned int));
 static char *gcse_alloc	       PROTO ((unsigned long));
@@ -530,6 +532,8 @@ static void hash_scan_clobber	 PROTO ((rtx, rtx));
 static void hash_scan_call	    PROTO ((rtx, rtx));
 static int want_to_gcse_p	     PROTO ((rtx));
 static int oprs_unchanged_p	   PROTO ((rtx, rtx, int));
+static void mems_conflict_for_gcse_p PROTO ((rtx, rtx));
+static int load_killed_in_block_p   PROTO ((int, int, rtx, int));
 static int oprs_anticipatable_p       PROTO ((rtx, rtx));
 static int oprs_available_p	   PROTO ((rtx, rtx));
 static void insert_expr_in_table      PROTO ((rtx, enum machine_mode,
@@ -550,20 +554,21 @@ static void compute_set_hash_table    PROTO ((void));
 static void alloc_expr_hash_table     PROTO ((int));
 static void free_expr_hash_table      PROTO ((void));
 static void compute_expr_hash_table   PROTO ((void));
-static void dump_hash_table	   PROTO ((FILE *, const char *, struct expr **, int, int));
+static void dump_hash_table	   PROTO ((FILE *, const char *, struct expr **,
+					   int, int));
 static struct expr *lookup_expr       PROTO ((rtx));
 static struct expr *lookup_set	PROTO ((int, rtx));
 static struct expr *next_set	  PROTO ((int, struct expr *));
 static void reset_opr_set_tables      PROTO ((void));
 static int oprs_not_set_p	     PROTO ((rtx, rtx));
-static void mark_call		 PROTO ((rtx));
-static void mark_set		  PROTO ((rtx, rtx));
-static void mark_clobber	      PROTO ((rtx, rtx));
+static void mark_set		  PROTO ((rtx));
+static void mark_clobber	      PROTO ((rtx));
 static void mark_oprs_set	     PROTO ((rtx));
 
 static void alloc_cprop_mem	   PROTO ((int, int));
 static void free_cprop_mem	    PROTO ((void));
 static void compute_transp	    PROTO ((rtx, int, sbitmap *, int));
+static void compute_transpout	    PROTO ((void));
 static void compute_local_properties  PROTO ((sbitmap *, sbitmap *,
 					      sbitmap *, int));
 static void compute_cprop_avinout     PROTO ((void));
@@ -577,22 +582,29 @@ static int one_cprop_pass	     PROTO ((int, int));
 
 static void alloc_pre_mem	     PROTO ((int, int));
 static void free_pre_mem	      PROTO ((void));
-static void compute_pre_avinout       PROTO ((void));
-static void compute_pre_antinout      PROTO ((void));
-static void compute_pre_pavinout      PROTO ((void));
-static void compute_pre_ppinout       PROTO ((void));
 static void compute_pre_data	  PROTO ((void));
-static int pre_expr_reaches_here_p    PROTO ((struct occr *, struct expr *,
-					      int, char *));
-static void pre_insert_insn	   PROTO ((struct expr *, int));
+static int pre_expr_reaches_here_p    PROTO ((int, struct expr *,
+					      int, int, char *));
+static rtx process_insert_insn	PROTO ((struct expr *));
+static void insert_insn_end_bb	PROTO ((struct expr *, int, int));
 static void pre_insert		PROTO ((struct expr **));
+static int pre_edge_insert	PROTO ((struct edge_list *, struct expr **));
 static void pre_insert_copy_insn      PROTO ((struct expr *, rtx));
 static void pre_insert_copies	 PROTO ((void));
 static int pre_delete		 PROTO ((void));
 static int pre_gcse		   PROTO ((void));
 static int one_pre_gcse_pass	  PROTO ((int));
+static void store_motion	      PROTO ((void));
 
 static void add_label_notes	      PROTO ((rtx, rtx));
+
+static void alloc_code_hoist_mem	PROTO ((int, int));
+static void free_code_hoist_mem		PROTO ((void));
+static void compute_code_hoist_vbeinout	PROTO ((void));
+static void compute_code_hoist_data	PROTO ((void));
+static int hoist_expr_reaches_here_p	PROTO ((int, int, int, char *));
+static void hoist_code			PROTO ((void));
+static int one_code_hoisting_pass	PROTO ((void));
 
 static void alloc_rd_mem	      PROTO ((int, int));
 static void free_rd_mem	       PROTO ((void));
@@ -603,8 +615,7 @@ static void alloc_avail_expr_mem      PROTO ((int, int));
 static void free_avail_expr_mem       PROTO ((void));
 static void compute_ae_gen	    PROTO ((void));
 static int expr_killed_p	      PROTO ((rtx, int));
-static void compute_ae_kill	   PROTO ((void));
-static void compute_available	 PROTO ((void));
+static void compute_ae_kill	   PROTO ((sbitmap *, sbitmap *));
 static int expr_reaches_here_p	PROTO ((struct occr *, struct expr *,
 					      int, int, char *));
 static rtx computing_insn	     PROTO ((struct expr *, rtx));
@@ -665,17 +676,33 @@ gcse_main (f, file)
 
   gcc_obstack_init (&gcse_obstack);
 
-  /* Allocate and compute predecessors/successors.  */
+  if (flag_edge_lcm)
+    {
+      if (file)
+	dump_flow_info (file);
+    }
+  else
+    {
+      /* Block based LCM inserts at the end of a block, and wants the
+	 critical edges split.  Split those that need no new jump and
+	 find the blocks again.  */
+      if (split_critical_edges ())
+	find_basic_blocks (f, max_gcse_regno, file);
 
-  s_preds = (int_list_ptr *) alloca (n_basic_blocks * sizeof (int_list_ptr));
-  s_succs = (int_list_ptr *) alloca (n_basic_blocks * sizeof (int_list_ptr));
-  num_preds = (int *) alloca (n_basic_blocks * sizeof (int));
-  num_succs = (int *) alloca (n_basic_blocks * sizeof (int));
-  bytes_used = 4 * n_basic_blocks * sizeof (int_list_ptr);
-  compute_preds_succs (s_preds, s_succs, num_preds, num_succs);
+      /* Allocate and compute predecessors/successors.  */
 
-  if (file)
-    dump_bb_data (file, s_preds, s_succs, 0);
+      s_preds = (int_list_ptr *) alloca (n_basic_blocks
+					 * sizeof (int_list_ptr));
+      s_succs = (int_list_ptr *) alloca (n_basic_blocks
+					 * sizeof (int_list_ptr));
+      num_preds = (int *) alloca (n_basic_blocks * sizeof (int));
+      num_succs = (int *) alloca (n_basic_blocks * sizeof (int));
+      bytes_used = 4 * n_basic_blocks * sizeof (int_list_ptr);
+      compute_preds_succs (s_preds, s_succs, num_preds, num_succs);
+
+      if (file)
+	dump_bb_data (file, s_preds, s_succs, 0);
+    }
 
   /* Record where pseudo-registers are set.
      This data is kept accurate during each pass.
@@ -689,6 +716,9 @@ gcse_main (f, file)
 
   alloc_reg_set_mem (max_gcse_regno);
   compute_sets (f);
+
+  /* Loads are told from stores with alias analysis.  */
+  init_alias_analysis ();
 
   pass = 0;
   initial_bytes_used = bytes_used;
@@ -717,12 +747,59 @@ gcse_main (f, file)
       if (optimize_size)
 	changed |= one_classic_gcse_pass (pass + 1);
       else
-	changed |= one_pre_gcse_pass (pass + 1);
+	{
+	  /* Jump runs again only if the pass changed something: when
+	     nothing was created, a USE before a jump keeps its place until
+	     the jump pass of cse2.  Without edge based LCM only PRE's
+	     changes count.  */
+	  if (one_pre_gcse_pass (pass + 1))
+	    changed = run_jump_opt_after_gcse = 1;
+
+	  /* Edge based PRE may have just created new basic blocks on the
+	     edges it inserted on, and new registers.  Release and
+	     recompute the memory sets, which are sized on the number of
+	     basic blocks, and the register sets.  A change of cprop alone
+	     reruns jump too, which may make a register it then does not
+	     use: in `if (x == 0) x = 0;' with a double X, cprop makes the
+	     second set a constant, which jump tries to move before the
+	     branch.  */
+	  if (changed && flag_edge_lcm)
+	    {
+	      free (modify_mem_list);
+	      modify_mem_list
+		= (rtx *) gmalloc (n_basic_blocks * sizeof (rtx));
+	      bzero ((char *) modify_mem_list, n_basic_blocks * sizeof (rtx));
+	      free_reg_set_mem ();
+	      alloc_reg_set_mem (max_reg_num ());
+	      compute_sets (f);
+	      run_jump_opt_after_gcse = 1;
+	    }
+	}
 
       if (max_pass_bytes < bytes_used)
 	max_pass_bytes = bytes_used;
 
+      /* Free up memory, then reallocate for code hoisting.  We can
+	 not re-use the existing allocated memory because the tables
+	 will not have info for the insns or registers created by
+	 partial redundancy elimination.  */
       free_gcse_mem ();
+
+      /* It does not make sense to run code hoisting unless we optimizing
+	 for code size -- it rarely makes programs faster, and can make
+	 them bigger if we did partial redundancy elimination (when optimizing
+	 for space, we use a classic gcse algorithm instead of partial
+	 redundancy algorithms).  */
+      if (optimize_size)
+        {
+	  max_gcse_regno = max_reg_num ();
+	  alloc_gcse_mem (f);
+	  changed |= one_code_hoisting_pass ();
+	  free_gcse_mem ();
+
+	  if (max_pass_bytes < bytes_used)
+	    max_pass_bytes = bytes_used;
+        }
 
       if (file)
 	{
@@ -754,11 +831,34 @@ gcse_main (f, file)
   obstack_free (&gcse_obstack, NULL_PTR);
   /* Free reg_set_table.  */
   free_reg_set_mem ();
+  end_alias_analysis ();
+
+  if (! optimize_size && flag_edge_lcm && flag_edge_sm)
+    store_motion ();
+
   /* Free storage used to record predecessor/successor data.  */
   free_bb_mem ();
   /* Free storage allocated by find_basic_blocks.  */
   free_basic_block_vars (0);
   return run_jump_opt_after_gcse;
+}
+
+/* Store motion (-fedge-sm) is not implemented: no store is taken as a
+   candidate and nothing moves.  Only its trace in the .gcse dump is
+   written, for compatibility of the dump with GNU
+   2.9-ee-991111b and 2.9-ee-991111-01.  */
+
+static void
+store_motion ()
+{
+  if (gcse_file)
+    {
+      fprintf (gcse_file, "before store motion\n");
+      print_rtl (gcse_file, get_insns ());
+      fprintf (gcse_file, "Store Motion Expressions.\n");
+      fprintf (gcse_file, "LDST list: \n");
+      fprintf (gcse_file, "\n");
+    }
 }
 
 /* Misc. utilities.  */
@@ -802,6 +902,46 @@ compute_can_copy ()
   obfree (free_point);
 }
 
+/* Split the critical edges of the flow graph that can be split without
+   adding a jump: a fallthru edge, or a jump to a block that nothing
+   falls into.  The new block of a jump has a new label, and jump must
+   run after gcse to clean it up.  Return nonzero if an edge was split.  */
+
+static int
+split_critical_edges ()
+{
+  int i, split = 0;
+
+  for (i = 0; i < n_basic_blocks; i++)
+    {
+      edge e;
+
+      for (e = BASIC_BLOCK (i)->succ; e; e = e->succ_next)
+	{
+	  if ((e->flags & (EDGE_CRITICAL | EDGE_ABNORMAL)) != EDGE_CRITICAL
+	      || e->dest == EXIT_BLOCK_PTR)
+	    continue;
+
+	  if (! (e->flags & EDGE_FALLTHRU))
+	    {
+	      edge p;
+
+	      for (p = e->dest->pred; p; p = p->pred_next)
+		if (p->flags & EDGE_FALLTHRU)
+		  break;
+	      if (p)
+		continue;
+	      run_jump_opt_after_gcse = 1;
+	    }
+
+	  split_edge (e);
+	  split = 1;
+	}
+    }
+
+  return split;
+}
+
 /* Cover function to xmalloc to record bytes allocated.  */
 
 static char *
@@ -886,7 +1026,8 @@ alloc_gcse_mem (f)
 
   reg_set_in_block = (sbitmap *) sbitmap_vector_alloc (n_basic_blocks,
 						       max_gcse_regno);
-  mem_set_in_block = (char *) gmalloc (n_basic_blocks);
+  modify_mem_list = (rtx *) gmalloc (n_basic_blocks * sizeof (rtx));
+  bzero ((char *) modify_mem_list, n_basic_blocks * sizeof (rtx));
 }
 
 /* Free memory allocated by alloc_gcse_mem.  */
@@ -900,7 +1041,7 @@ free_gcse_mem ()
   free (reg_set_bitmap);
 
   free (reg_set_in_block);
-  free (mem_set_in_block);
+  free (modify_mem_list);
 }
 
 
@@ -1132,15 +1273,6 @@ compute_sets (f)
 static int *reg_first_set;
 static int *reg_last_set;
 
-/* While computing "first/last set" info, this is the CUID of first/last insn
-   to set memory or -1 if not set.  `mem_last_set' is also used when
-   performing GCSE to record whether memory has been set since the beginning
-   of the block.
-   Note that handling of memory is very simple, we don't make any attempt
-   to optimize things (later).  */
-static int mem_first_set;
-static int mem_last_set;
-
 /* Perform a quick check whether X, the source of a set, is something
    we want to consider for GCSE.  */
 
@@ -1197,18 +1329,9 @@ oprs_unchanged_p (x, insn, avail_p)
 		|| reg_first_set[REGNO (x)] >= INSN_CUID (insn));
 
     case MEM:
-      if (avail_p)
-	{
-	  if (mem_last_set != NEVER_SET
-	      && mem_last_set >= INSN_CUID (insn))
-	    return 0;
-	}
-      else
-	{
-	  if (mem_first_set != NEVER_SET
-	      && mem_first_set < INSN_CUID (insn))
-	    return 0;
-	}
+      if (load_killed_in_block_p (BLOCK_NUM (insn), INSN_CUID (insn),
+				  x, avail_p))
+	return 0;
       x = XEXP (x, 0);
       goto repeat;
 
@@ -1264,6 +1387,92 @@ oprs_unchanged_p (x, insn, avail_p)
     }
 
   return 1;
+}
+
+/* Used for communication between mems_conflict_for_gcse_p and
+   load_killed_in_block_p.  Nonzero if mems_conflict_for_gcse_p finds a
+   conflict between two memory references.  */
+static int gcse_mems_conflict_p;
+
+/* Used for communication between mems_conflict_for_gcse_p and
+   load_killed_in_block_p.  A memory reference for a load instruction,
+   mems_conflict_for_gcse_p will see if a memory store conflicts with
+   this memory load.  */
+static rtx gcse_mem_operand;
+
+/* DEST is the output of an instruction.  If it is a memory reference, and
+   possibly conflicts with the load found in gcse_mem_operand, then set
+   gcse_mems_conflict_p to a nonzero value.  */
+
+static void
+mems_conflict_for_gcse_p (dest, setter)
+     rtx dest, setter ATTRIBUTE_UNUSED;
+{
+  while (GET_CODE (dest) == SUBREG
+	 || GET_CODE (dest) == ZERO_EXTRACT
+	 || GET_CODE (dest) == SIGN_EXTRACT
+	 || GET_CODE (dest) == STRICT_LOW_PART)
+    dest = XEXP (dest, 0);
+
+  /* If DEST is not a MEM, then it will not conflict with the load.  Note
+     that function calls are assumed to clobber memory, but are handled
+     elsewhere.  */
+  if (GET_CODE (dest) != MEM)
+    return;
+
+  if (true_dependence (dest, GET_MODE (dest), gcse_mem_operand,
+		       rtx_addr_varies_p))
+    gcse_mems_conflict_p = 1;
+}
+
+/* Return nonzero if the expression in X (a memory reference) is killed
+   in block BB before the insn with the CUID UID_LIMIT (AVAIL_P zero) or
+   at or after it (AVAIL_P nonzero).
+
+   To check the entire block, set UID_LIMIT to max_uid + 1 and
+   AVAIL_P to 0.  */
+
+static int
+load_killed_in_block_p (bb, uid_limit, x, avail_p)
+     int bb;
+     int uid_limit;
+     rtx x;
+     int avail_p;
+{
+  rtx list_entry = modify_mem_list[bb];
+  while (list_entry)
+    {
+      rtx setter;
+      /* Ignore entries in the list that do not apply.  */
+      if ((avail_p
+	   && INSN_CUID (XEXP (list_entry, 0)) < uid_limit)
+	  || (! avail_p
+	      && INSN_CUID (XEXP (list_entry, 0)) >= uid_limit))
+	{
+	  list_entry = XEXP (list_entry, 1);
+	  continue;
+	}
+
+      setter = XEXP (list_entry, 0);
+
+      /* If SETTER is a call everything is clobbered.  Note that calls
+	 to const functions are never put on the list.  */
+      if (GET_CODE (setter) == CALL_INSN)
+	return 1;
+
+      /* SETTER must be an INSN of some kind that sets memory.  Call
+	 note_stores to examine each hunk of memory that is modified. 
+
+	 The note_stores interface is pretty limited, so we have to
+	 communicate via global variables.  Yuk.  */
+      gcse_mem_operand = x;
+      gcse_mems_conflict_p = 0;
+      note_stores (PATTERN (setter), mems_conflict_for_gcse_p);
+      if (gcse_mems_conflict_p)
+	return 1;
+      list_entry = XEXP (list_entry, 1);
+    }
+  return 0;
 }
 
 /* Return non-zero if the operands of expression X are unchanged from
@@ -1606,7 +1815,6 @@ insert_expr_in_table (x, mode, insn, antic_p, avail_p)
   unsigned int hash;
   struct expr *cur_expr, *last_expr = NULL;
   struct occr *antic_occr, *avail_occr;
-  struct occr *last_occr = NULL;
 
   hash = hash_expr (x, mode, &do_not_record_p, expr_hash_table_size);
 
@@ -1647,24 +1855,18 @@ insert_expr_in_table (x, mode, insn, antic_p, avail_p)
       cur_expr->next_same_hash = NULL;
       cur_expr->antic_occr = NULL;
       cur_expr->avail_occr = NULL;
+      cur_expr->antic_occr_last = NULL;
+      cur_expr->avail_occr_last = NULL;
     }
 
   /* Now record the occurrence(s).  */
 
   if (antic_p)
     {
-      antic_occr = cur_expr->antic_occr;
+      /* Look for another occurrence in the same basic block.  */
+      antic_occr = cur_expr->antic_occr_last;
 
-      /* Search for another occurrence in the same basic block.  */
-      while (antic_occr && BLOCK_NUM (antic_occr->insn) != BLOCK_NUM (insn))
-	{
-	  /* If an occurrence isn't found, save a pointer to the end of
-	     the list.  */
-	  last_occr = antic_occr;
-	  antic_occr = antic_occr->next;
-	}
-
-      if (antic_occr)
+      if (antic_occr && BLOCK_NUM (antic_occr->insn) == BLOCK_NUM (insn))
 	{
 	  /* Found another instance of the expression in the same basic block.
 	     Prefer the currently recorded one.  We want the first one in the
@@ -1680,7 +1882,8 @@ insert_expr_in_table (x, mode, insn, antic_p, avail_p)
 	  if (cur_expr->antic_occr == NULL)
 	    cur_expr->antic_occr = antic_occr;
 	  else
-	    last_occr->next = antic_occr;
+	    cur_expr->antic_occr_last->next = antic_occr;
+	  cur_expr->antic_occr_last = antic_occr;
 	  antic_occr->insn = insn;
 	  antic_occr->next = NULL;
 	}
@@ -1688,18 +1891,10 @@ insert_expr_in_table (x, mode, insn, antic_p, avail_p)
 
   if (avail_p)
     {
-      avail_occr = cur_expr->avail_occr;
+      /* Look for another occurrence in the same basic block.  */
+      avail_occr = cur_expr->avail_occr_last;
 
-      /* Search for another occurrence in the same basic block.  */
-      while (avail_occr && BLOCK_NUM (avail_occr->insn) != BLOCK_NUM (insn))
-	{
-	  /* If an occurrence isn't found, save a pointer to the end of
-	     the list.  */
-	  last_occr = avail_occr;
-	  avail_occr = avail_occr->next;
-	}
-
-      if (avail_occr)
+      if (avail_occr && BLOCK_NUM (avail_occr->insn) == BLOCK_NUM (insn))
 	{
 	  /* Found another instance of the expression in the same basic block.
 	     Prefer this occurrence to the currently recorded one.  We want
@@ -1716,7 +1911,8 @@ insert_expr_in_table (x, mode, insn, antic_p, avail_p)
 	  if (cur_expr->avail_occr == NULL)
 	    cur_expr->avail_occr = avail_occr;
 	  else
-	    last_occr->next = avail_occr;
+	    cur_expr->avail_occr_last->next = avail_occr;
+	  cur_expr->avail_occr_last = avail_occr;
 	  avail_occr->insn = insn;
 	  avail_occr->next = NULL;
 	}
@@ -1736,7 +1932,7 @@ insert_set_in_table (x, insn)
   int found;
   unsigned int hash;
   struct expr *cur_expr, *last_expr = NULL;
-  struct occr *cur_occr, *last_occr = NULL;
+  struct occr *cur_occr;
 
   if (GET_CODE (x) != SET
       || GET_CODE (SET_DEST (x)) != REG)
@@ -1778,22 +1974,16 @@ insert_set_in_table (x, insn)
       cur_expr->next_same_hash = NULL;
       cur_expr->antic_occr = NULL;
       cur_expr->avail_occr = NULL;
+      cur_expr->antic_occr_last = NULL;
+      cur_expr->avail_occr_last = NULL;
     }
 
-  /* Now record the occurrence.  */
+  /* Now record the occurrence.  Look for another occurrence in the
+     same basic block.  */
 
-  cur_occr = cur_expr->avail_occr;
+  cur_occr = cur_expr->avail_occr_last;
 
-  /* Search for another occurrence in the same basic block.  */
-  while (cur_occr && BLOCK_NUM (cur_occr->insn) != BLOCK_NUM (insn))
-    {
-      /* If an occurrence isn't found, save a pointer to the end of
-	 the list.  */
-      last_occr = cur_occr;
-      cur_occr = cur_occr->next;
-    }
-
-  if (cur_occr)
+  if (cur_occr && BLOCK_NUM (cur_occr->insn) == BLOCK_NUM (insn))
     {
       /* Found another instance of the expression in the same basic block.
 	 Prefer this occurrence to the currently recorded one.  We want
@@ -1810,7 +2000,8 @@ insert_set_in_table (x, insn)
       if (cur_expr->avail_occr == NULL)
 	cur_expr->avail_occr = cur_occr;
       else
-	last_occr->next = cur_occr;
+	cur_expr->avail_occr_last->next = cur_occr;
+      cur_expr->avail_occr_last = cur_occr;
       cur_occr->insn = insn;
       cur_occr->next = NULL;
     }
@@ -1846,7 +2037,7 @@ hash_scan_set (pat, insn, set_p)
 	{
 	  /* An expression is not anticipatable if its operands are
 	     modified before this insn.  */
-	  int antic_p = ! optimize_size && oprs_anticipatable_p (src, insn);
+	  int antic_p = oprs_anticipatable_p (src, insn);
 	  /* An expression is not available if its operands are
 	     subsequently modified, including this insn.  */
 	  int avail_p = oprs_available_p (src, insn);
@@ -2001,10 +2192,11 @@ static void
 record_last_mem_set_info (insn)
      rtx insn;
 {
-  if (mem_first_set == NEVER_SET)
-    mem_first_set = INSN_CUID (insn);
-  mem_last_set = INSN_CUID (insn);
-  mem_set_in_block[BLOCK_NUM (insn)] = 1;
+  if (modify_mem_list[BLOCK_NUM (insn)] == 0
+	   || XEXP (modify_mem_list[BLOCK_NUM (insn)], 0) != insn)
+    modify_mem_list[BLOCK_NUM (insn)]
+      = gen_rtx_INSN_LIST (VOIDmode, insn,
+			   modify_mem_list[BLOCK_NUM (insn)]);
 }
 
 /* Used for communicating between next two routines.  */
@@ -2051,13 +2243,12 @@ compute_hash_table (set_p)
   int bb;
 
   /* While we compute the hash table we also compute a bit array of which
-     registers are set in which blocks.
-     We also compute which blocks set memory, in the absence of aliasing
-     support [which is TODO].
+     registers are set in which blocks, and the insns of each block which
+     set memory.
      ??? This isn't needed during const/copy propagation, but it's cheap to
      compute.  Later.  */
   sbitmap_vector_zero (reg_set_in_block, n_basic_blocks);
-  bzero ((char *) mem_set_in_block, n_basic_blocks);
+  bzero ((char *) modify_mem_list, n_basic_blocks * sizeof (rtx));
 
   /* Some working arrays used to track first and last set in each block.  */
   /* ??? One could use alloca here, but at some size a threshold is crossed
@@ -2074,13 +2265,11 @@ compute_hash_table (set_p)
 
       /* First pass over the instructions records information used to
 	 determine when registers and memory are first and last set.
-	 ??? The mem_set_in_block and hard-reg reg_set_in_block computation
+	 ??? The modify_mem_list and hard-reg reg_set_in_block computation
 	 could be moved to compute_sets since they currently don't change.  */
 
       for (i = 0; i < max_gcse_regno; i++)
 	reg_first_set[i] = reg_last_set[i] = NEVER_SET;
-      mem_first_set = NEVER_SET;
-      mem_last_set = NEVER_SET;
 
       for (insn = BLOCK_HEAD (bb);
 	   insn && insn != NEXT_INSN (BLOCK_END (bb));
@@ -2305,12 +2494,8 @@ static void
 reset_opr_set_tables ()
 {
   /* Maintain a bitmap of which regs have been set since beginning of
-     the block.  */
+     the block.  Memory is checked against modify_mem_list.  */
   sbitmap_zero (reg_set_bitmap);
-  /* Also keep a record of the last instruction to modify memory.
-     For now this is very trivial, we only record whether any memory
-     location has been modified.  */
-  mem_last_set = 0;
 }
 
 /* Return non-zero if the operands of X are not set before INSN in
@@ -2345,7 +2530,7 @@ repeat:
       return 1;
 
     case MEM:
-      if (mem_last_set != 0)
+      if (load_killed_in_block_p (BLOCK_NUM (insn), INSN_CUID (insn), x, 0))
 	return 0;
       x = XEXP (x, 0);
       goto repeat;
@@ -2390,20 +2575,11 @@ repeat:
   return 1;
 }
 
-/* Mark things set by a CALL.  */
-
-static void
-mark_call (insn)
-     rtx insn;
-{
-  mem_last_set = INSN_CUID (insn);
-}
-
 /* Mark things set by a SET.  */
 
 static void
-mark_set (pat, insn)
-     rtx pat, insn;
+mark_set (pat)
+     rtx pat;
 {
   rtx dest = SET_DEST (pat);
 
@@ -2415,18 +2591,13 @@ mark_set (pat, insn)
 
   if (GET_CODE (dest) == REG)
     SET_BIT (reg_set_bitmap, REGNO (dest));
-  else if (GET_CODE (dest) == MEM)
-    mem_last_set = INSN_CUID (insn);
-
-  if (GET_CODE (SET_SRC (pat)) == CALL)
-    mark_call (insn);
 }
 
 /* Record things set by a CLOBBER.  */
 
 static void
-mark_clobber (pat, insn)
-     rtx pat, insn;
+mark_clobber (pat)
+     rtx pat;
 {
   rtx clob = XEXP (pat, 0);
 
@@ -2435,8 +2606,6 @@ mark_clobber (pat, insn)
 
   if (GET_CODE (clob) == REG)
     SET_BIT (reg_set_bitmap, REGNO (clob));
-  else
-    mem_last_set = INSN_CUID (insn);
 }
 
 /* Record things set by INSN.
@@ -2449,7 +2618,7 @@ mark_oprs_set (insn)
   rtx pat = PATTERN (insn);
 
   if (GET_CODE (pat) == SET)
-    mark_set (pat, insn);
+    mark_set (pat);
   else if (GET_CODE (pat) == PARALLEL)
     {
       int i;
@@ -2459,17 +2628,13 @@ mark_oprs_set (insn)
 	  rtx x = XVECEXP (pat, 0, i);
 
 	  if (GET_CODE (x) == SET)
-	    mark_set (x, insn);
+	    mark_set (x);
 	  else if (GET_CODE (x) == CLOBBER)
-	    mark_clobber (x, insn);
-	  else if (GET_CODE (x) == CALL)
-	    mark_call (insn);
+	    mark_clobber (x);
 	}
     }
   else if (GET_CODE (pat) == CLOBBER)
-    mark_clobber (pat, insn);
-  else if (GET_CODE (pat) == CALL)
-    mark_call (insn);
+    mark_clobber (pat);
 }
 
 
@@ -2623,8 +2788,7 @@ compute_rd ()
       changed = 0;
       for (bb = 0; bb < n_basic_blocks; bb++)
 	{
-	  sbitmap_union_of_predecessors (reaching_defs[bb], rd_out,
-					 bb, s_preds);
+	  sbitmap_union_of_preds (reaching_defs[bb], rd_out, bb);
 	  changed |= sbitmap_union_of_diff (rd_out[bb], rd_gen[bb],
 					    reaching_defs[bb], rd_kill[bb]);
 	}
@@ -2721,7 +2885,7 @@ expr_killed_p (x, bb)
       return TEST_BIT (reg_set_in_block[bb], REGNO (x));
 
     case MEM:
-      if (mem_set_in_block[bb])
+      if (load_killed_in_block_p (bb, get_max_uid () + 1, x, 0))
 	return 1;
       x = XEXP (x, 0);
       goto repeat;
@@ -2777,7 +2941,8 @@ expr_killed_p (x, bb)
 /* Compute the set of available expressions killed in each basic block.  */
 
 static void
-compute_ae_kill ()
+compute_ae_kill (ae_gen, ae_kill)
+     sbitmap *ae_gen, *ae_kill;
 {
   int bb,i;
 
@@ -2798,41 +2963,6 @@ compute_ae_kill ()
 	    }
 	}
     }
-}
-
-/* Compute available expressions.
-
-   Implement the algorithm to find available expressions
-   as given in the Aho Sethi Ullman book, pages 627-631.  */
-
-static void
-compute_available ()
-{
-  int bb, changed, passes;
-
-  sbitmap_zero (ae_in[0]);
-
-  sbitmap_copy (ae_out[0] /*dst*/, ae_gen[0] /*src*/);
-
-  for (bb = 1; bb < n_basic_blocks; bb++)
-    sbitmap_difference (ae_out[bb], u_bitmap, ae_kill[bb]);
-    
-  passes = 0;
-  changed = 1;
-  while (changed)
-    {
-      changed = 0;
-      for (bb = 1; bb < n_basic_blocks; bb++)
-	{
-	  sbitmap_intersect_of_predecessors (ae_in[bb], ae_out, bb, s_preds);
-	  changed |= sbitmap_union_of_diff (ae_out[bb], ae_gen[bb],
-					    ae_in[bb], ae_kill[bb]);
-	}
-      passes++;
-    }
-
-  if (gcse_file)
-    fprintf (gcse_file, "avail expr computation: %d passes\n", passes);
 }
 
 /* Actually perform the Classic GCSE optimizations.  */
@@ -2861,7 +2991,7 @@ expr_reaches_here_p (occr, expr, bb, check_self_loop, visited)
      int check_self_loop;
      char *visited;
 {
-  int_list_ptr pred;
+  edge pred;
 
   if (visited == NULL)
     {
@@ -2869,9 +2999,9 @@ expr_reaches_here_p (occr, expr, bb, check_self_loop, visited)
       bzero (visited, n_basic_blocks);
     }
 
-  for (pred = s_preds[bb]; pred != NULL; pred = pred->next)
+  for (pred = BASIC_BLOCK(bb)->pred; pred != NULL; pred = pred->pred_next)
     {
-      int pred_bb = INT_LIST_VAL (pred);
+      int pred_bb = pred->src->index;
 
       if (visited[pred_bb])
 	{
@@ -3295,12 +3425,15 @@ one_classic_gcse_pass (pass)
 		     expr_hash_table_size, n_exprs);
   if (n_exprs > 0)
     {
+      int passes;
       compute_kill_rd ();
       compute_rd ();
       alloc_avail_expr_mem (n_basic_blocks, n_exprs);
       compute_ae_gen ();
-      compute_ae_kill ();
-      compute_available ();
+      compute_ae_kill (ae_gen, ae_kill);
+      passes = compute_available (ae_gen, ae_kill, ae_out, ae_in);
+      if (gcse_file)
+	fprintf (gcse_file, "avail expr computation: %d passes\n", passes);
       changed = classic_gcse ();
       free_avail_expr_mem ();
     }
@@ -3425,18 +3558,14 @@ compute_transp (x, indx, bmap, set_p)
       }
 
     case MEM:
-      if (set_p)
-	{
-	  for (bb = 0; bb < n_basic_blocks; bb++)
-	    if (mem_set_in_block[bb])
+      for (bb = 0; bb < n_basic_blocks; bb++)
+	if (load_killed_in_block_p (bb, get_max_uid () + 1, x, 0))
+	  {
+	    if (set_p)
 	      SET_BIT (bmap[bb], indx);
-	}
-      else
-	{
-	  for (bb = 0; bb < n_basic_blocks; bb++)
-	    if (mem_set_in_block[bb])
+	    else
 	      RESET_BIT (bmap[bb], indx);
-	}
+	  }
       x = XEXP (x, 0);
       goto repeat;
 
@@ -3503,8 +3632,7 @@ compute_cprop_avinout ()
       for (bb = 0; bb < n_basic_blocks; bb++)
 	{
 	  if (bb != 0)
-	    sbitmap_intersect_of_predecessors (cprop_avin[bb],
-					       cprop_avout, bb, s_preds);
+	    sbitmap_intersection_of_preds (cprop_avin[bb], cprop_avout, bb);
 	  changed |= sbitmap_union_of_diff (cprop_avout[bb],
 					    cprop_pavloc[bb],
 					    cprop_avin[bb],
@@ -3924,37 +4052,43 @@ one_cprop_pass (pass, alter_jumps)
   return changed;
 }
 
-/* Compute PRE working variables.  */
+/* Compute PRE+LCM working variables.  */
 
 /* Local properties of expressions.  */
 /* Nonzero for expressions that are transparent in the block.  */
-static sbitmap *pre_transp;
-/* Nonzero for expressions that are computed (available) in the block.  */
-static sbitmap *pre_comp;
-/* Nonzero for expressions that are locally anticipatable in the block.  */
-static sbitmap *pre_antloc;
-
-/* Global properties (computed from the expression local properties).  */
-/* Nonzero for expressions that are available on block entry/exit.  */
-static sbitmap *pre_avin;
-static sbitmap *pre_avout;
-/* Nonzero for expressions that are anticipatable on block entry/exit.  */
-static sbitmap *pre_antin;
-static sbitmap *pre_antout;
-/* Nonzero for expressions that are partially available on block entry/exit.  */
-static sbitmap *pre_pavin;
-static sbitmap *pre_pavout;
-/* Nonzero for expressions that are "placement possible" on block entry/exit.  */
-static sbitmap *pre_ppin;
-static sbitmap *pre_ppout;
+static sbitmap *transp;
 
 /* Nonzero for expressions that are transparent at the end of the block.
    This is only zero for expressions killed by abnormal critical edge
    created by a calls.  */
-static sbitmap *pre_transpout;
+static sbitmap *transpout;
 
-/* Used while performing PRE to denote which insns are redundant.  */
-static sbitmap pre_redundant;
+/* Nonzero for expressions that are computed (available) in the block.  */
+static sbitmap *comp;
+
+/* Nonzero for expressions that are locally anticipatable in the block.  */
+static sbitmap *antloc;
+
+/* Nonzero for expressions where this block is an optimal computation
+   point.  */
+static sbitmap *pre_optimal;
+
+/* Nonzero for expressions which are redundant in a particular block.  */
+static sbitmap *pre_redundant;
+
+/* Nonzero for expressions which should be inserted on a specific edge.  */
+static sbitmap *pre_insert_map;
+
+/* Nonzero for expressions which should be deleted in a specific block.  */
+static sbitmap *pre_delete_map;
+
+/* Contains the edge_list returned by pre_edge_lcm.  */
+static struct edge_list *edge_list;
+
+static sbitmap *temp_bitmap;
+
+/* Redundant insns.  */
+static sbitmap pre_redundant_insns;
 
 /* Allocate vars used for PRE analysis.  */
 
@@ -3962,21 +4096,25 @@ static void
 alloc_pre_mem (n_blocks, n_exprs)
      int n_blocks, n_exprs;
 {
-  pre_transp = sbitmap_vector_alloc (n_blocks, n_exprs);
-  pre_comp = sbitmap_vector_alloc (n_blocks, n_exprs);
-  pre_antloc = sbitmap_vector_alloc (n_blocks, n_exprs);
+  transp = sbitmap_vector_alloc (n_blocks, n_exprs);
+  comp = sbitmap_vector_alloc (n_blocks, n_exprs);
+  antloc = sbitmap_vector_alloc (n_blocks, n_exprs);
 
-  pre_avin = sbitmap_vector_alloc (n_blocks, n_exprs);
-  pre_avout = sbitmap_vector_alloc (n_blocks, n_exprs);
-  pre_antin = sbitmap_vector_alloc (n_blocks, n_exprs);
-  pre_antout = sbitmap_vector_alloc (n_blocks, n_exprs);
-
-  pre_pavin = sbitmap_vector_alloc (n_blocks, n_exprs);
-  pre_pavout = sbitmap_vector_alloc (n_blocks, n_exprs);
-  pre_ppin = sbitmap_vector_alloc (n_blocks, n_exprs);
-  pre_ppout = sbitmap_vector_alloc (n_blocks, n_exprs);
-
-  pre_transpout = sbitmap_vector_alloc (n_blocks, n_exprs);
+  temp_bitmap = sbitmap_vector_alloc (n_blocks, n_exprs);
+  pre_optimal = NULL;
+  pre_redundant = NULL;
+  pre_insert_map = NULL;
+  pre_delete_map = NULL;
+  ae_kill = NULL;
+  if (flag_edge_lcm)
+    /* pre_insert_map and pre_delete_map are allocated later.  */
+    ae_kill = sbitmap_vector_alloc (n_blocks, n_exprs);
+  else
+    {
+      pre_optimal = sbitmap_vector_alloc (n_blocks, n_exprs);
+      pre_redundant = sbitmap_vector_alloc (n_blocks, n_exprs);
+    }
+  transpout = sbitmap_vector_alloc (n_blocks, n_exprs);
 }
 
 /* Free vars used for PRE analysis.  */
@@ -3984,279 +4122,26 @@ alloc_pre_mem (n_blocks, n_exprs)
 static void
 free_pre_mem ()
 {
-  free (pre_transp);
-  free (pre_comp);
-  free (pre_antloc);
-  free (pre_avin);
-  free (pre_avout);
-  free (pre_antin);
-  free (pre_antout);
+  free (transp);
+  free (comp);
+  free (antloc);
+  free (temp_bitmap);
 
-  free (pre_pavin);
-  free (pre_pavout);
-  free (pre_ppin);
-  free (pre_ppout);
-  free (pre_transpout);
-}
+  if (pre_optimal)
+    free (pre_optimal);
+  if (pre_redundant)
+    free (pre_redundant);
+  if (pre_insert_map)
+    free (pre_insert_map);
+  if (pre_delete_map)
+    free (pre_delete_map);
+  if (ae_kill)
+    free (ae_kill);
+  free (transpout);
 
-/* Compute expression availability at entrance and exit of each block.  */
-
-static void
-compute_pre_avinout ()
-{
-  int bb, changed, passes;
-
-  sbitmap_zero (pre_avin[0]);
-  sbitmap_vector_ones (pre_avout, n_basic_blocks);
-
-  passes = 0;
-  changed = 1;
-  while (changed)
-    {
-      changed = 0;
-      for (bb = 0; bb < n_basic_blocks; bb++)
-	{
-	  if (bb != 0)
-	    sbitmap_intersect_of_predecessors (pre_avin[bb], pre_avout,
-					       bb, s_preds);
-	  changed |= sbitmap_a_or_b_and_c (pre_avout[bb], pre_comp[bb],
-					   pre_transp[bb], pre_avin[bb]);
-	}
-      passes++;
-    }
-
-  if (gcse_file)
-    fprintf (gcse_file, "avail expr computation: %d passes\n", passes);
-}
-
-/* Compute expression anticipatability at entrance and exit of each block.  */
-
-static void
-compute_pre_antinout ()
-{
-  int bb, changed, passes;
-
-  sbitmap_zero (pre_antout[n_basic_blocks - 1]);
-  sbitmap_vector_ones (pre_antin, n_basic_blocks);
-
-  passes = 0;
-  changed = 1;
-  while (changed)
-    {
-      changed = 0;
-      /* We scan the blocks in the reverse order to speed up
-	 the convergence.  */
-      for (bb = n_basic_blocks - 1; bb >= 0; bb--)
-	{
-	  if (bb != n_basic_blocks - 1)
-	    sbitmap_intersect_of_successors (pre_antout[bb], pre_antin,
-					     bb, s_succs);
-	  changed |= sbitmap_a_or_b_and_c (pre_antin[bb], pre_antloc[bb],
-					   pre_transp[bb], pre_antout[bb]);
-	}
-      passes++;
-    }
-
-  if (gcse_file)
-    fprintf (gcse_file, "antic expr computation: %d passes\n", passes);
-}
-
-/* Compute expression partial availability at entrance and exit of
-   each block.  */
-
-static void
-compute_pre_pavinout ()
-{
-  int bb, changed, passes;
-
-  sbitmap_zero (pre_pavin[0]);
-  sbitmap_vector_zero (pre_pavout, n_basic_blocks);
-
-  passes = 0;
-  changed = 1;
-  while (changed)
-    {
-      changed = 0;
-      for (bb = 0; bb < n_basic_blocks; bb++)
-	{
-	  if (bb != 0)
-	    sbitmap_union_of_predecessors (pre_pavin[bb], pre_pavout,
-					   bb, s_preds);
-	  changed |= sbitmap_a_or_b_and_c (pre_pavout[bb], pre_comp[bb],
-					   pre_transp[bb], pre_pavin[bb]);
-	}
-      passes++;
-    }
-
-  if (gcse_file)
-    fprintf (gcse_file, "partially avail expr computation: %d passes\n", passes);
-}
-
-/* Compute transparent outgoing information for each block.
-
-   An expression is transparent to an edge unless it is killed by
-   the edge itself.  This can only happen with abnormal control flow,
-   when the edge is traversed through a call.  This happens with
-   non-local labels and exceptions.
-
-   This would not be necessary if we split the edge.  While this is
-   normally impossible for abnormal critical edges, with some effort
-   it should be possible with exception handling, since we still have
-   control over which handler should be invoked.  But due to increased
-   EH table sizes, this may not be worthwhile.  */
-
-static void
-compute_pre_transpout ()
-{
-  int bb;
-
-  sbitmap_vector_ones (pre_transpout, n_basic_blocks);
-
-  for (bb = 0; bb < n_basic_blocks; ++bb)
-    {
-      int i;
-
-      /* Note that flow inserted a nop a the end of basic blocks that
-	 end in call instructions for reasons other than abnormal
-	 control flow.  */
-      if (GET_CODE (BLOCK_END (bb)) != CALL_INSN)
-	continue;
-
-      for (i = 0; i < expr_hash_table_size; i++)
-	{
-	  struct expr *expr;
-	  for (expr = expr_hash_table[i]; expr ; expr = expr->next_same_hash)
-	    if (GET_CODE (expr->expr) == MEM)
-	      {
-		rtx addr = XEXP (expr->expr, 0);
-
-		if (GET_CODE (addr) == SYMBOL_REF
-		    && CONSTANT_POOL_ADDRESS_P (addr))
-		  continue;
-		
-		/* ??? Optimally, we would use interprocedural alias
-		   analysis to determine if this mem is actually killed
-		   by this call.  */
-		RESET_BIT (pre_transpout[bb], expr->bitmap_index);
-	      }
-	}
-    }
-}   
-
-/* Compute "placement possible" information on entrance and exit of
-   each block.
-
-   From Fred Chow's Thesis:
-   A computation `e' is PP at a point `p' if it is anticipated at `p' and
-   all the anticipated e's can be rendered redundant by zero or more
-   insertions at that point and some other points in the procedure, and
-   these insertions satisfy the conditions that the insertions are always
-   at points that `e' is anticipated and the first anticipated e's after the
-   insertions are rendered redundant.  */
-
-static void
-compute_pre_ppinout ()
-{
-  int bb, i, changed, size, passes;
-
-  sbitmap_vector_ones (pre_ppin, n_basic_blocks);
-  /* ??? Inefficient as we set pre_ppin[0] twice, but simple.  */
-  sbitmap_zero (pre_ppin[0]);
-
-  sbitmap_vector_ones (pre_ppout, n_basic_blocks);
-  /* ??? Inefficient as we set pre_ppout[n_basic_blocks-1] twice, but simple.  */
-  sbitmap_zero (pre_ppout[n_basic_blocks - 1]);
-
-  size = pre_ppin[0]->size;
-  passes = 0;
-  changed = 1;
-  while (changed)
-    {
-      changed = 0;
-      for (bb = 1; bb < n_basic_blocks; bb++)
-	{
-	  sbitmap_ptr antin = pre_antin[bb]->elms;
-	  sbitmap_ptr pavin = pre_pavin[bb]->elms;
-	  sbitmap_ptr antloc = pre_antloc[bb]->elms;
-	  sbitmap_ptr transp = pre_transp[bb]->elms;
-	  sbitmap_ptr ppout = pre_ppout[bb]->elms;
-	  sbitmap_ptr ppin = pre_ppin[bb]->elms;
-
-	  for (i = 0; i < size; i++)
-	    {
-	      int_list_ptr pred;
-	      SBITMAP_ELT_TYPE tmp = *antin & *pavin & (*antloc | (*transp & *ppout));
-	      SBITMAP_ELT_TYPE pred_val = (SBITMAP_ELT_TYPE) -1;
-
-	      for (pred = s_preds[bb]; pred != NULL; pred = pred->next)
-		{
-		  int pred_bb = INT_LIST_VAL (pred);
-		  sbitmap_ptr ppout_j,avout_j;
-
-		  if (pred_bb == ENTRY_BLOCK)
-		    continue;
-
-		  /* If this is a back edge, propagate info along the back
-		     edge to allow for loop invariant code motion.
-
-		     See FOLLOW_BACK_EDGES at the top of this file for a longer
-		     discussion about loop invariant code motion in pre.  */
-		  if (! FOLLOW_BACK_EDGES
-		      && (INSN_CUID (BLOCK_HEAD (bb))
-			  < INSN_CUID (BLOCK_END (pred_bb))))
-		    {
-		      pred_val = 0;
-		    }
-		  else
-		    {
-		      ppout_j = pre_ppout[pred_bb]->elms + i;
-		      avout_j = pre_avout[pred_bb]->elms + i;
-		      pred_val &= *ppout_j | *avout_j;
-		    }
-		}
-	      tmp &= pred_val;
-	      *ppin = tmp;
-	      antin++; pavin++; antloc++; transp++; ppout++; ppin++;
-	    }
-	}
-
-      for (bb = 0; bb < n_basic_blocks - 1; bb++)
-	{
-	  sbitmap_ptr ppout = pre_ppout[bb]->elms;
-	  sbitmap_ptr transpout = pre_transpout[bb]->elms;
-
-	  for (i = 0; i < size; i++)
-	    {
-	      int_list_ptr succ;
-	      SBITMAP_ELT_TYPE tmp = *transpout;
-
-	      for (succ = s_succs[bb]; succ != NULL; succ = succ->next)
-		{
-		  int succ_bb = INT_LIST_VAL (succ);
-		  sbitmap_ptr ppin;
-
-		  if (succ_bb == EXIT_BLOCK)
-		    continue;
-
-		  ppin = pre_ppin[succ_bb]->elms + i;
-		  tmp &= *ppin;
-		}
-
-	      if (*ppout != tmp)
-		{
-		  changed = 1;
-		  *ppout = tmp;
-		}
-
-	      ppout++; transpout++;
-	    }
-	}
-
-      passes++;
-    }
-
-  if (gcse_file)
-    fprintf (gcse_file, "placement possible computation: %d passes\n", passes);
+  transp = comp = antloc = temp_bitmap = NULL;
+  pre_optimal = pre_redundant = pre_insert_map = pre_delete_map = NULL;
+  transpout = ae_kill = NULL;
 }
 
 /* Top level routine to do the dataflow analysis needed by PRE.  */
@@ -4264,22 +4149,31 @@ compute_pre_ppinout ()
 static void
 compute_pre_data ()
 {
-  compute_local_properties (pre_transp, pre_comp, pre_antloc, 0);
-  compute_pre_avinout ();
-  compute_pre_antinout ();
-  compute_pre_pavinout ();
-  compute_pre_transpout ();
-  compute_pre_ppinout ();
-  if (gcse_file)
-    fprintf (gcse_file, "\n");
+  compute_local_properties (transp, comp, antloc, 0);
+  compute_transpout ();
+  if (flag_edge_lcm)
+    {
+      sbitmap_vector_zero (ae_kill, n_basic_blocks);
+      compute_ae_kill (comp, ae_kill);
+      edge_list = pre_edge_lcm (gcse_file, n_exprs, transp, comp, antloc,
+				ae_kill, &pre_insert_map, &pre_delete_map);
+    }
+  else
+    pre_lcm (n_basic_blocks, n_exprs, s_preds, s_succs, transp,
+	     antloc, pre_redundant, pre_optimal);
 }
+
 
 /* PRE utilities */
 
-/* Return non-zero if occurrence OCCR of expression EXPR reaches block BB.
+/* Return non-zero if an occurrence of expression EXPR in OCCR_BB would reach
+   block BB.
 
    VISITED is a pointer to a working buffer for tracking which BB's have
    been visited.  It is NULL for the top-level call.
+
+   CHECK_PRE_COMP controls whether or not we check for a computation of
+   EXPR in OCCR_BB.
 
    We treat reaching expressions that go through blocks containing the same
    reaching expression as "not reaching".  E.g. if EXPR is generated in blocks
@@ -4289,13 +4183,14 @@ compute_pre_data ()
    the closest such expression.  */
 
 static int
-pre_expr_reaches_here_p (occr, expr, bb, visited)
-     struct occr *occr;
+pre_expr_reaches_here_p (occr_bb, expr, bb, check_pre_comp, visited)
+     int occr_bb;
      struct expr *expr;
      int bb;
+     int check_pre_comp;
      char *visited;
 {
-  int_list_ptr pred;
+  edge pred;
 
   if (visited == NULL)
     {
@@ -4303,34 +4198,36 @@ pre_expr_reaches_here_p (occr, expr, bb, visited)
       bzero (visited, n_basic_blocks);
     }
 
-  for (pred = s_preds[bb]; pred != NULL; pred = pred->next)
+  for (pred = BASIC_BLOCK (bb)->pred; pred != NULL; pred = pred->pred_next)
     {
-      int pred_bb = INT_LIST_VAL (pred);
+      int pred_bb = pred->src->index;
 
-      if (pred_bb == ENTRY_BLOCK
+      if (pred->src == ENTRY_BLOCK_PTR
 	  /* Has predecessor has already been visited?  */
 	  || visited[pred_bb])
 	{
 	  /* Nothing to do.  */
 	}
       /* Does this predecessor generate this expression?  */
-      else if (TEST_BIT (pre_comp[pred_bb], expr->bitmap_index))
+      else if ((!check_pre_comp && occr_bb == pred_bb)
+	       || TEST_BIT (comp[pred_bb], expr->bitmap_index))
 	{
 	  /* Is this the occurrence we're looking for?
 	     Note that there's only one generating occurrence per block
 	     so we just need to check the block number.  */
-	  if (BLOCK_NUM (occr->insn) == pred_bb)
+	  if (occr_bb == pred_bb)
 	    return 1;
 	  visited[pred_bb] = 1;
 	}
       /* Ignore this predecessor if it kills the expression.  */
-      else if (! TEST_BIT (pre_transp[pred_bb], expr->bitmap_index))
+      else if (! TEST_BIT (transp[pred_bb], expr->bitmap_index))
 	visited[pred_bb] = 1;
       /* Neither gen nor kill.  */
       else
 	{
 	  visited[pred_bb] = 1;
-	  if (pre_expr_reaches_here_p (occr, expr, pred_bb, visited))
+	  if (pre_expr_reaches_here_p (occr_bb, expr, pred_bb,
+				       check_pre_comp, visited))
 	    return 1;
 	}
     }
@@ -4338,13 +4235,42 @@ pre_expr_reaches_here_p (occr, expr, bb, visited)
   /* All paths have been checked.  */
   return 0;
 }
+
+/* Given an expr, generate RTL which we can insert at the end of a BB,
+   or on an edge.  Set the block number of any insns generated to 
+   the value of BB.  */
+
+static rtx
+process_insert_insn (expr)
+     struct expr *expr;
+{
+  rtx reg = expr->reaching_reg;
+  rtx pat, copied_expr;
+  rtx first_new_insn;
+
+  start_sequence ();
+  copied_expr = copy_rtx (expr->expr);
+  emit_move_insn (reg, copied_expr);
+  first_new_insn = get_insns ();
+  pat = gen_sequence ();
+  end_sequence ();
+
+  return pat;
+}
 
-/* Add EXPR to the end of basic block BB.  */
+/* Add EXPR to the end of basic block BB.
+
+   This is used by both the PRE and code hoisting.
+
+   For PRE, we want to verify that the expr is either transparent
+   or locally anticipatable in the target block.  This check makes
+   no sense for code hoisting.  */
 
 static void
-pre_insert_insn (expr, bb)
+insert_insn_end_bb (expr, bb, pre)
      struct expr *expr;
      int bb;
+     int pre;
 {
   rtx insn = BLOCK_END (bb);
   rtx new_insn;
@@ -4352,7 +4278,7 @@ pre_insert_insn (expr, bb)
   int regno = REGNO (reg);
   rtx pat;
 
-  pat = gen_rtx_SET (VOIDmode, reg, copy_rtx (expr->expr));
+  pat = process_insert_insn (expr);
 
   /* If the last insn is a jump, insert EXPR in front [taking care to
      handle cc0, etc. properly].  */
@@ -4387,7 +4313,6 @@ pre_insert_insn (expr, bb)
 #endif
       /* FIXME: What if something in cc0/jump uses value set in new insn?  */
       new_insn = emit_insn_before (pat, insn);
-      add_label_notes (SET_SRC (pat), new_insn);
       if (BLOCK_HEAD (bb) == insn)
 	BLOCK_HEAD (bb) = new_insn;
     }
@@ -4405,11 +4330,11 @@ pre_insert_insn (expr, bb)
 	 presumtion that we'll get better code elsewhere as well.  */
 
       /* It should always be the case that we can put these instructions
-	 anywhere in the basic block.  Check this.  */
-      /* ??? Well, it would be the case if we'd split all critical edges.
-	 Since we didn't, we may very well abort.  */
-      if (!TEST_BIT (pre_antloc[bb], expr->bitmap_index)
-	  && !TEST_BIT (pre_transp[bb], expr->bitmap_index))
+	 anywhere in the basic block with performing PRE optimizations.
+	 Check this.  */
+      if (pre
+	  && !TEST_BIT (antloc[bb], expr->bitmap_index)
+          && !TEST_BIT (transp[bb], expr->bitmap_index))
 	abort ();
 
       /* Since different machines initialize their parameter registers
@@ -4449,65 +4374,193 @@ pre_insert_insn (expr, bb)
   else
     {
       new_insn = emit_insn_after (pat, insn);
-      add_label_notes (SET_SRC (pat), new_insn);
       BLOCK_END (bb) = new_insn;
     }
 
-  /* Keep block number table up to date.  */
-  set_block_num (new_insn, bb);
-  /* Keep register set table up to date.  */
-  record_one_set (regno, new_insn);
+  /* Keep block number table up to date.
+     Note, PAT could be a multiple insn sequence, we have to make
+     sure that each insn in the sequence is handled.  */
+  if (GET_CODE (pat) == SEQUENCE)
+    {
+      int i;
+
+      for (i = 0; i < XVECLEN (pat, 0); i++)
+	{
+	  rtx insn = XVECEXP (pat, 0, i);
+	  set_block_num (insn, bb);
+	  if (GET_RTX_CLASS (GET_CODE (insn)) == 'i')
+	    add_label_notes (PATTERN (insn), new_insn);
+	  record_set_insn = insn;
+	  note_stores (PATTERN (insn), record_set_info);
+	}
+    }
+  else
+    {
+      add_label_notes (SET_SRC (pat), new_insn);
+      set_block_num (new_insn, bb);
+      /* Keep register set table up to date.  */
+      record_one_set (regno, new_insn);
+    }
 
   gcse_create_count++;
 
   if (gcse_file)
     {
-      fprintf (gcse_file, "PRE: end of bb %d, insn %d, copying expression %d to reg %d\n",
+      fprintf (gcse_file, "PRE/HOIST: end of bb %d, insn %d, copying expression %d to reg %d\n",
 	       bb, INSN_UID (new_insn), expr->bitmap_index, regno);
     }
 }
 
 /* Insert partially redundant expressions at the ends of appropriate basic
-   blocks making them now redundant.  */
+   blocks making them fully redundant (block based LCM, -fno-edge-lcm).  */
 
 static void
 pre_insert (index_map)
      struct expr **index_map;
 {
-  int bb, i, size;
+  int bb, i, set_size;
+  sbitmap *inserted;
 
-  /* Compute INSERT = PPOUT & (~AVOUT) & (~PPIN | ~TRANSP) for each
-     expression.  Where INSERT == TRUE, add the expression at the end of
-     the basic block.  */
+  /* Compute INSERT = PRE_OPTIMAL & ~PRE_REDUNDANT. 
+     Where INSERT is nonzero, we add the expression at the end of the basic
+     block if it reaches any of the deleted expressions.  */
 
-  size = pre_ppout[0]->size;
+  set_size = pre_optimal[0]->size;
+  inserted = sbitmap_vector_alloc (n_basic_blocks, n_exprs);
+  sbitmap_vector_zero (inserted, n_basic_blocks);
+
   for (bb = 0; bb < n_basic_blocks; bb++)
     {
       int indx;
-      sbitmap_ptr ppout = pre_ppout[bb]->elms;
-      sbitmap_ptr avout = pre_avout[bb]->elms;
-      sbitmap_ptr ppin = pre_ppin[bb]->elms;
-      sbitmap_ptr transp = pre_transp[bb]->elms;
 
-      for (i = indx = 0;
-	   i < size;
-	   i++, indx += SBITMAP_ELT_BITS, ppout++, avout++, ppin++, transp++)
+      /* This computes the number of potential insertions we need.  */
+      sbitmap_not (temp_bitmap[bb], pre_redundant[bb]);
+      sbitmap_a_and_b (temp_bitmap[bb], temp_bitmap[bb], pre_optimal[bb]);
+
+      /* TEMP_BITMAP[bb] now contains a bitmap of the expressions that we need
+	 to insert at the end of this basic block.  */
+      for (i = indx = 0; i < set_size; i++, indx += SBITMAP_ELT_BITS)
 	{
+	  SBITMAP_ELT_TYPE insert = temp_bitmap[bb]->elms[i];
 	  int j;
-	  SBITMAP_ELT_TYPE insert = *ppout & (~*avout) & (~*ppin | ~*transp);
 
-	  for (j = indx; insert != 0 && j < n_exprs; j++, insert >>= 1)
+	  for (j = indx; insert && j < n_exprs; j++, insert >>= 1)
 	    {
-	      if ((insert & 1) != 0
-		  /* If the basic block isn't reachable, PPOUT will be TRUE.
-		     However, we don't want to insert a copy here because the
-		     expression may not really be redundant.  So only insert
-		     an insn if the expression was deleted.  */
-		  && index_map[j]->reaching_reg != NULL)
-		pre_insert_insn (index_map[j], bb);
+	      if ((insert & 1) != 0 && index_map[j]->reaching_reg != NULL_RTX)
+		{
+		  struct expr *expr = index_map[j];
+		  struct occr *occr;
+
+		  /* Now look at each deleted occurence of this expression.  */
+		  for (occr = expr->antic_occr; occr != NULL; occr = occr->next)
+		    {
+		      if (! occr->deleted_p)
+			continue;
+
+		      /* Insert this expression at the end of BB if it would
+			 reach the deleted occurence.  */
+		      if (!TEST_BIT (inserted[bb], j)
+			  && pre_expr_reaches_here_p (bb, expr,
+						   BLOCK_NUM (occr->insn), 0,
+						   NULL))
+			{
+			  SET_BIT (inserted[bb], j);
+			  insert_insn_end_bb (index_map[j], bb, 1);
+			}
+		    }
+		}
 	    }
 	}
     }
+}
+
+/* Insert partially redundant expressions on edges in the CFG to make
+   the expressions fully redundant.  */
+
+static int
+pre_edge_insert (edge_list, index_map)
+     struct edge_list *edge_list;
+     struct expr **index_map;
+{
+  int e, i, num_edges, set_size, did_insert = 0;
+  sbitmap *inserted;
+
+  /* Where PRE_INSERT_MAP is nonzero, we add the expression on that edge
+     if it reaches any of the deleted expressions.  */
+
+  set_size = pre_insert_map[0]->size;
+  num_edges = NUM_EDGES (edge_list);
+  inserted = sbitmap_vector_alloc (num_edges, n_exprs);
+  sbitmap_vector_zero (inserted, num_edges);
+
+  for (e = 0; e < num_edges; e++)
+    {
+      int indx;
+      basic_block pred = INDEX_EDGE_PRED_BB (edge_list, e);
+      int bb = pred->index;
+
+      for (i = indx = 0; i < set_size; i++, indx += SBITMAP_ELT_BITS)
+	{
+	  SBITMAP_ELT_TYPE insert = pre_insert_map[e]->elms[i];
+	  int j;
+
+	  for (j = indx; insert && j < n_exprs; j++, insert >>= 1)
+	    {
+	      if ((insert & 1) != 0 && index_map[j]->reaching_reg != NULL_RTX)
+		{
+		  struct expr *expr = index_map[j];
+		  struct occr *occr;
+
+		  /* Now look at each deleted occurence of this expression.  */
+		  for (occr = expr->antic_occr; occr != NULL; occr = occr->next)
+		    {
+		      if (! occr->deleted_p)
+			continue;
+
+		      /* Insert this expression on this edge if if it would
+			 reach the deleted occurence in BB.  */
+		      if (!TEST_BIT (inserted[e], j)
+			  && (bb == ENTRY_BLOCK 
+			      || pre_expr_reaches_here_p (bb, expr,
+						   BLOCK_NUM (occr->insn), 0,
+						   NULL)))
+			{
+			  rtx insn;
+			  edge eg = INDEX_EDGE (edge_list, e);
+			  /* We can't insert anything on an abnormal 
+			     and critical edge, so we insert the
+			     insn at the end of the previous block. There
+			     are several alternatives detailed in 
+			     Morgans book P277 (sec 10.5) for handling 
+			     this situation.  This one is easiest for now.  */
+
+			  if ((eg->flags & EDGE_ABNORMAL) == EDGE_ABNORMAL)
+			    {
+			      insert_insn_end_bb (index_map[j], bb, 0);
+			    }
+			  else
+			    {
+			      insn = process_insert_insn (index_map[j]);
+			      insert_insn_on_edge (insn, eg);
+			    }
+			  if (gcse_file)
+			    {
+			      fprintf (gcse_file,
+				       "PRE/HOIST: edge (%d,%d),  copying expression %d\n",
+				        bb,
+					INDEX_EDGE_SUCC_BB (edge_list, e)->index, expr->bitmap_index);
+			    }
+			  SET_BIT (inserted[e], j);
+			  did_insert = 1;
+			  gcse_create_count++;
+			}
+		    }
+		}
+	    }
+	}
+    }
+  free (inserted);
+  return did_insert;
 }
 
 /* Copy the result of INSN to REG.
@@ -4523,15 +4576,18 @@ pre_insert_copy_insn (expr, insn)
   int indx = expr->bitmap_index;
   rtx set = single_set (insn);
   rtx new_insn;
+  int bb = BLOCK_NUM (insn);
 
   if (!set)
     abort ();
   new_insn = emit_insn_after (gen_rtx_SET (VOIDmode, reg, SET_DEST (set)),
 			      insn);
   /* Keep block number table up to date.  */
-  set_block_num (new_insn, BLOCK_NUM (insn));
+  set_block_num (new_insn, bb);
   /* Keep register set table up to date.  */
   record_one_set (regno, new_insn);
+  if (insn == BLOCK_END (bb))
+    BLOCK_END (bb) = new_insn;
 
   gcse_create_count++;
 
@@ -4548,7 +4604,11 @@ pre_insert_copy_insn (expr, insn)
 static void
 pre_insert_copies ()
 {
-  int i;
+  int i, bb;
+
+  if (! flag_edge_lcm)
+    for (bb = 0; bb < n_basic_blocks; bb++)
+      sbitmap_a_and_b (temp_bitmap[bb], pre_optimal[bb], pre_redundant[bb]);
 
   /* For each available expression in the table, copy the result to
      `reaching_reg' if the expression reaches a deleted one.
@@ -4583,17 +4643,22 @@ pre_insert_copies ()
 	      for (avail = expr->avail_occr; avail != NULL; avail = avail->next)
 		{
 		  rtx insn = avail->insn;
+		  int bb = BLOCK_NUM (insn);
+
+		  if (! flag_edge_lcm
+		      && !TEST_BIT (temp_bitmap[bb], expr->bitmap_index))
+		    continue;
 
 		  /* No need to handle this one if handled already.  */
 		  if (avail->copied_p)
 		    continue;
 		  /* Don't handle this one if it's a redundant one.  */
-		  if (TEST_BIT (pre_redundant, INSN_CUID (insn)))
+		  if (TEST_BIT (pre_redundant_insns, INSN_CUID (insn)))
 		    continue;
 		  /* Or if the expression doesn't reach the deleted one.  */
-		  if (! pre_expr_reaches_here_p (avail, expr,
+		  if (! pre_expr_reaches_here_p (BLOCK_NUM (avail->insn), expr,
 						 BLOCK_NUM (occr->insn),
-						 NULL))
+						 1, NULL))
 		    continue;
 
 		  /* Copy the result of avail to reaching_reg.  */
@@ -4606,7 +4671,6 @@ pre_insert_copies ()
 }
 
 /* Delete redundant computations.
-   These are ones that satisy ANTLOC & PPIN.
    Deletion is done by changing the insn to copy the `reaching_reg' of
    the expression into the result of the SET.  It is left to later passes
    (cprop, cse2, flow, combine, regmove) to propagate the copy or eliminate it.
@@ -4616,7 +4680,18 @@ pre_insert_copies ()
 static int
 pre_delete ()
 {
-  int i, changed;
+  int i, bb, changed;
+
+  /* Compute the expressions which are redundant and need to be replaced by
+     copies from the reaching reg to the target reg.  */
+  for (bb = 0; bb < n_basic_blocks; bb++)
+    if (flag_edge_lcm)
+      sbitmap_copy (temp_bitmap[bb], pre_delete_map[bb]);
+    else
+      {
+	sbitmap_not (temp_bitmap[bb], pre_optimal[bb]);
+	sbitmap_a_and_b (temp_bitmap[bb], temp_bitmap[bb], pre_redundant[bb]);
+      }
 
   changed = 0;
   for (i = 0; i < expr_hash_table_size; i++)
@@ -4636,9 +4711,8 @@ pre_delete ()
 	      rtx insn = occr->insn;
 	      rtx set;
 	      int bb = BLOCK_NUM (insn);
-	      sbitmap ppin = pre_ppin[bb];
 
-	      if (TEST_BIT (ppin, indx))
+	      if (TEST_BIT (temp_bitmap[bb], indx))
 		{
 		  set = single_set (insn);
 		  if (! set)
@@ -4662,14 +4736,15 @@ pre_delete ()
 				       expr->reaching_reg, 0))
 		    {
 		      occr->deleted_p = 1;
-		      SET_BIT (pre_redundant, INSN_CUID (insn));
+		      SET_BIT (pre_redundant_insns, INSN_CUID (insn));
 		      changed = 1;
 		      gcse_subst_count++;
 		    }
 
 		  if (gcse_file)
 		    {
-		      fprintf (gcse_file, "PRE: redundant insn %d (expression %d) in bb %d, reaching reg is %d\n",
+		      fprintf (gcse_file,
+			       "PRE: redundant insn %d (expression %d) in bb %d, reaching reg is %d\n",
 			       INSN_UID (insn), indx, bb, REGNO (expr->reaching_reg));
 		    }
 		}
@@ -4684,10 +4759,9 @@ pre_delete ()
    This is called by one_pre_gcse_pass after all the dataflow analysis
    has been done.
 
-   This is based on the original Morel-Renvoise paper and Fred Chow's thesis.
-
-   The M-R paper uses "TRANSP" to describe an expression as being transparent
-   in a block where as Chow's thesis uses "ALTERED".  We use TRANSP.
+   This is based on the original Morel-Renvoise paper Fred Chow's thesis,
+   and lazy code motion from Knoop, Ruthing and Steffen as described in
+   Advanced Compiler Design and Implementation.
 
    ??? A new pseudo reg is created to hold the reaching expression.
    The nice thing about the classical approach is that it would try to
@@ -4704,7 +4778,7 @@ pre_delete ()
 static int
 pre_gcse ()
 {
-  int i;
+  int i, did_insert = 0;
   int changed;
   struct expr **index_map;
 
@@ -4722,8 +4796,8 @@ pre_gcse ()
     }
 
   /* Reset bitmap used to track which insns are redundant.  */
-  pre_redundant = sbitmap_alloc (max_cuid);
-  sbitmap_zero (pre_redundant);
+  pre_redundant_insns = sbitmap_alloc (max_cuid);
+  sbitmap_zero (pre_redundant_insns);
 
   /* Delete the redundant insns first so that
      - we know what register to use for the new insns and for the other
@@ -4733,13 +4807,21 @@ pre_gcse ()
 
   /* Insert insns in places that make partially redundant expressions
      fully redundant.  */
-  pre_insert (index_map);
+  if (flag_edge_lcm)
+    did_insert = pre_edge_insert (edge_list, index_map);
+  else
+    pre_insert (index_map);
 
   /* In other places with reaching expressions, copy the expression to the
      specially allocated pseudo-reg that reaches the redundant expression.  */
   pre_insert_copies ();
+  if (did_insert)
+    {
+      commit_edge_insertions ();
+      changed = 1;
+    }
 
-  free (pre_redundant);
+  free (pre_redundant_insns);
 
   return changed;
 }
@@ -4758,6 +4840,8 @@ one_pre_gcse_pass (pass)
   gcse_create_count = 0;
 
   alloc_expr_hash_table (max_cuid);
+  if (flag_edge_lcm)
+    add_noreturn_fake_exit_edges ();
   compute_expr_hash_table ();
   if (gcse_file)
     dump_hash_table (gcse_file, "Expression", expr_hash_table,
@@ -4767,8 +4851,12 @@ one_pre_gcse_pass (pass)
       alloc_pre_mem (n_basic_blocks, n_exprs);
       compute_pre_data ();
       changed |= pre_gcse ();
+      if (flag_edge_lcm)
+	free_edge_list (edge_list);
       free_pre_mem ();
     }
+  if (flag_edge_lcm)
+    remove_fake_edges ();
   free_expr_hash_table ();
 
   if (gcse_file)
@@ -4823,4 +4911,408 @@ add_label_notes (x, insn)
 	for (j = XVECLEN (x, i) - 1; j >= 0; j--)
 	  add_label_notes (XVECEXP (x, i, j), insn);
     }
+}
+
+/* Compute transparent outgoing information for each block.
+
+   An expression is transparent to an edge unless it is killed by
+   the edge itself.  This can only happen with abnormal control flow,
+   when the edge is traversed through a call.  This happens with
+   non-local labels and exceptions.
+
+   This would not be necessary if we split the edge.  While this is
+   normally impossible for abnormal critical edges, with some effort
+   it should be possible with exception handling, since we still have
+   control over which handler should be invoked.  But due to increased
+   EH table sizes, this may not be worthwhile.  */
+
+static void
+compute_transpout ()
+{
+  int bb;
+
+  sbitmap_vector_ones (transpout, n_basic_blocks);
+
+  for (bb = 0; bb < n_basic_blocks; ++bb)
+    {
+      int i;
+
+      /* Note that flow inserted a nop a the end of basic blocks that
+	 end in call instructions for reasons other than abnormal
+	 control flow.  */
+      if (GET_CODE (BLOCK_END (bb)) != CALL_INSN)
+	continue;
+
+      for (i = 0; i < expr_hash_table_size; i++)
+	{
+	  struct expr *expr;
+	  for (expr = expr_hash_table[i]; expr ; expr = expr->next_same_hash)
+	    if (GET_CODE (expr->expr) == MEM)
+	      {
+		rtx addr = XEXP (expr->expr, 0);
+
+		if (GET_CODE (addr) == SYMBOL_REF
+		    && CONSTANT_POOL_ADDRESS_P (addr))
+		  continue;
+		
+		/* ??? Optimally, we would use interprocedural alias
+		   analysis to determine if this mem is actually killed
+		   by this call.  */
+		RESET_BIT (transpout[bb], expr->bitmap_index);
+	      }
+	}
+    }
+}
+
+/* Code Hoisting variables and subroutines.  */
+
+/* Very busy expressions.  */
+static sbitmap *hoist_vbein;
+static sbitmap *hoist_vbeout;
+
+/* Hoistable expressions.  */
+static sbitmap *hoist_exprs;
+
+/* Dominator bitmaps.  */
+static sbitmap *dominators;
+static sbitmap *post_dominators;
+
+/* ??? We could compute post dominators and run this algorithm in
+   reverse to to perform tail merging, doing so would probably be
+   more effective than the tail merging code in jump.c.
+
+   It's unclear if tail merging could be run in parallel with
+   code hoisting.  It would be nice.  */
+
+/* Allocate vars used for code hoisting analysis.  */
+
+static void
+alloc_code_hoist_mem (n_blocks, n_exprs)
+     int n_blocks, n_exprs;
+{
+  antloc = sbitmap_vector_alloc (n_blocks, n_exprs);
+  transp = sbitmap_vector_alloc (n_blocks, n_exprs);
+  comp = sbitmap_vector_alloc (n_blocks, n_exprs);
+
+  hoist_vbein = sbitmap_vector_alloc (n_blocks, n_exprs);
+  hoist_vbeout = sbitmap_vector_alloc (n_blocks, n_exprs);
+  hoist_exprs = sbitmap_vector_alloc (n_blocks, n_exprs);
+  transpout = sbitmap_vector_alloc (n_blocks, n_exprs);
+
+  dominators = sbitmap_vector_alloc (n_blocks, n_blocks);
+  post_dominators = sbitmap_vector_alloc (n_blocks, n_blocks);
+}
+
+/* Free vars used for code hoisting analysis.  */
+
+static void
+free_code_hoist_mem ()
+{
+  free (antloc);
+  free (transp);
+  free (comp);
+
+  free (hoist_vbein);
+  free (hoist_vbeout);
+  free (hoist_exprs);
+  free (transpout);
+
+  free (dominators);
+  free (post_dominators);
+}
+
+/* Compute the very busy expressions at entry/exit from each block.
+
+   An expression is very busy if all paths from a given point
+   compute the expression.  */
+
+static void
+compute_code_hoist_vbeinout ()
+{
+  int bb, changed, passes;
+
+  sbitmap_vector_zero (hoist_vbeout, n_basic_blocks);
+  sbitmap_vector_zero (hoist_vbein, n_basic_blocks);
+
+  passes = 0;
+  changed = 1;
+  while (changed)
+    {
+      changed = 0;
+      /* We scan the blocks in the reverse order to speed up
+	 the convergence.  */
+      for (bb = n_basic_blocks - 1; bb >= 0; bb--)
+	{
+	  changed |= sbitmap_a_or_b_and_c (hoist_vbein[bb], antloc[bb],
+					   hoist_vbeout[bb], transp[bb]);
+	  if (bb != n_basic_blocks - 1)
+	    sbitmap_intersection_of_succs (hoist_vbeout[bb], hoist_vbein, bb);
+	}
+      passes++;
+    }
+
+  if (gcse_file)
+    fprintf (gcse_file, "hoisting vbeinout computation: %d passes\n", passes);
+}
+
+/* Top level routine to do the dataflow analysis needed by code hoisting.  */
+
+static void
+compute_code_hoist_data ()
+{
+  compute_local_properties (transp, comp, antloc, 0);
+  compute_transpout ();
+  compute_code_hoist_vbeinout ();
+  compute_flow_dominators (dominators, post_dominators);
+  if (gcse_file)
+    fprintf (gcse_file, "\n");
+}
+
+/* Determine if the expression identified by EXPR_INDEX would
+   reach BB unimpared if it was placed at the end of EXPR_BB.
+
+   It's unclear exactly what Muchnick meant by "unimpared".  It seems
+   to me that the expression must either be computed or transparent in
+   *every* block in the path(s) from EXPR_BB to BB.  Any other definition
+   would allow the expression to be hoisted out of loops, even if
+   the expression wasn't a loop invariant.
+
+   Contrast this to reachability for PRE where an expression is
+   considered reachable if *any* path reaches instead of *all*
+   paths.  */
+
+static int
+hoist_expr_reaches_here_p (expr_bb, expr_index, bb, visited)
+     int expr_bb;
+     int expr_index;
+     int bb;
+     char *visited;
+{
+  edge pred;
+
+  if (visited == NULL)
+    {
+      visited = (char *) alloca (n_basic_blocks);
+      bzero (visited, n_basic_blocks);
+    }
+
+  visited[expr_bb] = 1;
+  for (pred = BASIC_BLOCK (bb)->pred; pred != NULL; pred = pred->pred_next)
+    {
+      int pred_bb = pred->src->index;
+
+      if (pred->src == ENTRY_BLOCK_PTR)
+	break;
+      else if (visited[pred_bb])
+	continue;
+      /* Does this predecessor generate this expression?  */
+      else if (TEST_BIT (comp[pred_bb], expr_index))
+	break;
+      else if (! TEST_BIT (transp[pred_bb], expr_index))
+	break;
+      /* Not killed.  */
+      else
+	{
+	  visited[pred_bb] = 1;
+	  if (! hoist_expr_reaches_here_p (expr_bb, expr_index,
+					   pred_bb, visited))
+	    break;
+	}
+    }
+
+  return (pred == NULL);
+}
+
+/* Actually perform code hoisting.  */
+static void
+hoist_code ()
+{
+  int bb, dominated, i;
+  struct expr **index_map;
+
+  sbitmap_vector_zero (hoist_exprs, n_basic_blocks);
+
+  /* Compute a mapping from expression number (`bitmap_index') to
+     hash table entry.  */
+
+  index_map = (struct expr **) alloca (n_exprs * sizeof (struct expr *));
+  bzero ((char *) index_map, n_exprs * sizeof (struct expr *));
+  for (i = 0; i < expr_hash_table_size; i++)
+    {
+      struct expr *expr;
+
+      for (expr = expr_hash_table[i]; expr != NULL; expr = expr->next_same_hash)
+	index_map[expr->bitmap_index] = expr;
+    }
+
+  /* Walk over each basic block looking for potentially hoistable
+     expressions, nothing gets hoisted from the entry block.  */
+  for (bb = 0; bb < n_basic_blocks; bb++)
+    {
+      int found = 0;
+      int insn_inserted_p;
+
+      /* Examine each expression that is very busy at the exit of this
+	 block.  These are the potentially hoistable expressions.  */
+      for (i = 0; i < hoist_vbeout[bb]->n_bits; i++)
+	{
+	  int hoistable = 0;
+	  if (TEST_BIT (hoist_vbeout[bb], i)
+	      && TEST_BIT (transpout[bb], i))
+	    {
+	      /* We've found a potentially hoistable expression, now
+		 we look at every block BB dominates to see if it
+		 computes the expression.  */
+	      for (dominated = 0; dominated < n_basic_blocks; dominated++)
+		{
+		  /* Ignore self dominance.  */
+		  if (bb == dominated
+		      || ! TEST_BIT (dominators[dominated], bb))
+		    continue;
+
+		  /* We've found a dominated block, now see if it computes
+		     the busy expression and whether or not moving that
+		     expression to the "beginning" of that block is safe.  */
+		  if (!TEST_BIT (antloc[dominated], i))
+		    continue;
+
+		  /* Note if the expression would reach the dominated block
+		     unimpared if it was placed at the end of BB. 
+
+		     Keep track of how many times this expression is hoistable
+		     from a dominated block into BB.  */
+		  if (hoist_expr_reaches_here_p (bb, i, dominated, NULL))
+		    hoistable++;
+		}
+
+	      /* If we found more than one hoistable occurence of this
+		 expression, then note it in the bitmap of expressions to
+		 hoist.  It makes no sense to hoist things which are computed
+		 in only one BB, and doing so tends to pessimize register
+		 allocation.  One could increase this value to try harder
+		 to avoid any possible code expansion due to register
+		 allocation issues; however experiments have shown that
+		 the vast majority of hoistable expressions are only movable
+		 from two successors, so raising this threshhold is likely
+		 to nullify any benefit we get from code hoisting.  */
+	      if (hoistable > 1)
+		{
+		  SET_BIT (hoist_exprs[bb], i);
+		  found = 1;
+		}
+	    }
+	}
+		
+      /* If we found nothing to hoist, then quit now.  */
+      if (! found)
+	continue;
+
+      /* Loop over all the hoistable expressions.  */
+      for (i = 0; i < hoist_exprs[bb]->n_bits; i++)
+	{
+	  /* We want to insert the expression into BB only once, so
+	     note when we've inserted it.  */
+	  insn_inserted_p = 0;
+
+	  /* These tests should be the same as the tests above.  */
+	  if (TEST_BIT (hoist_vbeout[bb], i))
+	    {
+	      /* We've found a potentially hoistable expression, now
+		 we look at every block BB dominates to see if it
+		 computes the expression.  */
+	      for (dominated = 0; dominated < n_basic_blocks; dominated++)
+		{
+		  /* Ignore self dominance.  */
+		  if (bb == dominated
+		      || ! TEST_BIT (dominators[dominated], bb))
+		    continue;
+
+		  /* We've found a dominated block, now see if it computes
+		     the busy expression and whether or not moving that
+		     expression to the "beginning" of that block is safe.  */
+		  if (!TEST_BIT (antloc[dominated], i))
+		    continue;
+
+		  /* The expression is computed in the dominated block and
+		     it would be safe to compute it at the start of the
+		     dominated block.  Now we have to determine if the
+		     expresion would reach the dominated block if it was
+		     placed at the end of BB.  */
+		  if (hoist_expr_reaches_here_p (bb, i, dominated, NULL))
+		    {
+		      struct expr *expr = index_map[i];
+		      struct occr *occr = expr->antic_occr;
+		      rtx insn;
+		      rtx set;
+
+		  
+		      /* Find the right occurence of this expression.  */
+		      while (BLOCK_NUM (occr->insn) != dominated && occr)
+			occr = occr->next;
+
+		      /* Should never happen.  */
+		      if (!occr)
+			abort ();
+
+		      insn = occr->insn;
+		 
+		      set = single_set (insn);
+		      if (! set)
+			abort ();
+
+		      /* Create a pseudo-reg to store the result of reaching
+			 expressions into.  Get the mode for the new pseudo
+			 from the mode of the original destination pseudo.  */
+		      if (expr->reaching_reg == NULL)
+			expr->reaching_reg
+			  = gen_reg_rtx (GET_MODE (SET_DEST (set)));
+
+		      /* In theory this should never fail since we're creating
+			 a reg->reg copy.
+
+			 However, on the x86 some of the movXX patterns actually
+			 contain clobbers of scratch regs.  This may cause the
+			 insn created by validate_change to not match any
+			 pattern and thus cause validate_change to fail.   */
+		      if (validate_change (insn, &SET_SRC (set),
+					   expr->reaching_reg, 0))
+			{
+			  occr->deleted_p = 1;
+			  if (!insn_inserted_p)
+			    {
+			      insert_insn_end_bb (index_map[i], bb, 0);
+			      insn_inserted_p = 1;
+			    }
+			}
+		    }
+		}
+	    }
+	}
+    }
+}
+
+/* Top level routine to perform one code hoisting (aka unification) pass
+
+   Return non-zero if a change was made.  */
+
+static int
+one_code_hoisting_pass ()
+{
+  int changed = 0;
+
+  alloc_expr_hash_table (max_cuid);
+  compute_expr_hash_table ();
+  if (gcse_file)
+    dump_hash_table (gcse_file, "Code Hosting Expressions", expr_hash_table,
+		     expr_hash_table_size, n_exprs);
+  if (n_exprs > 0)
+    {
+      alloc_code_hoist_mem (n_basic_blocks, n_exprs);
+      compute_code_hoist_data ();
+      hoist_code ();
+      free_code_hoist_mem ();
+    }
+  free_expr_hash_table ();
+
+  return changed;
 }

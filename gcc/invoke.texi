@@ -2365,6 +2365,18 @@ Run the loop optimizer twice.
 Perform a global common subexpression elimination pass.
 This pass also performs global constant and copy propagation.
 
+@item -fedge-lcm
+Do the partial redundancy elimination of @samp{-fgcse} with edge based
+lazy code motion (the default).  @samp{-fno-edge-lcm} selects the block
+based algorithm.
+
+@item -fedge-lm
+With @samp{-fedge-lcm}, also move loads of memory that only stores to
+the same location kill out of loops (the default).
+
+@item -fedge-sm
+Accepted with @samp{-fedge-lcm}; no stores are moved.
+
 @item -fexpensive-optimizations
 Perform a number of minor optimizations that are relatively expensive.
 

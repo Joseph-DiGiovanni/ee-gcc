@@ -451,6 +451,13 @@ extern int flag_argument_noalias;
    if alias analysis (in general) is enabled.  */
 extern int flag_strict_aliasing;
 
+/* Nonzero means global cse does its partial redundancy elimination with
+   edge based lazy code motion (-fedge-lcm), and also moves loads
+   (-fedge-lm) and stores (-fedge-sm).  */
+extern int flag_edge_lcm;
+extern int flag_edge_lm;
+extern int flag_edge_sm;
+
 /* Emit code to check for stack overflow; also may cause large objects
    to be allocated dynamically.  */
 extern int flag_stack_check;

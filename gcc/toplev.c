@@ -574,6 +574,13 @@ int flag_syntax_only = 0;
 
 static int flag_gcse;
 
+/* Nonzero means global cse does its partial redundancy elimination with
+   edge based lazy code motion, and moves loads and stores.  */
+
+int flag_edge_lcm = 1;
+int flag_edge_lm = 1;
+int flag_edge_sm = 1;
+
 /* Nonzero means to rerun cse after loop optimization.  This increases
    compilation time about 20% and picks up a few more common expressions.  */
 
@@ -881,6 +888,12 @@ lang_independent_options f_options[] =
    "Attempt to fill delay slots of branch instructions" },
   {"gcse", &flag_gcse, 1,
    "Perform the global common subexpression elimination" },
+  {"edge-lcm", &flag_edge_lcm, 1,
+   "Perform the global common subexpression elimination with edge based lcm" },
+  {"edge-lm", &flag_edge_lm, 1,
+   "Perform edge based load motion after global common subexpression elimination" },
+  {"edge-sm", &flag_edge_sm, 1,
+   "Perform edge based store motion after global subexpression elimination" },
   {"rerun-cse-after-loop", &flag_rerun_cse_after_loop, 1,
    "Run CSE pass after loop optimisations"},
   {"rerun-loop-opt", &flag_rerun_loop_opt, 1,
