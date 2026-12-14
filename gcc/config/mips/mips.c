@@ -2114,6 +2114,53 @@ mips_move_ti (operands, insn)
   return 0;
 }
 
+/* Return the insn that traps with code CODE if OP0 equals OP1, for a
+   division: div_trap, or div_trap_mips16 in MIPS16 code.  */
+
+rtx
+mips_div_trap (op0, op1, code)
+     rtx op0, op1, code;
+{
+  if (TARGET_MIPS16)
+    return gen_div_trap_mips16 (op0, op1, code);
+  return gen_div_trap (op0, op1, code);
+}
+
+/* Return nonzero if INSN may become the R5900 multiply-accumulate whose
+   OPERANDS are those of *mul_acc_si_r5900.  The accumulator (operand 3)
+   must not be set by an insn that INSN's LOG_LINKS point to, that is by
+   an insn of the same basic block that feeds INSN, nor may the result
+   (operand 0) be, but by the multiplication being merged: combine then
+   leaves the multiplication and the addition apart.  */
+
+int
+mips_mul_acc_ok (operands, insn)
+     rtx operands[];
+     rtx insn;
+{
+  rtx link;
+
+  if (insn == 0 || GET_RTX_CLASS (GET_CODE (insn)) != 'i')
+    return 1;
+
+  for (link = LOG_LINKS (insn); link; link = XEXP (link, 1))
+    {
+      rtx set = single_set (XEXP (link, 0));
+
+      if (set == 0)
+	continue;
+      if (reg_overlap_mentioned_p (SET_DEST (set), operands[3]))
+	return 0;
+      if (reg_overlap_mentioned_p (SET_DEST (set), operands[0])
+	  && ! (GET_CODE (SET_SRC (set)) == MULT
+		&& rtx_equal_p (XEXP (SET_SRC (set), 0), operands[1])
+		&& rtx_equal_p (XEXP (SET_SRC (set), 1), operands[2])))
+	return 0;
+    }
+
+  return 1;
+}
+
 /* Return the appropriate instructions to move 2 words */
 
 const char *

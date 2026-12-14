@@ -210,6 +210,8 @@ extern char	       *mips_fill_delay_slot ();
 extern const char       *mips_move_1word ();
 extern const char       *mips_move_2words ();
 extern const char       *mips_move_ti ();
+extern struct rtx_def	*mips_div_trap ();
+extern int		mips_mul_acc_ok ();
 extern void		mips_output_double ();
 extern int		mips_output_external ();
 extern void		mips_output_float ();
@@ -3670,6 +3672,11 @@ while (0)
 	    return COSTS_N_INSNS (8);					\
 	}								\
 									\
+      /* The R5900 multiplies words in 4 cycles but has no doubleword	\
+	 multiply.  */							\
+      if (mips_cpu == PROCESSOR_R5900)					\
+	return COSTS_N_INSNS (xmode == DImode || xmode == TImode ? 12 : 3); \
+									\
       if (mips_cpu == PROCESSOR_R3000)					\
 	return COSTS_N_INSNS (12);					\
       else if (mips_cpu == PROCESSOR_R3900)				\
@@ -3712,6 +3719,11 @@ while (0)
 									\
   case UDIV:								\
   case UMOD:								\
+    /* With 64-bit registers the R5900 divides words with div even by a	\
+       constant; doubleword division is a library call.  */		\
+    if (mips_cpu == PROCESSOR_R5900 && TARGET_64BIT			\
+	&& GET_MODE (X) != DImode && GET_MODE (X) != TImode)		\
+      return COSTS_N_INSNS (10);					\
     if (mips_cpu == PROCESSOR_R3000					\
         || mips_cpu == PROCESSOR_R3900)					\
       return COSTS_N_INSNS (35);					\

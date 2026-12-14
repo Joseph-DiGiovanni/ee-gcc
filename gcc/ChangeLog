@@ -1,5 +1,34 @@
 2026-12-13  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* config/mips/mips.md (mulsi3): Use mulsi3_mult3_r5900 on the R5900,
+	clobbering HI, LO and the accumulator through new pseudos.
+	(mulsi3_mult3_r5900, *mul_acc_si_r5900, mulsidi3_64bit_r5900)
+	(xmulsi3_highpart_r5900, divmodsi4_internal_r5900)
+	(udivmodsi4_internal_r5900): New patterns, with alternatives for
+	the R5900's second pipeline.
+	(*mul_acc_si_r5900): Require mips_mul_acc_ok.
+	(mulsidi3, umulsidi3): Use mulsidi3_64bit_r5900 on the R5900.
+	(smulsi3_highpart, umulsi3_highpart): Use xmulsi3_highpart_r5900.
+	(muldi3, muldi3_internal, muldi3_internal2, smuldi3_highpart)
+	(umuldi3_highpart, divmoddi4, divmoddi4_internal, udivmoddi4)
+	(udivmoddi4_internal, divdi3_internal, moddi3_internal)
+	(udivdi3_internal, umoddi3_internal): Not on the R5900.
+	(divmodsi4, udivmodsi4, divsi3, modsi3, udivsi3, umodsi3): Use the
+	R5900 patterns; on the R5900 compare the divisor with a register
+	holding zero.  Make the traps with mips_div_trap.
+	(divmoddi4, udivmoddi4, divdi3, moddi3, udivdi3, umoddi3): Make the
+	traps with mips_div_trap.
+	(div_trap): Remove.
+	(div_trap_normal): Rename to div_trap.  Length 2 with
+	branch-likely on the R5900.
+	* config/mips/mips.c (mips_div_trap, mips_mul_acc_ok): New
+	functions.
+	* config/mips/mips.h (mips_div_trap, mips_mul_acc_ok): Declare.
+	(RTX_COSTS): R5900 costs for integer MULT, and with 64-bit registers
+	for DIV, MOD, UDIV and UMOD, when scheduling for the R5900.
+
+2026-12-13  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* config/mips/mips.c (simple_memory_operand): Accept a small
 	symbol (SYMBOL_REF_FLAG); reject a symbol plus an offset.
 
