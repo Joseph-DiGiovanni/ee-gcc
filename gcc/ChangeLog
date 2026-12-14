@@ -1,5 +1,11 @@
 2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	Backport from the mainline (Nick Clifton, 1999-08-02):
+	* explow.c (force_reg): Call force_operand if X does not satisfy
+	general_operand.
+
+2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	Backport from the mainline (Andrew MacLeod, 1999-04-27):
 	* rtl.h (REG_EH_REGION): Update comment to indicate a value of
 	-1 indicates no throw and no nonlocal gotos.
