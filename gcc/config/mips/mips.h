@@ -212,6 +212,7 @@ extern const char       *mips_move_2words ();
 extern const char       *mips_move_ti ();
 extern struct rtx_def	*mips_div_trap ();
 extern int		mips_mul_acc_ok ();
+extern void		mips_sched_reorder ();
 extern void		mips_output_double ();
 extern int		mips_output_external ();
 extern void		mips_output_float ();
@@ -3886,6 +3887,13 @@ while (0)
 #define ADJUST_COST(INSN,LINK,DEP_INSN,COST)				\
   if (REG_NOTE_KIND (LINK) != 0)					\
     (COST) = 0; /* Anti or output dependence.  */
+
+/* The R5900 has two multiply/divide units: before reload, issue two of
+   their insns together.  */
+
+#define MD_SCHED_REORDER(DUMP, SCHED_VERBOSE, READY, N_READY)		\
+  if (mips_cpu == PROCESSOR_R5900 && ! reload_completed)		\
+    mips_sched_reorder (READY, N_READY)
 
 /* Optionally define this if you have added predicates to
    `MACHINE.c'.  This macro is called within an initializer of an

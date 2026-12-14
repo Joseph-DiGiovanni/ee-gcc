@@ -53,6 +53,9 @@ Boston, MA 02111-1307, USA.  */
 #undef PARM_BOUNDARY
 #define PARM_BOUNDARY 64
 
+/* The R5900 issues two instructions a cycle.  */
+#define ISSUE_RATE 2
+
 /* Functions start on 8 bytes (`.align 3').  */
 #undef FUNCTION_BOUNDARY
 #define FUNCTION_BOUNDARY 64
