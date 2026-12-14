@@ -824,6 +824,12 @@ t loop
   rm -f Makefile.cc
 fi
 
+# Whether CFLAGS was given, in the environment or to an earlier
+# configuration of this directory.
+if [ -z "${CFLAGS}" ]; then
+  default_cflags=yes
+fi
+
 if [ -z "${CXX}" ] && [ -r Makefile ]; then
   sed -n -e ':loop
 /\\$/ N
@@ -1049,6 +1055,20 @@ else
   CXX=${CXX-"c++"}
   CFLAGS=${CFLAGS-"-g"}
   CXXFLAGS=${CXXFLAGS-"-g -O2"}
+fi
+
+# Current host compilers build this code, written for GCC 2, only with
+# these options: its C dialect, common symbols, no type-based aliasing,
+# wrapping signed arithmetic and light optimization (-O1 -fno-inline);
+# their warnings are silenced.  Use them unless CFLAGS was given.
+if [ x"${default_cflags}" = xyes ]; then
+  echo '#if __GNUC__ < 4' > conftest.c
+  echo '#error' >> conftest.c
+  echo '#endif' >> conftest.c
+  if ${CC} -E conftest.c > /dev/null 2>&1; then
+    CFLAGS="-O1 -g -fno-inline -std=gnu89 -fcommon -w -fno-strict-aliasing -fwrapv"
+  fi
+  rm -f conftest*
 fi
 
 export CC
