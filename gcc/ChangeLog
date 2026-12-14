@@ -1,5 +1,15 @@
 2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	Backport from the mainline (Gavin Romig-Koch, 1999-08-25):
+	* combine.c (nonzero_bits): Allow single-ly set registers to be
+	anywhere in the function only if they are pseudos and set before
+	being used (not live at the start of the function).
+	(num_sign_bit_copies): Same.
+	(get_last_value_validate): Same.
+	(get_last_value): Same.
+
+2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* toplev.c (rest_of_compilation): When optimizing, rebuild the
 	basic blocks, with block moves, after the first jump pass and
 	after the jump passes that follow cse, gcse and cse2.  Find and
