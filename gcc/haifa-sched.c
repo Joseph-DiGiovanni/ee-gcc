@@ -8536,6 +8536,9 @@ schedule_insns (dump_file)
   bzero ((char *) is_load_insn, max_uid * sizeof (char));
 
   insn_orig_block = (int *) xmalloc (max_uid * sizeof (int));
+  /* Insns outside every block (the notes before the first one) belong
+     to none, so that the loop below drops dependences on them.  */
+  memset ((char *) insn_orig_block, -1, max_uid * sizeof (int));
   insn_luid = (int *) xmalloc (max_uid * sizeof (int));
 
   luid = 0;

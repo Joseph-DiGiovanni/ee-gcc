@@ -2153,6 +2153,60 @@ mips_mul_acc_ok (operands, insn)
   return 1;
 }
 
+/* Return nonzero if INSN runs in one of the R5900's multiply/divide
+   units.  */
+
+static int
+mips_imuldiv_insn_p (insn)
+     rtx insn;
+{
+  if (recog_memoized (insn) < 0)
+    return 0;
+  return (get_attr_type (insn) == TYPE_IMUL
+	  || get_attr_type (insn) == TYPE_IDIV);
+}
+
+/* Reorder the N_READY insns of READY, sorted so that the last is issued
+   first, for the R5900.  When one of the two insns to be issued next
+   runs in a multiply/divide unit and another such insn is ready, issue
+   the two together, the better one first; the other insns keep their
+   order below them.  */
+
+void
+mips_sched_reorder (ready, n_ready)
+     rtx *ready;
+     int n_ready;
+{
+  int i, j, x = -1, y = -1;
+  rtx xinsn, yinsn;
+
+  for (i = n_ready - 1; i >= 0 && i >= n_ready - 2; i--)
+    if (mips_imuldiv_insn_p (ready[i]))
+      {
+	x = i;
+	break;
+      }
+  if (x < 0)
+    return;
+
+  for (i = x - 1; i >= 0; i--)
+    if (mips_imuldiv_insn_p (ready[i]))
+      {
+	y = i;
+	break;
+      }
+  if (y < 0)
+    return;
+
+  xinsn = ready[x];
+  yinsn = ready[y];
+  for (i = j = 0; i < n_ready; i++)
+    if (i != x && i != y)
+      ready[j++] = ready[i];
+  ready[j++] = yinsn;
+  ready[j] = xinsn;
+}
+
 const char *
 mips_move_2words (operands, insn)
      rtx operands[];

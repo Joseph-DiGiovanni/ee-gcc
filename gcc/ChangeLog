@@ -1,5 +1,14 @@
 2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* config/mips/mips.c (mips_imuldiv_insn_p, mips_sched_reorder):
+	New.
+	* config/mips/mips.h (mips_sched_reorder): Declare.
+	(MD_SCHED_REORDER): New.
+	* haifa-sched.c (schedule_insns): Set the block of every insn to
+	-1 before numbering the insns of the blocks.
+
+2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* config/mips/mips.h (FIXED_REGISTERS): Do not fix hi1, lo1 and
 	accum1.
 	(enum reg_class, REG_CLASS_NAMES, REG_CLASS_CONTENTS): Add
