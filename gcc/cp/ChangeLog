@@ -1,5 +1,13 @@
 2026-12-13  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	From Mark Mitchell's change of 1999-05-25:
+	* pt.c (tsubst_expr, case ASM_STMT): Don't tsubst into
+	ASM_CV_QUAL.
+	* semantics.c (finish_asm_stmt): Make strings permanent if they're
+	used in a template.
+
+2026-12-13  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	Port from the mainline:
 	1999-05-19  Jason Merrill  <jason@yorick.cygnus.com>
 
