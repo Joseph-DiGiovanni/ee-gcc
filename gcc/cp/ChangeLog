@@ -1,5 +1,33 @@
 2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	Backport from the mainline (Jason Merrill, 1999-04-12):
+	* pt.c (lookup_template_class): Look through implicit typename.
+
+	Backport from the mainline (Mark Mitchell, 1999-04-08):
+	* error.c (dump_expr): Don't crash on INDIRECT_REFs whose
+	operands don't have types.
+
+	Backport from the mainline (Mark Mitchell, 1999-04-15):
+	* pt.c (instantiate_class_template): An instantiation of an
+	anonymous union is itself an anonymous union.
+
+	Backport from the mainline (Mark Mitchell, 1999-05-16):
+	* init.c (build_new_1): Copy the whole size expression of the
+	cleanup.
+	(copy_size_for_cleanup): New.
+	(build_new): Make the SAVE_EXPR of the element count on the
+	saveable obstack.
+
+	Backport from the mainline (Mark Mitchell, 1999-06-19):
+	* semantics.c (finish_asm_stmt): Apply decay_conversion to input
+	operands.
+
+	Backport from the mainline (Jason Merrill, 1999-08-25):
+	* tree.c (cp_build_qualified_type): Return the type itself when
+	its qualifiers already match.
+
+2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* rtti.c (TYPEID_ASSUME_NONNULL): New.
 	(build_x_typeid): Initialize NONNULL from it.
 

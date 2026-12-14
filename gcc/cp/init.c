@@ -61,6 +61,7 @@ static tree build_partial_cleanup_for PROTO((tree));
 static tree initializing_context PROTO((tree));
 static void expand_vec_init_try_block PROTO((tree));
 static void expand_vec_init_catch_clause PROTO((tree, tree, tree, tree));
+static tree copy_size_for_cleanup PROTO((tree));
 
 /* Cache the identifier nodes for the magic field of a new cookie.  */
 static tree nc_nelts_field_id;
@@ -1928,11 +1929,17 @@ build_new (placement, decl, init, use_global_new)
 	      else
 		{
 		  int flags = pedantic ? WANT_INT : (WANT_INT | WANT_ENUM);
+		  int yes;
+
 		  if (build_expr_type_conversion (flags, this_nelts, 0)
 		      == NULL_TREE)
 		    pedwarn ("size in array new must have integral type");
 
+		  /* The SAVE_EXPR lasts as long as the function: the
+		     cleanup of the new-expression shares it.  */
+		  yes = suspend_momentary ();
 		  this_nelts = save_expr (cp_convert (sizetype, this_nelts));
+		  resume_momentary (yes);
 		  absdcl = TREE_OPERAND (absdcl, 0);
 	          if (this_nelts == integer_zero_node)
 		    {
@@ -2089,6 +2096,29 @@ build_java_class_ref (type)
       pop_obstacks ();
     }
   return class_decl;
+}
+
+/* Called through mapcar to copy the size passed to the deallocation
+   function of a new-expression's cleanup to the saveable obstack.
+   Decls and permanent nodes are kept.  So is the SAVE_EXPR of the
+   element count, made there by build_new, so that the cleanup passes
+   the size the allocation computed; its operand is copied.  */
+
+static tree
+copy_size_for_cleanup (t)
+     tree t;
+{
+  if (TREE_PERMANENT (t) || TREE_CODE_CLASS (TREE_CODE (t)) == 'd')
+    return t;
+
+  if (TREE_CODE (t) == SAVE_EXPR)
+    {
+      TREE_OPERAND (t, 0) = mapcar (TREE_OPERAND (t, 0),
+				    copy_size_for_cleanup);
+      return t;
+    }
+
+  return NULL_TREE;
 }
 
 /* Called from cplus_expand_expr when expanding a NEW_EXPR.  The return
@@ -2409,7 +2439,7 @@ build_new_1 (exp)
 	    }
 
 	  /* Copy size to the saveable obstack.  */
-	  size = copy_node (size);
+	  size = mapcar (size, copy_size_for_cleanup);
 
 	  cleanup = build_op_delete_call (dcode, alloc_node, size, flags, fn);
 
