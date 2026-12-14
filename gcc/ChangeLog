@@ -1,5 +1,18 @@
 2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	Backport from the mainline (Andrew MacLeod, 1999-04-27):
+	* rtl.h (REG_EH_REGION): Update comment to indicate a value of
+	-1 indicates no throw and no nonlocal gotos.
+	* optabs.c (emit_libcall_block): Emit REG_EH_REGION with a value
+	of -1 instead of 0 to indicate a nonlocal goto won't happen
+	either.
+	* flow.c (count_basic_blocks, find_basic_blocks_1): Ignore
+	libcall blocks, look for REG_EH_REGION note exclusively.
+	(make_edges): Check for REG_EH_REGION > 0 for specified
+	handlers.
+
+2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* config/mips/mips.c (mips_imuldiv_insn_p, mips_sched_reorder):
 	New.
 	* config/mips/mips.h (mips_sched_reorder): Declare.
