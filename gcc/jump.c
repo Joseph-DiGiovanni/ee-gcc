@@ -126,6 +126,7 @@ static void delete_from_jump_chain	PROTO((rtx));
 static int delete_labelref_insn		PROTO((rtx, rtx, int));
 static void mark_modified_reg		PROTO((rtx, rtx));
 static void redirect_tablejump		PROTO((rtx, rtx));
+static void jump_optimize_1		PROTO((rtx, int, int, int, int));
 #ifndef HAVE_cc0
 static rtx find_insert_position         PROTO((rtx, rtx));
 #endif
@@ -147,14 +148,22 @@ static rtx find_insert_position         PROTO((rtx, rtx));
    just determine whether control drops off the end of the function.
    This case occurs when we have -W and not -O.
    It works because `delete_insn' checks the value of `optimize'
-   and refrains from actually deleting when that is 0.  */
+   and refrains from actually deleting when that is 0.
 
-void
-jump_optimize (f, cross_jump, noop_moves, after_regscan)
+   If MINIMAL is nonzero, then we only perform trivial optimizations:
+
+     * Removal of unreachable code after BARRIERs.
+     * Removal of unreferenced CODE_LABELs.
+     * Simplify a jump to a jump.
+     * Delete extraneous line number notes.  */
+
+static void
+jump_optimize_1 (f, cross_jump, noop_moves, after_regscan, minimal)
      rtx f;
      int cross_jump;
      int noop_moves;
      int after_regscan;
+     int minimal;
 {
   register rtx insn, next;
   int changed;
@@ -196,13 +205,15 @@ jump_optimize (f, cross_jump, noop_moves, after_regscan)
   for (insn = exception_handler_labels; insn; insn = XEXP (insn, 1))
     LABEL_NUSES (XEXP (insn, 0))++;
 
-  exception_optimize ();
+  if (! minimal)
+    exception_optimize ();
 
   last_insn = delete_unreferenced_labels (f);
 
   if (!optimize)
     {
-      can_reach_end = calculate_can_reach_end (last_insn, 1, 0);
+      if (calculate_can_reach_end (last_insn, 1, 0))
+	can_reach_end = 1;
 
       /* Zero the "deleted" flag of all the "deleted" insns.  */
       for (insn = f; insn; insn = NEXT_INSN (insn))
@@ -321,6 +332,82 @@ jump_optimize (f, cross_jump, noop_moves, after_regscan)
 	    changed |= tension_vector_labels (PATTERN (insn), 0);
 	  if (GET_CODE (PATTERN (insn)) == ADDR_DIFF_VEC)
 	    changed |= tension_vector_labels (PATTERN (insn), 1);
+
+	  /* A minimal pass deletes jumps to the following insn, simplifies
+	     conditional jumps next to unconditional ones and follows jumps
+	     to jumps; nothing else.  */
+	  if (minimal)
+	    {
+	      reallabelprev = prev_active_insn (JUMP_LABEL (insn));
+
+	      /* Detect jump to following insn.  */
+	      if (reallabelprev == insn && condjump_p (insn))
+		{
+		  next = next_real_insn (JUMP_LABEL (insn));
+		  delete_jump (insn);
+		  changed = 1;
+		  continue;
+		}
+
+	      /* Detect a conditional jump going to the same place
+		 as an immediately following unconditional jump.  */
+	      if (this_is_condjump
+		  && (temp = next_active_insn (insn)) != 0
+		  && simplejump_p (temp)
+		  && (next_active_insn (JUMP_LABEL (insn))
+		      == next_active_insn (JUMP_LABEL (temp))))
+		{
+		  delete_jump (insn);
+		  changed = 1;
+		  continue;
+		}
+
+	      /* Detect a conditional jump jumping over an unconditional
+		 jump.  */
+	      if ((this_is_condjump || this_is_condjump_in_parallel)
+		  && ! this_is_simplejump
+		  && reallabelprev != 0
+		  && GET_CODE (reallabelprev) == JUMP_INSN
+		  && prev_active_insn (reallabelprev) == insn
+		  && no_labels_between_p (insn, reallabelprev)
+		  && simplejump_p (reallabelprev))
+		{
+		  rtx prev_uses = prev_nonnote_insn (reallabelprev);
+		  rtx prev_label = JUMP_LABEL (insn);
+
+		  if (prev_label)
+		    ++LABEL_NUSES (prev_label);
+
+		  if (invert_jump (insn, JUMP_LABEL (reallabelprev)))
+		    {
+		      while (prev_uses && GET_CODE (prev_uses) == INSN
+			     && GET_CODE (PATTERN (prev_uses)) == USE)
+			{
+			  rtx useless = prev_uses;
+			  prev_uses = prev_nonnote_insn (prev_uses);
+			  delete_insn (useless);
+			}
+
+		      delete_insn (reallabelprev);
+		      next = insn;
+		      changed = 1;
+		    }
+
+		  if (prev_label && --LABEL_NUSES (prev_label) == 0)
+		    delete_insn (prev_label);
+		  continue;
+		}
+
+	      /* Detect a jump to a jump.  */
+	      nlabel = follow_jumps (JUMP_LABEL (insn));
+	      if (nlabel != JUMP_LABEL (insn)
+		  && redirect_jump (insn, nlabel))
+		{
+		  changed = 1;
+		  next = insn;
+		}
+	      continue;
+	    }
 
 	  /* If a dispatch table always goes to the same place,
 	     get rid of it and replace the insn that uses it.  */
@@ -2035,10 +2122,35 @@ jump_optimize (f, cross_jump, noop_moves, after_regscan)
     }
 #endif
 
-  can_reach_end = calculate_can_reach_end (last_insn, 0, 1);
+  /* CAN_REACH_END is persistent for each function: the sibling call
+     pass's minimal jump pass deletes NOTE_INSN_FUNCTION_END, and the
+     later passes must not clear what it found.  The front end clears
+     it before compiling each function.  */
+  if (calculate_can_reach_end (last_insn, 0, 1))
+    can_reach_end = 1;
 
   /* Show JUMP_CHAIN no longer valid.  */
   jump_chain = 0;
+}
+
+/* Main external entry point into the jump optimizer.  See comments before
+   jump_optimize_1 for descriptions of the arguments.  */
+void
+jump_optimize (f, cross_jump, noop_moves, after_regscan)
+     rtx f;
+     int cross_jump;
+     int noop_moves;
+     int after_regscan;
+{
+  jump_optimize_1 (f, cross_jump, noop_moves, after_regscan, 0);
+}
+
+/* Alternate entry into the jump optimizer.  Do only trivial optimizations.  */
+void
+jump_optimize_minimal (f)
+     rtx f;
+{
+  jump_optimize_1 (f, 0, 0, 0, 1);
 }
 
 /* Initialize LABEL_NUSES and JUMP_LABEL fields.  Delete any REG_LABEL

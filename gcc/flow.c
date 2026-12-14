@@ -591,7 +591,8 @@ find_basic_blocks_1 (f, bb_eh_end)
 		 does not imply an abnormal edge, it will be a bit before
 		 everything can be updated.  So continue to emit a noop at
 		 the end of such a block.  */
-	      if (GET_CODE (end) == CALL_INSN)
+	      if (GET_CODE (end) == CALL_INSN
+		  && ! SIBLING_CALL_P (end))
 		{
 		  rtx nop = gen_rtx_USE (VOIDmode, const0_rtx);
 		  end = emit_insn_after (nop, end);
@@ -644,7 +645,8 @@ find_basic_blocks_1 (f, bb_eh_end)
 	     imply an abnormal edge, it will be a bit before everything can
 	     be updated.  So continue to emit a noop at the end of such a
 	     block.  */
-	  if (GET_CODE (end) == CALL_INSN)
+	  if (GET_CODE (end) == CALL_INSN
+	      && ! SIBLING_CALL_P (end))
 	    {
 	      rtx nop = gen_rtx_USE (VOIDmode, const0_rtx);
 	      end = emit_insn_after (nop, end);
@@ -958,6 +960,14 @@ make_edges (label_value_list, bb_eh_end)
 	      make_label_edge (bb, JUMP_LABEL (insn), 0);
 	    }
 	}
+
+      /* If this is a sibling call insn, then this is in effect a 
+	 combined call and return, and so we need an edge to the
+	 exit block.  No need to worry about EH edges, since we
+	 wouldn't have created the sibling call in the first place.  */
+
+      else if (code == CALL_INSN && SIBLING_CALL_P (insn))
+	make_edge (bb, EXIT_BLOCK_PTR, 0);
 
       /* If this is a CALL_INSN, then mark it as reaching the active EH
 	 handler for this CALL_INSN.  If we're handling asynchronous

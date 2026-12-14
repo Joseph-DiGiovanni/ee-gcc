@@ -210,6 +210,12 @@ function_cannot_inline_p (fndecl)
   if (result && GET_CODE (result) == PARALLEL)
     return N_("inline functions not supported for this return value type");
 
+  /* The sibling calls of a function end it; inline, they would not
+     return to the code after the inlined body.  */
+  for (insn = get_insns (); insn; insn = NEXT_INSN (insn))
+    if (GET_CODE (insn) == CALL_INSN && SIBLING_CALL_P (insn))
+      return N_("function with sibling calls cannot be inlined at this time");
+
   return 0;
 }
 
@@ -2045,16 +2051,25 @@ expand_inline_function (fndecl, parms, target, ignore, type,
 	  break;
 
 	case NOTE:
-	  /* It is important to discard function-end and function-beg notes,
-	     so we have only one of each in the current function.
-	     Also, NOTE_INSN_DELETED notes aren't useful (save_for_inline
+	  /* NOTE_INSN_FUNCTION_END and NOTE_INSN_FUNCTION_BEG are
+	     discarded because it is important to have only one of
+	     each in the current function.
+
+	     NOTE_INSN_DELETED notes aren't useful (save_for_inline
 	     deleted these in the copy used for continuing compilation,
-	     not the copy used for inlining).  */
+	     not the copy used for inlining).
+
+	     The copy of a NOTE_INSN_BASIC_BLOCK gets no block: the saved
+	     bb pointer will soon be dangling.  The next find_basic_blocks
+	     deletes the copy.  */
+
 	  if (NOTE_LINE_NUMBER (insn) != NOTE_INSN_FUNCTION_END
 	      && NOTE_LINE_NUMBER (insn) != NOTE_INSN_FUNCTION_BEG
 	      && NOTE_LINE_NUMBER (insn) != NOTE_INSN_DELETED)
 	    {
-	      copy = emit_note (NOTE_SOURCE_FILE (insn),
+	      copy = emit_note ((NOTE_LINE_NUMBER (insn)
+				 == NOTE_INSN_BASIC_BLOCK
+				 ? NULL_PTR : NOTE_SOURCE_FILE (insn)),
 				NOTE_LINE_NUMBER (insn));
 	      if (copy
 		  && (NOTE_LINE_NUMBER (copy) == NOTE_INSN_EH_REGION_BEG

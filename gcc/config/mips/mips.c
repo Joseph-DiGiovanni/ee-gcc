@@ -6880,10 +6880,13 @@ function_epilogue (file, size)
     asm_out_file = asm_out_data_file;
 }
 
-/* Expand the epilogue into a bunch of separate insns.  */
+/* Expand the epilogue into a bunch of separate insns.  SIBCALL_P is
+   nonzero for the epilogue of a sibling call, which restores the
+   registers and the stack pointer but does not return.  */
 
 void
-mips_expand_epilogue ()
+mips_expand_epilogue (sibcall_p)
+     int sibcall_p;
 {
   HOST_WIDE_INT tsize = current_frame_info.total_size;
   rtx tsize_rtx = GEN_INT (tsize);
@@ -6891,7 +6894,8 @@ mips_expand_epilogue ()
 
   if (mips_can_use_return_insn ())
     {
-      emit_insn (gen_return ());
+      if (! sibcall_p)
+	emit_insn (gen_return ());
       return;
     }
 
@@ -6975,6 +6979,9 @@ mips_expand_epilogue ()
 	emit_insn (gen_addsi3 (stack_pointer_rtx, stack_pointer_rtx,
 			       tsize_rtx));
     }
+
+  if (sibcall_p)
+    return;
 
   /* The mips16 loads the return address into $7, not $31.  */
   if (TARGET_MIPS16 && (current_frame_info.mask & RA_MASK) != 0)

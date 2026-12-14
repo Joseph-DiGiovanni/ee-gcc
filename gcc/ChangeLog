@@ -1,5 +1,50 @@
 2026-12-13  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* sibcall.c: New file.
+	(copy_block_notes): New.  Copy the block notes of the sequences
+	not used before the one used.
+	* Makefile.in (OBJS): Add sibcall.o.
+	(sibcall.o): New.
+	* calls.c (ECF_IS_CONST, ECF_SIBCALL): New.
+	(emit_call_1): Take ECF flags; emit sibcall patterns.
+	(expand_call): Expand a call twice, as a sibling call and as a
+	normal call, and a tail recursion, and emit the alternatives
+	together.  Keep CALL_FUSAGE between the two expansions.  Not
+	with -fexceptions.  Emit the barrier of a sibling call after the
+	last insn of the call's sequence.  Store the stack arguments of
+	a sibling call into the incoming argument block.
+	* jump.c (jump_optimize_1): Renamed from jump_optimize; new
+	argument MINIMAL.  Do not clear can_reach_end once set.
+	(jump_optimize, jump_optimize_minimal): New.
+	* flow.c (find_basic_blocks_1): No noop after a sibling call.
+	(make_edges): Make an edge from a sibling call to the exit.
+	* function.c (fixup_var_refs): Scan CALL_PLACEHOLDER
+	sub-sequences.
+	(thread_prologue_and_epilogue_insns): Emit sibcall_epilogue
+	before each sibling call.
+	* integrate.c (function_cannot_inline_p): Refuse functions with
+	sibling calls.
+	(expand_inline_function): Copy NOTE_INSN_BASIC_BLOCK notes
+	without their block.
+	* toplev.c (rest_of_compilation): Select the calls when
+	optimizing, before the inlining decision and the .rtl dump.
+	* tree.c (safe_for_unsave): New.
+	* tree.h (safe_for_unsave): Declare.
+	* rtl.h (SIBLING_CALL_P, sibcall_use_t): New.
+	(jump_optimize_minimal, replace_call_placeholder)
+	(optimize_sibling_and_tail_recursive_calls): Declare.
+	* rtl.c (copy_rtx): Copy the jump and call flags of insns too.
+	* final.c (leaf_function_p): Ignore sibling calls.
+	* genflags.c (gen_insn): Treat sibcall patterns as calls.
+	* config/mips/mips.md (sibcall_epilogue, sibcall)
+	(sibcall_internal0, sibcall_internal1, sibcall_value)
+	(sibcall_value_internal0, sibcall_value_internal1): New.
+	(epilogue): Pass 0 to mips_expand_epilogue.
+	* config/mips/mips.c (mips_expand_epilogue): New argument
+	SIBCALL_P.
+
+2026-12-13  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* function.c (assign_stack_temp_for_type): Round the size of a
 	BLKmode slot to the alignment in bytes, not bits (Jeff Law,
 	1999-09-07).

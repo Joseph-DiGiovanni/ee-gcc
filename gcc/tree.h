@@ -1696,6 +1696,11 @@ extern tree unsave_expr			PROTO((tree));
 
 extern tree unsave_expr_now		PROTO((tree));
 
+/* safe_for_unsave (EXP) returns nonzero if it is possible to expand EXP
+   multiple times.  */
+
+extern int safe_for_unsave		PROTO((tree));
+
 /* Return 1 if EXP contains a PLACEHOLDER_EXPR; i.e., if it represents a size
    or offset that depends on a field within a record.
 

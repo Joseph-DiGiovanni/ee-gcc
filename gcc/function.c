@@ -1712,6 +1712,7 @@ fixup_var_refs (var, promoted_mode, unsignedp)
   rtx first_insn = get_insns ();
   struct sequence_stack *stack = sequence_stack;
   tree rtl_exps = rtl_expr_chain;
+  rtx insn;
 
   /* Must scan all insns for stack-refs that exceed the limit.  */
   fixup_var_refs_insns (var, promoted_mode, unsignedp, first_insn, stack == 0);
@@ -1744,6 +1745,31 @@ fixup_var_refs (var, promoted_mode, unsignedp)
   push_to_sequence (catch_clauses);
   fixup_var_refs_insns (var, promoted_mode, unsignedp, catch_clauses, 0);
   end_sequence ();
+
+  /* Scan sequences saved in CALL_PLACEHOLDERS too.  */
+  for (insn = first_insn; insn; insn = NEXT_INSN (insn))
+    {
+      if (GET_CODE (insn) == CALL_INSN
+	  && GET_CODE (PATTERN (insn)) == CALL_PLACEHOLDER)
+	{
+	  int i;
+
+	  /* Look at the Normal call, sibling call and tail recursion
+	     sequences attached to the CALL_PLACEHOLDER.  */
+	  for (i = 0; i < 3; i++)
+	    {
+	      rtx seq = XEXP (PATTERN (insn), i);
+	      if (seq)
+		{
+		  push_to_sequence (seq);
+		  fixup_var_refs_insns (var, promoted_mode, unsignedp,
+					seq, 0);
+		  XEXP (PATTERN (insn), i) = get_insns ();
+		  end_sequence ();
+		}
+	    }
+	}
+    }
 }
 
 /* REPLACEMENTS is a pointer to a list of the struct fixup_replacement and X is
@@ -6591,6 +6617,33 @@ thread_prologue_and_epilogue_insns (f)
 
   if (insertted)
     commit_edge_insertions ();
+
+#ifdef HAVE_sibcall_epilogue
+  /* Emit sibling epilogues before any sibling call sites.  */
+  if (HAVE_sibcall_epilogue)
+    {
+      edge e;
+
+      for (e = EXIT_BLOCK_PTR->pred; e ; e = e->pred_next)
+	{
+	  basic_block bb = e->src;
+	  rtx insn = bb->end;
+	  rtx seq;
+
+	  if (GET_CODE (insn) != CALL_INSN
+	      || ! SIBLING_CALL_P (insn))
+	    continue;
+
+	  /* The insn to block map is gone after life analysis; only the
+	     block ends are kept, and the call still ends its block.  */
+	  start_sequence ();
+	  seq = gen_sibcall_epilogue ();
+	  end_sequence ();
+
+	  emit_insn_before (seq, insn);
+	}
+    }
+#endif
 }
 
 /* Reposition the prologue-end and epilogue-begin notes after instruction

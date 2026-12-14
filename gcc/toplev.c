@@ -3527,6 +3527,11 @@ rest_of_compilation (decl)
       int inlinable = 0;
       const char *lose;
 
+      /* We may have potential sibling or tail recursion sites.  Select one
+	 (of possibly multiple) methods of performing the call.  */
+      if (optimize)
+	optimize_sibling_and_tail_recursive_calls ();
+
       /* If requested, consider whether to make this function inline.  */
       if (DECL_INLINE (decl) || flag_inline_functions)
 	TIMEVAR (integration_time,

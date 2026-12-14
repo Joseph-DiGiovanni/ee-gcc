@@ -9683,7 +9683,21 @@ move\\t%0,%z4\\n\\
 {
   if (mips_isa >= 0)            /* avoid unused code warnings */
     {
-      mips_expand_epilogue ();
+      mips_expand_epilogue (0);
+      DONE;
+    }
+}")
+
+;; The epilogue before a sibling call: restore the registers and the
+;; stack pointer, but do not return.
+(define_expand "sibcall_epilogue"
+  [(const_int 2)]
+  "!TARGET_ABICALLS && !TARGET_LONG_CALLS"
+  "
+{
+  if (mips_isa >= 0)            /* avoid unused code warnings */
+    {
+      mips_expand_epilogue (1);
       DONE;
     }
 }")
@@ -9909,6 +9923,51 @@ move\\t%0,%z4\\n\\
    (set_attr "mode"	"none")
    (set_attr "length"	"2")])
 
+;; Sibling calls.  The called function returns straight to our caller:
+;; the epilogue has been emitted before the call, which is a jump and
+;; does not clobber $31.
+
+(define_expand "sibcall"
+  [(parallel [(call (match_operand 0 "memory_operand" "m")
+		    (match_operand 1 "" "i"))
+	      (use (match_operand 2 "" ""))		;; next_arg_reg
+	      (use (match_operand 3 "" ""))])]		;; struct_value_size_rtx
+  ""
+  "
+{
+  if (operands[0])		/* eliminate unused code warnings */
+    {
+      /* The shifts of small structures, as for call.  */
+      if (operands[2] != (rtx)0 && GET_CODE (operands[2]) == PARALLEL)
+	{
+	  rtvec adjust = XVEC (operands[2], 0);
+	  int num = GET_NUM_ELEM (adjust);
+	  int i;
+
+	  for (i = 0; i < num; i++)
+	    emit_insn (RTVEC_ELT (adjust, i));
+	}
+
+      emit_call_insn (gen_sibcall_internal0 (operands[0], operands[1]));
+      DONE;
+    }
+}")
+
+(define_expand "sibcall_internal0"
+  [(call (match_operand 0 "" "")
+	 (match_operand 1 "" ""))]
+  ""
+  "")
+
+(define_insn "sibcall_internal1"
+  [(call (mem (match_operand 0 "call_insn_operand" "i"))
+	 (match_operand 1 "" "i"))]
+  "!TARGET_ABICALLS && !TARGET_LONG_CALLS"
+  "%*j\\t%0"
+  [(set_attr "type"	"call")
+   (set_attr "mode"	"none")
+   (set_attr "length"	"1")])
+
 ;; calls.c now passes a fourth argument, make saber happy
 
 (define_expand "call_value"
@@ -10123,6 +10182,50 @@ move\\t%0,%z4\\n\\
   [(set_attr "type"	"call")
    (set_attr "mode"	"none")
    (set_attr "length"	"2")])
+
+(define_expand "sibcall_value"
+  [(parallel [(set (match_operand 0 "register_operand" "=df")
+		   (call (match_operand 1 "memory_operand" "m")
+			 (match_operand 2 "" "i")))
+	      (use (match_operand 3 "" ""))])]		;; next_arg_reg
+  ""
+  "
+{
+  if (operands[0])		/* eliminate unused code warning */
+    {
+      /* The shifts of small structures, as for call_value.  */
+      if (operands[3] != (rtx)0 && GET_CODE (operands[3]) == PARALLEL)
+	{
+	  rtvec adjust = XVEC (operands[3], 0);
+	  int num = GET_NUM_ELEM (adjust);
+	  int i;
+
+	  for (i = 0; i < num; i++)
+	    emit_insn (RTVEC_ELT (adjust, i));
+	}
+
+      emit_call_insn (gen_sibcall_value_internal0 (operands[0], operands[1],
+						   operands[2]));
+      DONE;
+    }
+}")
+
+(define_expand "sibcall_value_internal0"
+  [(set (match_operand 0 "" "")
+	(call (match_operand 1 "" "")
+	      (match_operand 2 "" "")))]
+  ""
+  "")
+
+(define_insn "sibcall_value_internal1"
+  [(set (match_operand 0 "register_operand" "=df")
+        (call (mem (match_operand 1 "call_insn_operand" "i"))
+              (match_operand 2 "" "i")))]
+  "!TARGET_ABICALLS && !TARGET_LONG_CALLS"
+  "%*j\\t%1"
+  [(set_attr "type"	"call")
+   (set_attr "mode"	"none")
+   (set_attr "length"	"1")])
 
 (define_expand "call_value_multiple_internal0"
   [(parallel [(set (match_operand 0 "" "")

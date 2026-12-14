@@ -115,9 +115,9 @@ typedef struct rtx_def
   enum machine_mode mode : 8;
 #endif
   /* 1 in an INSN if it can alter flow of control
-     within this function.  Not yet used!  */
+     within this function.  */
   unsigned int jump : 1;
-  /* 1 in an INSN if it can call another function.  Not yet used!  */
+  /* 1 in an INSN if it can call another function.  */
   unsigned int call : 1;
   /* 1 in a MEM or REG if value of this expression will never change
      during the current function, even though it is not
@@ -265,6 +265,9 @@ typedef struct rtvec_def{
 
 /* 1 if insn is a call to a const function.  */
 #define CONST_CALL_P(INSN) ((INSN)->unchanging)
+
+/* 1 if insn (assumed to be a CALL_INSN) is a sibling call.  */
+#define SIBLING_CALL_P(INSN) ((INSN)->jump)
 
 /* 1 if insn is a branch that should not unconditionally execute its
    delay slots, i.e., it is an annulled branch.   */
@@ -1312,6 +1315,7 @@ extern int rtx_renumbered_equal_p	PROTO ((rtx, rtx));
 extern int true_regnum			PROTO ((rtx));
 extern int redirect_jump		PROTO ((rtx, rtx));
 extern void jump_optimize		PROTO ((rtx, int, int, int));
+extern void jump_optimize_minimal	PROTO ((rtx));
 extern void thread_jumps		PROTO ((rtx, int, int));
 extern int redirect_exp			PROTO ((rtx *, rtx, rtx, rtx));
 extern int rtx_equal_for_thread_p	PROTO ((rtx, rtx, rtx));
@@ -1579,5 +1583,15 @@ extern void end_alias_analysis		PROTO ((void));
 extern void record_base_value		PROTO ((int, rtx, int));
 extern void record_alias_subset         PROTO ((int, int));
 extern rtx addr_side_effect_eval	PROTO ((rtx, int, int));
+
+/* In sibcall.c */
+typedef enum {
+  sibcall_use_normal = 1,
+  sibcall_use_tail_recursion,
+  sibcall_use_sibcall
+} sibcall_use_t;
+
+extern void optimize_sibling_and_tail_recursive_calls PROTO ((void));
+extern void replace_call_placeholder	PROTO ((rtx, sibcall_use_t));
 
 #endif /* _RTL_H */
