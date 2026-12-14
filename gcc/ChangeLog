@@ -1,5 +1,24 @@
 2026-12-13  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* config/mips/mips.h (PROCESSOR_R5900, MASK_MIPS5900)
+	(TARGET_MIPS5900): New.
+	(TARGET_SWITCHES): Add -m5900.
+	(GENERATE_MULT3): Say why the R5900 is not included.
+	* config/mips/mips.c (override_options): Accept -mcpu=r5900.
+	Clear MASK_FLOAT64 with -msoft-float on the R5900.
+	* config/mips/mips.md (cpu): Add r5900.
+	* config/mips/abi64.h (SETUP_INCOMING_VARARGS): Do not save the
+	floating point argument registers on the R5900.
+	* config/mips/r5900.h (MIPS_ABI_DEFAULT)
+	(MIPS_CPU_STRING_DEFAULT, Pmode, POINTER_SIZE, TARGET_DEFAULT)
+	(MIPS_ISA_DEFAULT): Define.
+	(HOST_BITS_PER_WIDE_INT, HOST_WIDE_INT): Define, 64 bits.
+	Include abi64.h.
+	(RETURN_IN_MEMORY): Define.
+	* invoke.texi: Document -mlong32 and -m5900.
+
+2026-12-13  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* flow.c (mark_set_1): Do not put BLKmode stores on
 	mem_set_list.
 

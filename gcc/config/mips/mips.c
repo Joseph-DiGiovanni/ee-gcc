@@ -4034,6 +4034,11 @@ override_options ()
     target_flags &= ~(TARGET_DEFAULT&(MASK_SOFT_FLOAT|MASK_SINGLE_FLOAT));
 #endif
 
+  /* With soft float the R5900 has no floating point registers to make
+     64 bits wide.  */
+  if (TARGET_SOFT_FLOAT && TARGET_MIPS5900)
+    target_flags &= ~MASK_FLOAT64;
+
   /* Get the architectural level.  */
   if (mips_isa_string == 0)
     mips_isa = MIPS_ISA_DEFAULT;
@@ -4230,6 +4235,8 @@ override_options ()
 	case '5':
 	  if (!strcmp (p, "5000") || !strcmp (p, "5k") || !strcmp (p, "5K"))
 	    mips_cpu = PROCESSOR_R5000;
+	  else if (!strcmp (p, "5900"))
+	    mips_cpu = PROCESSOR_R5900;
 	  break;
 
 	case '6':

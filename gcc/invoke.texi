@@ -4796,6 +4796,15 @@ is also specified.
 Types long and pointer are 64 bits, and type int is 32 bits.
 This works only if @samp{-mips3} is also specified.
 
+@item -mlong32
+Types long, int, and pointer are 32 bits.
+
+@item -m5900
+Generate code for the R5900: its multiply, divide and conditional move
+instructions, and single precision floating point only.  This is the
+default for the @samp{ee} target, which also uses the EABI, 64-bit
+longs and 32-bit pointers.
+
 @itemx -mabi=32
 @itemx -mabi=n32
 @itemx -mabi=64

@@ -146,8 +146,12 @@ extern struct rtx_def *mips_function_value ();
 		 mips_save_gp_regs,					\
 		 mips_save_gp_regs * UNITS_PER_WORD);			\
 	    }								\
+	  /* The R5900 does not save the floating point argument	\
+	     registers: va_arg takes every variable argument from the	\
+	     save area of the general registers.  */			\
 	  if (mips_abi == ABI_EABI					\
 	      && ! TARGET_SOFT_FLOAT					\
+	      && ! TARGET_MIPS5900					\
 	      && (CUM).fp_arg_words < MAX_ARGS_IN_REGISTERS - mips_fp_off) \
 	    {								\
 	      enum machine_mode mode = TARGET_SINGLE_FLOAT ? SFmode : DFmode; \

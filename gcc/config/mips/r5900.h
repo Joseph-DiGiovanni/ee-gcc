@@ -19,10 +19,45 @@ along with GNU CC; see the file COPYING.  If not, write to
 the Free Software Foundation, 59 Temple Place - Suite 330,
 Boston, MA 02111-1307, USA.  */
 
+/* The R5900 is a MIPS III CPU with 64-bit general registers (128 bits
+   for its multimedia instructions), a single-precision FPU and a VU0
+   coprocessor.  The compiler uses the EABI with 64-bit longs but 32-bit
+   pointers.  */
+
+#define MIPS_ABI_DEFAULT ABI_EABI
+#define MIPS_CPU_STRING_DEFAULT "R5900"
+
+/* Pointers are 32 bits although longs are 64.  */
+#define Pmode SImode
+#define POINTER_SIZE 32
+
+/* Compute in a 64-bit HOST_WIDE_INT on every host, so that the
+   constants in the output do not depend on the host.  */
+#define HOST_BITS_PER_WIDE_INT 64
+#define HOST_WIDE_INT long long
+
 #include "mips/elfl64.h"
+
+#undef TARGET_DEFAULT
+#define TARGET_DEFAULT (MASK_GAS | MASK_SPLIT_ADDR | MASK_LONG64	\
+			| MASK_FLOAT64 | MASK_64BIT | MASK_SINGLE_FLOAT	\
+			| MASK_MIPS5900)
+
+#undef MIPS_ISA_DEFAULT
+#define MIPS_ISA_DEFAULT 3
 
 #undef CPP_PREDEFINES
 #define CPP_PREDEFINES "-Dmips -DMIPSEL -DR5900 -D_mips -D_MIPSEL -D_R5900"
+
+#include "mips/abi64.h"
+
+/* Values in BLKmode wider than a word are returned in memory (structs of
+   12 or 16 bytes too); a struct of one TImode field and the complex
+   modes come back in registers.  */
+#undef RETURN_IN_MEMORY
+#define RETURN_IN_MEMORY(TYPE)						\
+  (TYPE_MODE (TYPE) == BLKmode						\
+   && (unsigned HOST_WIDE_INT) int_size_in_bytes (TYPE) > UNITS_PER_WORD)
 
 /* The extended profile header counts ten words, for compatibility
    with GNU 2.9-ee-991111b and 2.9-ee-991111-01.  */
