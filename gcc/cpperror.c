@@ -1,5 +1,5 @@
 /* Default error handlers for CPP Library.
-   Copyright (C) 1986, 87, 89, 92-95, 98, 1999 Free Software Foundation, Inc.
+   Copyright (C) 1986, 87, 89, 92 - 95, 1998 Free Software Foundation, Inc.
    Written by Per Bothner, 1994.
    Based on CCCP program by Paul Rubin, June 1986
    Adapted to ANSI C, Richard Stallman, Jan 1987
@@ -30,7 +30,6 @@ Foundation, 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.
 #endif /* not EMACS */
 
 #include "cpplib.h"
-#include "intl.h"
 
 /* Print the file names and line numbers of the #include
    commands which led to the current file.  */
@@ -63,16 +62,16 @@ cpp_print_containing_files (pfile)
 	  if (first)
 	    {
 	      first = 0;
-	      cpp_notice ("In file included from %s:%ld",
-			  ip->nominal_fname, line);
+	      fprintf (stderr, "In file included");
 	    }
 	  else
-	    cpp_message (pfile, -1, ",\n                 from %s:%ld",
-			 ip->nominal_fname, line);
+	    fprintf (stderr, ",\n                ");
 	}
+
+      fprintf (stderr, " from %s:%ld", ip->nominal_fname, line);
     }
   if (! first)
-    fputs (":\n", stderr);
+    fprintf (stderr, ":\n");
 
   /* Record we have printed the status as of this time.  */
   pfile->input_stack_listing_current = 1;
@@ -90,58 +89,44 @@ cpp_file_line_for_message (pfile, filename, line, column)
     fprintf (stderr, "%s:%d: ", filename, line);
 }
 
-/* IS_ERROR is 2 for "fatal" error, 1 for error, 0 for warning, -1 for notice */
+/* IS_ERROR is 2 for "fatal" error, 1 for error, 0 for warning */
 
 void
-v_cpp_message (pfile, is_error, msgid, ap)
+v_cpp_message (pfile, is_error, msg, ap)
   cpp_reader * pfile;
   int is_error;
-  const char *msgid;
+  const char *msg;
   va_list ap;
 {
-  switch (is_error)
-    {
-    case -1:
-      break;
-    case 0:
-      fprintf (stderr, _("warning: "));
-      break;
-    case 1:
-      if (pfile->errors < CPP_FATAL_LIMIT)
-	pfile->errors++;
-      break;
-    case 2:
-      pfile->errors = CPP_FATAL_LIMIT;
-      break;
-    default:
-      abort ();
-    }
-
-  vfprintf (stderr, _(msgid), ap);
-
-  if (0 <= is_error)
-    fprintf (stderr, "\n");
+  if (!is_error)
+    fprintf (stderr, "warning: ");
+  else if (is_error == 2)
+    pfile->errors = CPP_FATAL_LIMIT;
+  else if (pfile->errors < CPP_FATAL_LIMIT)
+    pfile->errors++;
+  vfprintf (stderr, msg, ap);
+  fprintf (stderr, "\n");
 }
 
 void
-cpp_message VPROTO ((cpp_reader *pfile, int is_error, const char *msgid, ...))
+cpp_message VPROTO ((cpp_reader *pfile, int is_error, const char *msg, ...))
 {
 #ifndef ANSI_PROTOTYPES
   cpp_reader *pfile;
   int is_error;
-  const char *msgid;
+  const char *msg;
 #endif
   va_list ap;
   
-  VA_START (ap, msgid);
+  VA_START (ap, msg);
   
 #ifndef ANSI_PROTOTYPES
   pfile = va_arg (ap, cpp_reader *);
   is_error = va_arg (ap, int);
-  msgid = va_arg (ap, const char *);
+  msg = va_arg (ap, const char *);
 #endif
 
-  v_cpp_message(pfile, is_error, msgid, ap);
+  v_cpp_message(pfile, is_error, msg, ap);
   va_end(ap);
 }
 
@@ -152,23 +137,23 @@ cpp_message VPROTO ((cpp_reader *pfile, int is_error, const char *msgid, ...))
    CPP_FATAL_ERRORS.  */
 
 void
-cpp_fatal VPROTO ((cpp_reader *pfile, const char *msgid, ...))
+cpp_fatal VPROTO ((cpp_reader *pfile, const char *str, ...))
 {  
 #ifndef ANSI_PROTOTYPES
   cpp_reader *pfile;
-  const char *msgid;
+  const char *str;
 #endif
   va_list ap;
   
-  VA_START (ap, msgid);
+  VA_START (ap, str);
   
 #ifndef ANSI_PROTOTYPES
   pfile = va_arg (ap, cpp_reader *);
-  msgid = va_arg (ap, const char *);
+  str = va_arg (ap, const char *);
 #endif
 
   fprintf (stderr, "%s: ", progname);
-  v_cpp_message (pfile, 2, msgid, ap);
+  v_cpp_message (pfile, 2, str, ap);
   va_end(ap);
 }
 
@@ -184,25 +169,3 @@ cpp_pfatal_with_name (pfile, name)
   exit (FATAL_EXIT_CODE);
 #endif
 }
-
-/* Print an error message.  */
-
-void
-cpp_notice VPROTO ((const char *msgid, ...))
-{  
-#ifndef ANSI_PROTOTYPES
-  const char *msgid;
-#endif
-  va_list ap;
-  
-  VA_START (ap, msgid);
-  
-#ifndef ANSI_PROTOTYPES
-  msgid = va_arg (ap, const char *);
-#endif
-
-  fprintf (stderr, "%s: ", progname);
-  v_cpp_message ((cpp_reader *) 0, -1, msgid, ap);
-  va_end(ap);
-}
-

@@ -41,8 +41,7 @@ static struct file_name_map *read_name_map	PROTO ((cpp_reader *,
 static char *read_filename_string	PROTO ((int, FILE *));
 static char *remap_filename 		PROTO ((cpp_reader *, char *,
 						struct file_name_list *));
-static long read_and_prescan		PROTO ((cpp_reader *, cpp_buffer *,
-						int, size_t));
+static long safe_read			PROTO ((int, char *, int));
 static void simplify_pathname		PROTO ((char *));
 static struct file_name_list *actual_directory PROTO ((cpp_reader *, char *));
 
@@ -54,8 +53,7 @@ static void hack_vms_include_specification PROTO ((char *));
    VMS has non-numeric inodes. */
 #ifdef VMS
 #define INO_T_EQ(a, b) (!bcmp((char *) &(a), (char *) &(b), sizeof (a)))
-#elif (defined _WIN32 && !defined CYGWIN && ! defined (_UWIN)) \
-       || defined __MSDOS__
+#elif (defined _WIN32 && !defined CYGWIN) || defined __MSDOS__
 #define INO_T_EQ(a, b) 0
 #else
 #define INO_T_EQ(a, b) ((a) == (b))
@@ -437,8 +435,8 @@ find_include_file (pfile, fname, search_start, ihash, before)
       simplify_pathname (name);
       if (CPP_OPTIONS (pfile)->remap)
 	name = remap_filename (pfile, name, l);
-
-      f = open (name, O_RDONLY|O_NONBLOCK|O_NOCTTY, 0666);
+      
+      f = open (name, O_RDONLY, 0666);
 #ifdef EACCES
       if (f == -1 && errno == EACCES)
 	{
@@ -674,74 +672,15 @@ finclude (pfile, fd, ihash)
 {
   struct stat st;
   size_t st_size;
-  long length;
+  long i, length;
   cpp_buffer *fp;
 
   if (fstat (fd, &st) < 0)
     goto perror_fail;
-  if (fcntl (fd, F_SETFL, 0) == -1)  /* turn off nonblocking mode */
-    goto perror_fail;
-
+  
   fp = CPP_BUFFER (pfile);
-
-  /* If fd points to a plain file, we know how big it is, so we can
-     allocate the buffer all at once.  If fd is a pipe or terminal, we
-     can't.  Most C source files are 4k or less, so we guess that.  If
-     fd is something weird, like a block device or a directory, we
-     don't want to read it at all.
-
-     Unfortunately, different systems use different st.st_mode values
-     for pipes: some have S_ISFIFO, some S_ISSOCK, some are buggy and
-     zero the entire struct stat except a couple fields.  Hence the
-     mess below.
-
-     In all cases, read_and_prescan will resize the buffer if it
-     turns out there's more data than we thought.  */
-
-  if (S_ISREG (st.st_mode))
-    {
-      /* off_t might have a wider range than size_t - in other words,
-	 the max size of a file might be bigger than the address
-	 space.  We can't handle a file that large.  (Anyone with
-         a single source file bigger than 4GB needs to rethink
-	 their coding style.)  */
-      st_size = (size_t) st.st_size;
-      if ((unsigned HOST_WIDEST_INT) st_size
-	  != (unsigned HOST_WIDEST_INT) st.st_size)
-	{
-	  cpp_error (pfile, "file `%s' is too large", ihash->name);
-	  goto fail;
-	}
-    }
-  else if (S_ISFIFO (st.st_mode) || S_ISSOCK (st.st_mode)
-	   /* Some 4.x (x<4) derivatives have a bug that makes fstat() of a
-	      socket or pipe return a stat struct with most fields zeroed.  */
-	   || (st.st_mode == 0 && st.st_nlink == 0 && st.st_size == 0)
-	   || (S_ISCHR (st.st_mode) && isatty (fd)))
-    {
-      /* Cannot get its file size before reading.  4k is a decent
-         first guess. */
-      st_size = 4096;
-    }
-  else
-    {
-      cpp_error (pfile, "`%s' is not a file, pipe, or tty", ihash->name);
-      goto fail;
-    }
-
-  /* Read the file, converting end-of-line characters and trigraphs
-     (if enabled). */
-  fp->ihash = ihash;
   fp->nominal_fname = fp->fname = ihash->name;
-  length = read_and_prescan (pfile, fp, fd, st_size);
-  if (length < 0)
-    goto fail;
-  if (length == 0)
-    ihash->control_macro = "";  /* never re-include */
-
-  close (fd);
-  fp->rlimit = fp->alimit = fp->buf + length;
-  fp->cur = fp->buf;
+  fp->ihash = ihash;
   fp->system_header_p = (ihash->foundhere != ABSOLUTE_PATH
 			 && ihash->foundhere->sysp);
   fp->lineno = 1;
@@ -752,22 +691,78 @@ finclude (pfile, fd, ihash)
      see do_include */
   if (!CPP_OPTIONS (pfile)->ignore_srcdir)
     fp->actual_dir = actual_directory (pfile, fp->fname);
+	
+  if (S_ISREG (st.st_mode))
+    {
+      st_size = (size_t) st.st_size;
+      if (st_size != st.st_size || st_size + 2 < st_size)
+      {
+        cpp_error (pfile, "file `%s' too large", ihash->name);
+	goto fail;
+      }
+      fp->buf = (U_CHAR *) xmalloc (st_size + 2);
+      fp->alimit = fp->buf + st_size + 2;
+      fp->cur = fp->buf;
+      
+      /* Read the file contents, knowing that st_size is an upper bound
+	 on the number of bytes we can read.  */
+      length = safe_read (fd, fp->buf, st_size);
+      fp->rlimit = fp->buf + length;
+      if (length < 0)
+	  goto perror_fail;
+    }
+  else if (S_ISDIR (st.st_mode))
+    {
+      cpp_pop_buffer (pfile);
+      cpp_error (pfile, "directory `%s' specified in #include", ihash->name);
+      goto fail;
+    }
+  else
+    {
+      /* Cannot count its file size before reading.
+	 First read the entire file into heap and
+	 copy them into buffer on stack.  */
 
+      size_t bsize = 2000;
+
+      st_size = 0;
+      fp->buf = (U_CHAR *) xmalloc (bsize + 2);
+
+      for (;;)
+        {
+	  i = safe_read (fd, fp->buf + st_size, bsize - st_size);
+	  if (i < 0)
+	    goto perror_fail;
+	  st_size += i;
+	  if (st_size != bsize)
+	    break;	/* End of file */
+	  bsize *= 2;
+	  fp->buf = (U_CHAR *) xrealloc (fp->buf, bsize + 2);
+	}
+      fp->cur = fp->buf;
+      length = st_size;
+    }
+
+  /* FIXME: Broken in presence of trigraphs (consider ??/<EOF>)
+     and doesn't warn about a missing newline. */
+  if ((length > 0 && fp->buf[length - 1] != '\n')
+      || (length > 1 && fp->buf[length - 2] == '\\'))
+    fp->buf[length++] = '\n';
+
+  fp->buf[length] = '\0';
+  fp->rlimit = fp->buf + length;
+
+  close (fd);
   pfile->input_stack_listing_current = 0;
   return 1;
 
  perror_fail:
+  cpp_pop_buffer (pfile);
   cpp_error_from_errno (pfile, ihash->name);
  fail:
-  cpp_pop_buffer (pfile);
   close (fd);
   return 0;
 }
-
-/* Given a path FNAME, extract the directory component and place it
-   onto the actual_dirs list.  Return a pointer to the allocated
-   file_name_list structure.  These structures are used to implement
-   current-directory "" include searching. */
 
 static struct file_name_list *
 actual_directory (pfile, fname)
@@ -823,219 +818,42 @@ actual_directory (pfile, fname)
   return x;
 }
 
-/* Read the entire contents of file DESC into buffer BUF, convert end-of-line
-   markers to canonical form, and convert trigraphs if enabled.  Also, make
-   sure there is a newline at the end of the file.  LEN is how much room we
-   have to start with (this can be expanded if necessary).
-   Returns -1 on failure, or the actual length of the data to be scanned.
-
-   N.B. This function has been rearranged to out-of-line the uncommon cases
-   as much as possible; this is important to prevent it from being a
-   performance bottleneck.  */
+/* Read LEN bytes at PTR from descriptor DESC, for file FILENAME,
+   retrying if necessary.  If MAX_READ_LEN is defined, read at most
+   that bytes at a time.  Return a negative value if an error occurs,
+   otherwise return the actual number of bytes read,
+   which must be LEN unless end-of-file was reached.  */
 
 static long
-read_and_prescan (pfile, fp, desc, len)
-     cpp_reader *pfile;
-     cpp_buffer *fp;
+safe_read (desc, ptr, len)
      int desc;
-     size_t len;
+     char *ptr;
+     int len;
 {
-  U_CHAR *buf = (U_CHAR *) xmalloc (len);
-  U_CHAR *ip, *op, *line_base;
-  U_CHAR *ibase;
-  unsigned int line;
-  int count;
-  size_t offset;
-  /* 4096 bytes of buffer proper, 2 to detect running off the end without
-     address arithmetic all the time, and 2 for pushback in the case there's
-     a potential trigraph or end-of-line digraph at the end of a block. */
-#define INTERMED_BUFFER_SIZE 4096
-  U_CHAR intermed[INTERMED_BUFFER_SIZE + 2 + 2];
+  int left, rcount, nchars;
 
-  offset = 0;
-  op = buf;
-  line_base = buf;
-  line = 1;
-  ibase = intermed + 2;
-
-  for (;;)
-    {
-    read_next:
-
-      count = read (desc, intermed + 2, INTERMED_BUFFER_SIZE);
-      if (count < 0)
-	goto error;
-      else if (count == 0)
-	break;
-
-      offset += count;
-      ip = ibase;
-      ibase = intermed + 2;
-      ibase[count] = ibase[count+1] = '\0';
-      
-      if (offset > len)
-	{
-	  size_t delta_op;
-	  size_t delta_line_base;
-	  len *= 2;
-	  if (offset > len)
-	      /* len overflowed.
-		 This could happen if the file is larger than half the
-		 maximum address space of the machine. */
-	    goto too_big;
-
-	  delta_op = op - buf;
-	  delta_line_base = line_base - buf;
-	  buf = (U_CHAR *) xrealloc (buf, len);
-	  op = buf + delta_op;
-	  line_base = buf + delta_line_base;
-	}
-
-      for (;;)
-	{
-	  unsigned int c;
-	  c = *ip++;
-	  switch (c)
-	    {
-	      /* The default case is at the top so gcc will realize
-		 it's the common case, and leave c in a register.
-	         Also, cache utilization is a little better this way. */
-	    default:
-	      *op++ = c;
-	      break;
-	      
-	    case '\0':
-	      goto read_next;
-	    case '\r':
-	      if (*ip == '\n') ip++;
-	      else if (*ip == '\0')
-		{
-		  --ibase;
-		  intermed[1] = '\r';
-		  goto read_next;
-		}
-	      *op++ = '\n';
-	      line++;
-	      line_base = op;
-	      break;
-
-	    case '\n':
-	      if (*ip == '\r') ip++;
-	      else if (*ip == '\0')
-		{
-		  --ibase;
-		  intermed[1] = '\n';
-		  goto read_next;
-		}
-	      *op++ = '\n';
-	      line++;
-	      line_base = op;
-	      break;
-
-	    case '?':
-	      if (CPP_OPTIONS (pfile)->trigraphs
-		  || CPP_OPTIONS (pfile)->warn_trigraphs)
-		{
-		  unsigned int d;
-		  /* If we're at the end of the intermediate buffer,
-		     we have to shift the ?'s down to the start and
-		     come back next pass. */
-		  d = ip[0];
-		  if (d == '\0')
-		    {
-		      --ibase;
-		      intermed[1] = '?';
-		      goto read_next;
-		    }
-		  if (d != '?')
-		    {
-		      *op++ = '?';
-		      break;
-		    }
-		  d = ip[1];
-		  if (d == '\0')
-		    {
-		      ibase -= 2;
-		      intermed[0] = intermed[1] = '?';
-		      goto read_next;
-		    }
-		  if (!trigraph_table[d])
-		    {
-		      *op++ = '?';
-		      break;
-		    }
-
-		  if (CPP_OPTIONS (pfile)->warn_trigraphs)
-		    cpp_warning_with_line (pfile, line, op-line_base,
-					   "trigraph ??%c encountered", d);
-		  if (CPP_OPTIONS (pfile)->trigraphs)
-		    *op++ = trigraph_table[d];
-		  else
-		    {
-		      *op++ = '?';
-		      *op++ = '?';
-		      *op++ = d;
-		    }
-		  ip += 2;
-		}
-	      else
-		*op++ = c;
-	    }
-	}
-    }
-
-  if (offset == 0)
-    return 0;
-
-  /* Deal with pushed-back chars at true EOF.
-     If two chars were pushed back, they must both be ?'s.
-     If one was, it might be ?, \r, or \n, and \r needs to
-     become \n.
-     We know we have space already. */
-  if (ibase == intermed)
-    {
-      *op++ = '?';
-      *op++ = '?';
-    }
-  else if (ibase == intermed + 1)
-    {
-      if (*ibase == '?')
-	*op++ = '?';
-      else
-	*op++ = '\n';
-    }
-
-  if (op[-1] != '\n' || op[-2] == '\\')
-    {
-      if (CPP_PEDANTIC (pfile))
-	cpp_pedwarn_with_line (pfile, line, op - line_base,
-			       "no newline at end of file");
-      if (offset + 2 > len)
-	{
-	  len += 2;
-	  if (offset + 2 > len)
-	    goto too_big;
-	  buf = (U_CHAR *) xrealloc (buf, len);
-	  op = buf + offset;
-	}
-      if (op[-1] == '\\')
-	*op++ = '\n';
-      *op++ = '\n';
-    }
-
-  fp->buf =
-    (U_CHAR *) ((len - offset < 20) ? (PTR) buf : xrealloc (buf, op - buf));
-  return op - buf;
-
- too_big:
-  cpp_error (pfile, "file is too large");
-  free (buf);
-  return -1;
-
- error:
-  cpp_error_from_errno (pfile, fp->fname);
-  free (buf);
-  return -1;
+  left = len;
+  while (left > 0) {
+    rcount = left;
+#ifdef MAX_READ_LEN
+    if (rcount > MAX_READ_LEN)
+      rcount = MAX_READ_LEN;
+#endif
+    nchars = read (desc, ptr, rcount);
+    if (nchars < 0)
+      {
+#ifdef EINTR
+	if (errno == EINTR)
+	  continue;
+#endif
+	return nchars;
+      }
+    if (nchars == 0)
+      break;
+    ptr += nchars;
+    left -= nchars;
+  }
+  return len - left;
 }
 
 /* Add output to `deps_buffer' for the -M switch.

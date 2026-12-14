@@ -2837,12 +2837,19 @@ unsigned char *yy_cur, *yy_lim;
 int
 yy_get_token ()
 {
+  static int at_eof;
+
+  if (at_eof)
+    return -1;
   for (;;)
     {
       parse_in.limit = parse_in.token_buffer;
       cpp_token = cpp_get_token (&parse_in);
       if (cpp_token == CPP_EOF)
-	return -1;
+	{
+	  at_eof = 1;
+	  return -1;
+	}
       yy_lim = CPP_PWRITTEN (&parse_in);
       yy_cur = parse_in.token_buffer;
       if (yy_cur < yy_lim)

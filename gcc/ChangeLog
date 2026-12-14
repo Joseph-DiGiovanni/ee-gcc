@@ -1,5 +1,20 @@
 2026-12-13  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* cpplib.c, cpplib.h, cpphash.c, cpphash.h, cppalloc.c,
+	cpperror.c, cppexp.c, cppfiles.c, cppmain.c: Go back to the
+	versions of 1999-01-26.
+	* cppexp.c: Compute in HOST_WIDEST_INT (Kaveh R. Ghazi,
+	1999-02-25).
+	* cpplib.c (cpp_handle_option): No C++ comments for -lang-chill.
+	* c-common.c (yy_get_token): Do not call cpp_get_token again
+	once it has returned CPP_EOF.
+	* cppinit.c: Remove.
+	* Makefile.in (LIBCPP_OBJS): Remove cppinit.o.
+	(cpplib.o): Give it the include directories.
+	(cppinit.o): Remove.
+
+2026-12-13  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* configure.in (mips64r5900el-*-elf*): New target.  Build C and
 	C++ unless --enable-languages is given; GNU as unless
 	--without-gnu-as.
