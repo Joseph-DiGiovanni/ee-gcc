@@ -1,5 +1,20 @@
 2026-12-13  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* config/mips/mips.c (GP_SAVE_SLOT_SIZE): New.
+	(compute_frame_size): Use it.
+	(note_wide_reg_sets): New function.
+	(save_restore_insns): Save and restore a general register in the
+	widest mode the function sets it in.
+	(mips_expand_prologue): Likewise for the argument registers of
+	the 32-bit ABI's varargs functions, 16 bytes apart.
+	* config/mips/mips.h (GO_IF_LEGITIMATE_ADDRESS)
+	(LEGITIMIZE_ADDRESS): Take a SUBREG of a register as a base on
+	the R5900.
+	* config/mips/r5900.h (BIGGEST_ALIGNMENT, STACK_BOUNDARY)
+	(MIPS_STACK_ALIGN): Define.
+
+2026-12-13  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* config/mips/r5900.h (MAX_INTEGER_COMPUTATION_MODE): Define.
 	* expr.c (check_max_integer_computation_mode): Allow conversions
 	that keep the mode.

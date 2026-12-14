@@ -51,13 +51,34 @@ Boston, MA 02111-1307, USA.  */
 
 #include "mips/abi64.h"
 
-/* Values in BLKmode wider than a word are returned in memory (structs of
-   12 or 16 bytes too); a struct of one TImode field and the complex
-   modes come back in registers.  */
+/* With the EABI, values in BLKmode wider than a word are returned in
+   memory (structs of 12 or 16 bytes too), and other values wider than
+   two words: a struct of one TImode field and the complex modes come
+   back in registers but with -mgp32.  The other ABIs return values as
+   abi64.h has it.  */
 #undef RETURN_IN_MEMORY
 #define RETURN_IN_MEMORY(TYPE)						\
-  (TYPE_MODE (TYPE) == BLKmode						\
-   && (unsigned HOST_WIDE_INT) int_size_in_bytes (TYPE) > UNITS_PER_WORD)
+  ((mips_abi == ABI_32 || mips_abi == ABI_O64)				\
+   ? TYPE_MODE (TYPE) == BLKmode					\
+   : mips_abi != ABI_EABI						\
+   ? int_size_in_bytes (TYPE) > 16					\
+   : TYPE_MODE (TYPE) == BLKmode					\
+   ? (unsigned HOST_WIDE_INT) int_size_in_bytes (TYPE) > UNITS_PER_WORD \
+   : int_size_in_bytes (TYPE) > 2 * UNITS_PER_WORD)
+
+/* The stack is aligned on 16 bytes, frames and alloca, but for the 32
+   and o64 ABIs, which keep their 8.  A local array or structure is
+   aligned on 16 bytes (__alignof__ of a local `int p[2]' is 16).  */
+#undef BIGGEST_ALIGNMENT
+#define BIGGEST_ALIGNMENT 128
+#undef STACK_BOUNDARY
+#define STACK_BOUNDARY \
+  ((mips_abi == ABI_32 || mips_abi == ABI_O64) ? 64 : 128)
+#undef MIPS_STACK_ALIGN
+#define MIPS_STACK_ALIGN(LOC)						\
+  ((mips_abi == ABI_32 || mips_abi == ABI_O64)				\
+   ? ((LOC) + 7) & ~7							\
+   : ((LOC) + 15) & ~15)
 
 /* Integer arithmetic is done in at most 64 bits: an operation on a
    128-bit integer other than a move is an error (`unsupported wide

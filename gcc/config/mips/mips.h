@@ -2849,6 +2849,12 @@ typedef struct mips_args {
       GO_DEBUG_RTX (xinsn);						\
     }									\
 									\
+  /* On the R5900 a word of a register is as good a base as the	\
+     register.  */							\
+  if (TARGET_MIPS5900							\
+      && GET_CODE (xinsn) == SUBREG && GET_CODE (SUBREG_REG (xinsn)) == REG) \
+    xinsn = SUBREG_REG (xinsn);						\
+									\
   /* The mips16 can only use the stack pointer as a base register when	\
      loading SImode or DImode values.  */				\
   if (GET_CODE (xinsn) == REG && REG_MODE_OK_FOR_BASE_P (xinsn, MODE))	\
@@ -2877,8 +2883,13 @@ typedef struct mips_args {
     {									\
       register rtx xplus0 = XEXP (xinsn, 0);				\
       register rtx xplus1 = XEXP (xinsn, 1);				\
-      register enum rtx_code code0 = GET_CODE (xplus0);			\
+      register enum rtx_code code0;					\
       register enum rtx_code code1 = GET_CODE (xplus1);			\
+									\
+      if (TARGET_MIPS5900 && GET_CODE (xplus0) == SUBREG		\
+	  && GET_CODE (SUBREG_REG (xplus0)) == REG)			\
+	xplus0 = SUBREG_REG (xplus0);					\
+      code0 = GET_CODE (xplus0);					\
 									\
       /* The mips16 can only use the stack pointer as a base register	\
          when loading SImode or DImode values.  */			\
@@ -3057,8 +3068,13 @@ typedef struct mips_args {
     {									\
       register rtx xplus0 = XEXP (xinsn, 0);				\
       register rtx xplus1 = XEXP (xinsn, 1);				\
-      register enum rtx_code code0 = GET_CODE (xplus0);			\
+      register enum rtx_code code0;					\
       register enum rtx_code code1 = GET_CODE (xplus1);			\
+									\
+      if (TARGET_MIPS5900 && GET_CODE (xplus0) == SUBREG		\
+	  && GET_CODE (SUBREG_REG (xplus0)) == REG)			\
+	xplus0 = SUBREG_REG (xplus0);					\
+      code0 = GET_CODE (xplus0);					\
 									\
       if (code0 != REG && code1 == REG)					\
 	{								\
