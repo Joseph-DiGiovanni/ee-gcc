@@ -1,5 +1,11 @@
 2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	Backport from the mainline (Bernd Schmidt, 1999-04-17):
+	* gcse.c (compute_local_properties): If setp is nonzero, clear
+	TRANSP instead of setting it to all ones.
+
+2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	Backport from the mainline (Andrew MacLeod, 1999-08-25 and
 	1999-10-17; Jeff Law, 1999-03-21 and 1999-09-20):
 	* basic-block.h (struct edge_list, EDGE_INDEX_NO_EDGE)
