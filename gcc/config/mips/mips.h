@@ -214,6 +214,7 @@ extern int		mips_check_split ();
 extern char	       *mips_fill_delay_slot ();
 extern const char       *mips_move_1word ();
 extern const char       *mips_move_2words ();
+extern const char       *mips_move_ti ();
 extern void		mips_output_double ();
 extern int		mips_output_external ();
 extern void		mips_output_float ();
@@ -1503,7 +1504,7 @@ do {							\
    address reg ($31) was stored.  This is needed for C++ exception
    handling.  */
 
-#define FIRST_PSEUDO_REGISTER 76
+#define FIRST_PSEUDO_REGISTER 79
 
 /* 1 for registers that have pervasive standard uses
    and are not available for the register allocator.
@@ -1516,7 +1517,7 @@ do {							\
   0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 1,			\
   0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,			\
   0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,			\
-  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1					\
+  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1			\
 }
 
 
@@ -1533,7 +1534,7 @@ do {							\
   0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 0, 1,			\
   1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,			\
   1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,			\
-  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1					\
+  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1			\
 }
 
 
@@ -1561,10 +1562,18 @@ do {							\
 
 #define RAP_REG_NUM   75
 
+/* The R5900's second multiply/divide pipeline: hi1, lo1 and their pair.  */
+#define MD1_REG_FIRST 76
+#define MD1_REG_LAST  78
+#define MD1_REG_NUM   (MD1_REG_LAST - MD1_REG_FIRST + 1)
+
 #define AT_REGNUM	(GP_REG_FIRST + 1)
 #define HI_REGNUM	(MD_REG_FIRST + 0)
 #define LO_REGNUM	(MD_REG_FIRST + 1)
 #define HILO_REGNUM	(MD_REG_FIRST + 2)
+#define HI1_REGNUM	(MD1_REG_FIRST + 0)
+#define LO1_REGNUM	(MD1_REG_FIRST + 1)
+#define HILO1_REGNUM	(MD1_REG_FIRST + 2)
 
 /* FPSW_REGNUM is the single condition code used if mips_isa < 4.  If
    mips_isa >= 4, it should not be used, and an arbitrary ST_REG
@@ -1577,6 +1586,7 @@ do {							\
 #define FP_REG_P(REGNO) ((unsigned) ((REGNO) - FP_REG_FIRST) < FP_REG_NUM)
 #define MD_REG_P(REGNO) ((unsigned) ((REGNO) - MD_REG_FIRST) < MD_REG_NUM)
 #define ST_REG_P(REGNO) ((unsigned) ((REGNO) - ST_REG_FIRST) < ST_REG_NUM)
+#define MD1_REG_P(REGNO) ((unsigned) ((REGNO) - MD1_REG_FIRST) < MD1_REG_NUM)
 
 /* Return number of consecutive hard regs needed starting at reg REGNO
    to hold something of mode MODE.
@@ -1588,9 +1598,11 @@ do {							\
    pairs, with the second register not being allocable.  */
 
 #define HARD_REGNO_NREGS(REGNO, MODE)					\
-  (! FP_REG_P (REGNO)							\
-	? ((GET_MODE_SIZE (MODE) + UNITS_PER_WORD - 1) / UNITS_PER_WORD) \
-	: ((GET_MODE_SIZE (MODE) + UNITS_PER_FPREG - 1) / UNITS_PER_FPREG))
+  (FP_REG_P (REGNO)							\
+	? ((GET_MODE_SIZE (MODE) + UNITS_PER_FPREG - 1) / UNITS_PER_FPREG) \
+   : (TARGET_MIPS5900 && GP_REG_P (REGNO) && (MODE) == TImode)	\
+	? ((GET_MODE_SIZE (MODE) + 15) / 16)				\
+	: ((GET_MODE_SIZE (MODE) + UNITS_PER_WORD - 1) / UNITS_PER_WORD))
 
 /* Value is 1 if hard register REGNO can hold a value of machine-mode
    MODE.  In 32 bit mode, require that DImode and DFmode be in even
@@ -1740,6 +1752,16 @@ enum reg_class
   HI_AND_GR_REGS,		/* union classes */
   LO_AND_GR_REGS,
   HILO_AND_GR_REGS,
+  HI1_REG,			/* R5900 hi1 register */
+  LO1_REG,			/* R5900 lo1 register */
+  HILO1_REG,			/* R5900 hilo1 register */
+  MD1_REGS,			/* R5900 pipeline 1 multiply/divide regs */
+  HI01_REG,			/* hi and hi1 */
+  LO01_REG,			/* lo and lo1 */
+  HILO01_REG,			/* hilo and hilo1 */
+  HI01_AND_GR_REGS,		/* union classes */
+  LO01_AND_GR_REGS,
+  HILO01_AND_GR_REGS,
   ST_REGS,			/* status registers (fp status) */
   ALL_REGS,			/* all registers */
   LIM_REG_CLASSES		/* max value + 1 */
@@ -1769,6 +1791,16 @@ enum reg_class
   "HI_AND_GR_REGS",							\
   "LO_AND_GR_REGS",							\
   "HILO_AND_GR_REGS",							\
+  "HI1_REG",								\
+  "LO1_REG",								\
+  "HILO1_REG",								\
+  "MD1_REGS",								\
+  "HI01_REG",								\
+  "LO01_REG",								\
+  "HILO01_REG",								\
+  "HI01_AND_GR_REGS",							\
+  "LO01_AND_GR_REGS",							\
+  "HILO01_AND_GR_REGS",							\
   "ST_REGS",								\
   "ALL_REGS"								\
 }
@@ -1787,21 +1819,31 @@ enum reg_class
 #define REG_CLASS_CONTENTS						\
 {									\
   { 0x00000000, 0x00000000, 0x00000000 },	/* no registers */	\
-  { 0x0003000c, 0x00000000, 0x00000000 },	/* mips16 nonarg regs */\
-  { 0x000300fc, 0x00000000, 0x00000000 },	/* mips16 registers */	\
-  { 0x01000000, 0x00000000, 0x00000000 },	/* mips16 T register */	\
-  { 0x010300fc, 0x00000000, 0x00000000 },	/* mips16 and T regs */ \
-  { 0xffffffff, 0x00000000, 0x00000000 },	/* integer registers */	\
-  { 0x00000000, 0xffffffff, 0x00000000 },	/* floating registers*/	\
+  { 0x0003000c, 0x00000000, 0x00000000 },	/* mips16 nonarg */	\
+  { 0x000300fc, 0x00000000, 0x00000000 },	/* mips16 regs */	\
+  { 0x01000000, 0x00000000, 0x00000000 },	/* mips16 T reg */	\
+  { 0x010300fc, 0x00000000, 0x00000000 },	/* mips16 and T */	\
+  { 0xffffffff, 0x00000000, 0x00000000 },	/* integer regs */	\
+  { 0x00000000, 0xffffffff, 0x00000000 },	/* floating regs */	\
   { 0x00000000, 0x00000000, 0x00000001 },	/* hi register */	\
   { 0x00000000, 0x00000000, 0x00000002 },	/* lo register */	\
   { 0x00000000, 0x00000000, 0x00000004 },	/* hilo register */	\
-  { 0x00000000, 0x00000000, 0x00000003 },	/* mul/div registers */	\
-  { 0xffffffff, 0x00000000, 0x00000001 },	/* union classes */     \
+  { 0x00000000, 0x00000000, 0x00000003 },	/* mul/div regs */	\
+  { 0xffffffff, 0x00000000, 0x00000001 },	/* union classes */	\
   { 0xffffffff, 0x00000000, 0x00000002 },				\
   { 0xffffffff, 0x00000000, 0x00000004 },				\
-  { 0x00000000, 0x00000000, 0x000007f8 },	/* status registers */	\
-  { 0xffffffff, 0xffffffff, 0x000007ff }	/* all registers */	\
+  { 0x00000000, 0x00000000, 0x00001000 },	/* hi1 register */	\
+  { 0x00000000, 0x00000000, 0x00002000 },	/* lo1 register */	\
+  { 0x00000000, 0x00000000, 0x00004000 },	/* hilo1 register */	\
+  { 0x00000000, 0x00000000, 0x00003000 },	/* mul/div 1 regs */	\
+  { 0x00000000, 0x00000000, 0x00001001 },	/* hi, hi1 */		\
+  { 0x00000000, 0x00000000, 0x00002002 },	/* lo, lo1 */		\
+  { 0x00000000, 0x00000000, 0x00004004 },	/* hilo, hilo1 */	\
+  { 0xffffffff, 0x00000000, 0x00001001 },	/* union classes */	\
+  { 0xffffffff, 0x00000000, 0x00002002 },				\
+  { 0xffffffff, 0x00000000, 0x00004004 },				\
+  { 0x00000000, 0x00000000, 0x000007f8 },	/* status regs */	\
+  { 0xffffffff, 0xffffffff, 0x00007fff }	/* all registers */	\
 }
 
 
@@ -1850,7 +1892,7 @@ extern enum reg_class mips_regno_to_class[];
   16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31,	\
   32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47,	\
   48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63,	\
-  64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75			\
+  64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78		\
 }
 
 /* ORDER_REGS_FOR_LOCAL_ALLOC is a macro which permits reg_alloc_order
@@ -2028,6 +2070,9 @@ extern enum reg_class	mips_secondary_reload_class ();
    ? (TARGET_FLOAT64							\
       ? CLASS_UNITS (MODE, 8)						\
       : 2 * CLASS_UNITS (MODE, 8))					\
+   : TARGET_MIPS5900 && (MODE) == TImode				\
+     && GR_REG_CLASS_P (CLASS)						\
+   ? CLASS_UNITS (MODE, 16)						\
    : CLASS_UNITS (MODE, UNITS_PER_WORD))
 
 /* If defined, this is a C expression whose value should be
@@ -2790,6 +2835,9 @@ typedef struct mips_args {
 #define GO_DEBUG_RTX(x)
 #endif
 
+/* Nonzero if a MODE memory reference must be a register plus offset.  */
+#define MIPS_TI_ADDRESS_MODE_P(MODE) (TARGET_MIPS5900 && (MODE) == TImode)
+
 #define GO_IF_LEGITIMATE_ADDRESS(MODE, X, ADDR)				\
 {									\
   register rtx xinsn = (X);						\
@@ -2806,12 +2854,15 @@ typedef struct mips_args {
   if (GET_CODE (xinsn) == REG && REG_MODE_OK_FOR_BASE_P (xinsn, MODE))	\
     goto ADDR;								\
 									\
+  /* lq, sq, lqc2 and sqc2 take only a register and an offset.  */	\
   if (CONSTANT_ADDRESS_P (xinsn)					\
+      && ! MIPS_TI_ADDRESS_MODE_P (MODE)				\
       && ! (mips_split_addresses && mips_check_split (xinsn, MODE))	\
       && (! TARGET_MIPS16 || mips16_constant (xinsn, MODE, 1, 0)))	\
     goto ADDR;								\
 									\
-  if (GET_CODE (xinsn) == LO_SUM && mips_split_addresses)		\
+  if (GET_CODE (xinsn) == LO_SUM && mips_split_addresses		\
+      && ! MIPS_TI_ADDRESS_MODE_P (MODE))				\
     {									\
       register rtx xlow0 = XEXP (xinsn, 0);				\
       register rtx xlow1 = XEXP (xinsn, 1);				\
@@ -2864,6 +2915,7 @@ typedef struct mips_args {
           /* ??? Reject combining an address with a register for the MIPS  \
 	     64 bit ABI, because the SGI assembler can not handle this.  */ \
 	  if (!TARGET_DEBUG_A_MODE					\
+	      && ! MIPS_TI_ADDRESS_MODE_P (MODE)			\
 	      && (mips_abi == ABI_32					\
 		  || mips_abi == ABI_O64				\
 		  || mips_abi == ABI_EABI)				\
@@ -3868,6 +3920,9 @@ while (0)
   &mips_reg_names[73][0],						\
   &mips_reg_names[74][0],						\
   &mips_reg_names[75][0],						\
+  &mips_reg_names[76][0],						\
+  &mips_reg_names[77][0],						\
+  &mips_reg_names[78][0],						\
 }
 
 /* print-rtl.c can't use REGISTER_NAMES, since it depends on mips.c.
@@ -3883,7 +3938,8 @@ while (0)
   "$f16", "$f17", "$f18", "$f19", "$f20", "$f21", "$f22", "$f23",	\
   "$f24", "$f25", "$f26", "$f27", "$f28", "$f29", "$f30", "$f31",	\
   "hi",   "lo",   "accum","$fcc0","$fcc1","$fcc2","$fcc3","$fcc4",	\
-  "$fcc5","$fcc6","$fcc7","$rap"					\
+  "$fcc5","$fcc6","$fcc7","$rap",					\
+  "hi1", "lo1", "accum1"						\
 }
 
 /* If defined, a C initializer for an array of structures

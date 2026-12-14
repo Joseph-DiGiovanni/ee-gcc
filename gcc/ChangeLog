@@ -1,5 +1,31 @@
 2026-12-13  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* config/mips/mips.h (FIRST_PSEUDO_REGISTER): 79.
+	(FIXED_REGISTERS, CALL_USED_REGISTERS, REG_ALLOC_ORDER)
+	(REGISTER_NAMES, DEBUG_REGISTER_NAMES): Add hi1, lo1 and accum1.
+	(MD1_REG_FIRST, MD1_REG_LAST, MD1_REG_NUM, HI1_REGNUM)
+	(LO1_REGNUM, HILO1_REGNUM, MD1_REG_P): New.
+	(enum reg_class, REG_CLASS_NAMES, REG_CLASS_CONTENTS): Add the
+	classes of the second multiply/divide pipeline.
+	(HARD_REGNO_NREGS, CLASS_MAX_NREGS): A TImode value takes one
+	general register on the R5900.
+	(MIPS_TI_ADDRESS_MODE_P): New.
+	(GO_IF_LEGITIMATE_ADDRESS): Use it.
+	(mips_move_ti): Declare.
+	* config/mips/mips.c (mips_reg_names, mips_sw_reg_names)
+	(mips_regno_to_class): Add hi1, lo1 and accum1.
+	(mips_move_ti): New.
+	(function_arg_advance, function_arg)
+	(function_arg_pass_by_reference): Pass a TImode value in one
+	register.
+	(override_options): Let general registers hold TImode on the
+	R5900.
+	(print_operand): Handle %X of a VOIDmode CONST_DOUBLE.
+	* config/mips/mips.md (mode): Add TI.
+	(movti, movti_internal): New.
+
+2026-12-13  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* config/mips/mips.h (PROCESSOR_R5900, MASK_MIPS5900)
 	(TARGET_MIPS5900): New.
 	(TARGET_SWITCHES): Add -m5900.
