@@ -1,5 +1,10 @@
 2026-12-13  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* flow.c (mark_set_1): Do not put BLKmode stores on
+	mem_set_list.
+
+2026-12-13  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* config/mips/mips.c (override_options): Allow -mint64 and
 	-mlong64 with -mips1 and -mips2 (Gavin Romig-Koch, 1999-03-16).
 
