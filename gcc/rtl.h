@@ -1407,6 +1407,7 @@ extern rtx libcall_other_reg		PROTO ((rtx, rtx));
 extern void loop_optimize		PROTO ((rtx, FILE *, int, int));
 #endif
 extern void record_excess_regs		PROTO ((rtx, rtx, rtx *));
+extern rtx get_condition		PROTO ((rtx, rtx *));
 
 /* In function.c */
 extern void reposition_prologue_and_epilogue_notes	PROTO ((rtx));
@@ -1461,6 +1462,7 @@ extern rtx expand_mult_highpart		PROTO ((enum machine_mode, rtx,
 /* In gcse.c */
 #ifdef BUFSIZ
 extern int gcse_main			PROTO ((rtx, FILE *));
+extern int delete_null_pointer_checks	PROTO ((rtx));
 #endif
 
 /* In global.c */

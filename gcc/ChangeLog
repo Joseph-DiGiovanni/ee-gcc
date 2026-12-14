@@ -1,5 +1,21 @@
 2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* gcse.c (invalidate_nonnull_info, delete_null_pointer_checks):
+	New functions, from the mainline (Jeff Law, 1999-09-20), on the
+	blocks the caller found.  Return nonzero if a check was deleted.
+	* rtl.h (delete_null_pointer_checks, get_condition): Declare.
+	* toplev.c (rest_of_compilation): At -O2, call
+	delete_null_pointer_checks after the CFG rebuilds that follow
+	the first jump pass and cse's jump pass.  Find the blocks again
+	before it if the rebuild deleted unreachable blocks, and after
+	it if it deleted a test, unless flag_exceptions.
+	* flow.c (unreachable_blocks_deleted): New.
+	(find_basic_blocks, delete_unreachable_blocks): Set it.
+	* basic-block.h (unreachable_blocks_deleted): Declare.
+	* Makefile.in (gcse.o): Depend on insn-flags.h.
+
+2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* expr.c (expand_expr, case MINUS_EXPR): If the type has no
 	signed version, leave the constant to expand_binop.
 

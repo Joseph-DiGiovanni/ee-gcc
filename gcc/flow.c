@@ -176,6 +176,10 @@ int move_basic_blocks;
 
 int clean_basic_blocks = 1;
 
+/* Nonzero if the last find_basic_blocks deleted unreachable blocks.  */
+
+int unreachable_blocks_deleted;
+
 /* The basic block array.  */
 
 varray_type basic_block_info;
@@ -385,6 +389,7 @@ find_basic_blocks (f, nregs, file)
     }
 
   n_basic_blocks = count_basic_blocks (f);
+  unreachable_blocks_deleted = 0;
 
   /* Size the basic block table.  The actual structures will be allocated
      by find_basic_blocks_1, since we want to keep the structure pointers
@@ -1574,7 +1579,10 @@ delete_unreachable_blocks ()
 	/* This block was found.  Tidy up the mark.  */
 	b->aux = NULL;
       else
-	deleted_handler |= delete_block (b);
+	{
+	  deleted_handler |= delete_block (b);
+	  unreachable_blocks_deleted = 1;
+	}
     }
 
   /* Fix up edges that now fall through, or rather should now fall through

@@ -155,6 +155,7 @@ extern int n_basic_blocks;
 extern int reuse_basic_block_notes;
 extern int move_basic_blocks;
 extern int clean_basic_blocks;
+extern int unreachable_blocks_deleted;
 
 /* Index by basic block number, get basic block struct info.  */
 

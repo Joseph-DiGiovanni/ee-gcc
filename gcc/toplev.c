@@ -3821,6 +3821,21 @@ rest_of_compilation (decl)
   if (rtl_dump_and_exit || flag_syntax_only || DECL_DEFER_OUTPUT (decl))
     goto exit_rest_of_compilation;
 
+  /* Try to identify useless null pointer tests and delete them.  If
+     the rebuild deleted unreachable blocks, find the blocks again
+     first, without moving any: the labels nothing jumps to any more
+     go and the blocks that now fall into the next one merge.  If a
+     test went, find them again after it: the code only the deleted
+     jump reached goes.  Neither with -fexceptions.  */
+  if (optimize > 1)
+    {
+      if (unreachable_blocks_deleted && ! flag_exceptions)
+	TIMEVAR (jump_time, find_basic_blocks (insns, max_reg_num (), NULL));
+      TIMEVAR (jump_time, tem = delete_null_pointer_checks (insns));
+      if (tem && ! flag_exceptions)
+	TIMEVAR (jump_time, find_basic_blocks (insns, max_reg_num (), NULL));
+    }
+
   /* Dump rtl code after jump, if we are doing that.  */
 
     if (jump_opt_dump)
@@ -3858,6 +3873,19 @@ rest_of_compilation (decl)
 	  TIMEVAR (jump_time, find_basic_blocks (insns, max_reg_num (),
 						 NULL));
 	  move_basic_blocks = 0;
+	}
+
+      /* Try to identify useless null pointer tests and delete them,
+	 as after the first jump pass.  */
+      if (optimize > 1)
+	{
+	  if (unreachable_blocks_deleted && ! flag_exceptions)
+	    TIMEVAR (jump_time, find_basic_blocks (insns, max_reg_num (),
+						   NULL));
+	  TIMEVAR (jump_time, tem = delete_null_pointer_checks (insns));
+	  if (tem && ! flag_exceptions)
+	    TIMEVAR (jump_time, find_basic_blocks (insns, max_reg_num (),
+						   NULL));
 	}
 
       /* Dump rtl code after cse, if we are doing that.  */
