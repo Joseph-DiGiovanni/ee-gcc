@@ -2642,6 +2642,7 @@ changequote([,])dnl
 	mips64r5900el-*-elf*)
 		tm_file="mips/r5900.h mips/elfl64.h mips/abi64.h mips/ee.h"
 		tmake_file=mips/t-ee
+		use_collect2=yes
 		default_languages=c,c++
 		;;
 	mips64orionel-*-elf*)

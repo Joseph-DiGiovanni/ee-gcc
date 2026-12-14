@@ -91,6 +91,15 @@ Boston, MA 02111-1307, USA.  */
 #define ASM_OUTPUT_MAX_SKIP_ALIGN(STREAM, LOG, MAX_SKIP)		\
   fprintf (STREAM, "\t.p2align %d\n", (LOG))
 
+/* Global constructors and destructors are public functions that the
+   linker finds by name (collect2's way): no .ctors or .dtors sections.  */
+#undef ASM_OUTPUT_CONSTRUCTOR
+#undef ASM_OUTPUT_DESTRUCTOR
+
+/* main calls __main, not elf64.h's __gccmain.  */
+#undef NAME__MAIN
+#undef SYMBOL__MAIN
+
 /* Values in BLKmode wider than a word are returned in memory; a 128-bit
    integer and the complex modes come back in registers.  */
 #undef RETURN_IN_MEMORY
