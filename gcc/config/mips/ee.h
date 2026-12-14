@@ -56,6 +56,11 @@ Boston, MA 02111-1307, USA.  */
 /* The R5900 issues two instructions a cycle.  */
 #define ISSUE_RATE 2
 
+/* For compatibility with SN Systems' GCC 2.95.3, find_reloads marks
+   no reload as needing a register outside every reload group: a
+   single reload may take a register of a group it conflicts with.  */
+#define RELOAD_SINGLES_SHARE_GROUP_REGS
+
 /* Functions start on 8 bytes (`.align 3').  */
 #undef FUNCTION_BOUNDARY
 #define FUNCTION_BOUNDARY 64

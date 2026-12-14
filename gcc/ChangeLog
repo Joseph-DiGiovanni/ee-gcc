@@ -1,5 +1,11 @@
 2026-12-13  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* reload.c (find_reloads): Mark no reload_nongroup if
+	RELOAD_SINGLES_SHARE_GROUP_REGS is defined.
+	* config/mips/ee.h (RELOAD_SINGLES_SHARE_GROUP_REGS): Define.
+
+2026-12-13  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* reload1.c (MODES_OK_FOR_MOVE2ADD): New macro, from GCC 3.0.
 	(reload_cse_move2add): Use it.
 
