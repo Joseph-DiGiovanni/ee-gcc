@@ -1,5 +1,9 @@
 2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* config/mips/r5900.h (NEW_COOKIE_ALIGN_TYPE): Define.
+
+2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	Backport from the mainline (Richard Henderson, 1999-09-05):
 	* integrate.c (function_cannot_inline_p): Do not inline
 	functions with forced labels.

@@ -68,6 +68,11 @@ static tree nc_nelts_field_id;
 
 static tree minus_one;
 
+/* The type the array cookie of new[] is aligned for.  */
+#ifndef NEW_COOKIE_ALIGN_TYPE
+#define NEW_COOKIE_ALIGN_TYPE double_type_node
+#endif
+
 /* Set up local variable for this file.  MUST BE CALLED AFTER
    INIT_DECL_PROCESSING.  */
 
@@ -85,7 +90,7 @@ void init_init_processing ()
   nc_nelts_field_id = get_identifier ("nelts");
   fields[0] = build_lang_field_decl (FIELD_DECL, nc_nelts_field_id, sizetype);
   finish_builtin_type (BI_header_type, "__new_cookie", fields,
-		       0, double_type_node);
+		       0, NEW_COOKIE_ALIGN_TYPE);
   BI_header_size = size_in_bytes (BI_header_type);
 }
 
