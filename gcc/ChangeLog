@@ -1,5 +1,23 @@
 2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	Backport from the mainline (Jeff Law, 1999-04-08; Nick Clifton,
+	1999-03-18; Joern Rennecke, 1999-03-26 to 1999-08-18):
+	* loop.c (strength_reduce): Re-enable Joern's loop improvements,
+	not with volatile memory references, not on constants.  Fix up
+	reg_biv_class and the REG_EQUAL note of the biv->giv conversion.
+	Insert sets of derived givs at every biv increment.
+	(combine_givs): Fix index into can_combine.
+	(maybe_eliminate_biv): Skip to the end of libcalls that set a
+	giv.
+	(loop_insn_first_p): Handle notes.
+	(recombine_givs): Set ix field after sorting.
+	(record_biv): Print a space after `const ='.
+
+	Backport from the mainline (Bernd Schmidt, 1999-12-14):
+	* loop.c (check_dbra_loop): Skip bivs with maybe_multiple set.
+
+2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* config/mips/r5900.h (TYPEID_ASSUME_NONNULL): Define.
 
 2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>

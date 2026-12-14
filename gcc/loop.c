@@ -4041,6 +4041,7 @@ strength_reduce (scan_start, end, loop_top, insn_count,
 		fprintf (loop_dump_stream, "is giv of biv %d\n", bl2->regno);
 	      /* Let this giv be discovered by the generic code.  */
 	      REG_IV_TYPE (bl->regno) = UNKNOWN_INDUCT;
+	      reg_biv_class[bl->regno] = NULL_PTR;
 	      /* We can get better optimization if we can move the giv setting
 		 before the first giv use.  */
 	      if (dominator
@@ -4092,7 +4093,13 @@ strength_reduce (scan_start, end, loop_top, insn_count,
 		}
 	      /* Remove this biv from the chain.  */
 	      if (bl->next)
-		*bl = *bl->next;
+		{
+		  /* We move the following giv from *bl->next into *bl.
+		     We have to update reg_biv_class for that moved biv
+		     to point to its new address.  */
+		  *bl = *bl->next;
+		  reg_biv_class[bl->regno] = bl;
+		}
 	      else
 		{
 		  *backbl = 0;
@@ -4115,8 +4122,10 @@ strength_reduce (scan_start, end, loop_top, insn_count,
   first_increment_giv = max_reg_num ();
   for (n_extra_increment = 0, bl = loop_iv_list; bl; bl = bl->next)
     n_extra_increment += bl->biv_count - 1;
-  /* XXX Temporary.  */
-  if (0 && n_extra_increment)
+
+  /* If the loop contains volatile memory references do not allow any
+     replacements to take place, since this could loose the volatile markers.  */
+  if (n_extra_increment  && ! loop_has_volatile)
     {
       int nregs = first_increment_giv + n_extra_increment;
 
@@ -4165,7 +4174,7 @@ strength_reduce (scan_start, end, loop_top, insn_count,
 	  for (vp = &bl->biv, next = *vp; v = next, next = v->next_iv;)
 	    {
 	      HOST_WIDE_INT offset;
-	      rtx set, add_val, old_reg, dest_reg, last_use_insn;
+	      rtx set, add_val, old_reg, dest_reg, last_use_insn, note;
 	      int old_regno, new_regno;
 
 	      if (! v->always_executed
@@ -4174,6 +4183,8 @@ strength_reduce (scan_start, end, loop_top, insn_count,
 		  || ! next->always_executed
 		  || next->maybe_multiple
 		  || ! CONSTANT_P (next->add_val)
+		  || v->mult_val != const1_rtx
+		  || next->mult_val != const1_rtx
 		  || ! (biv_dead_after_loop
 			|| no_jumps_between_p (v->insn, next->insn)))
 		{
@@ -4270,7 +4281,13 @@ strength_reduce (scan_start, end, loop_top, insn_count,
     
 	      REG_IV_TYPE (new_regno) = GENERAL_INDUCT;
 	      REG_IV_INFO (new_regno) = v;
-    
+
+	      /* If next_insn has a REG_EQUAL note that mentiones OLD_REG,
+		 it must be replaced.  */
+	      note = find_reg_note (next->insn, REG_EQUAL, NULL_RTX);
+	      if (note && reg_mentioned_p (old_reg, XEXP (note, 0)))
+		XEXP (note, 0) = copy_rtx (SET_SRC (single_set (next->insn)));
+
 	      /* Remove the increment from the list of biv increments,
 		 and record it as a giv.  */
 	      *vp = next;
@@ -4703,8 +4720,6 @@ strength_reduce (scan_start, end, loop_top, insn_count,
 	    }
 	}
 
-#if 0
-      /* XXX Temporary.  */
       /* Now that we know which givs will be reduced, try to rearrange the
          combinations to reduce register pressure.
          recombine_givs calls find_life_end, which needs reg_iv_type and
@@ -4723,7 +4738,6 @@ strength_reduce (scan_start, end, loop_top, insn_count,
 	  VARRAY_GROW (reg_iv_info, nregs);
 	}
       recombine_givs (bl, loop_start, loop_end, unroll_p);
-#endif
 
       /* Reduce each giv that we decided to reduce.  */
 
@@ -4751,21 +4765,29 @@ strength_reduce (scan_start, end, loop_top, insn_count,
 		    = replace_rtx (PATTERN (v->insn), d->dest_reg, d->new_reg);
 		  PATTERN (v->insn)
 		    = replace_rtx (PATTERN (v->insn), v->dest_reg, v->new_reg);
-		  if (bl->biv_count != 1)
+		  /* For each place where the biv is incremented, add an
+		     insn to set the new, reduced reg for the giv.
+		     We used to do this only for biv_count != 1, but
+		     this fails when there is a giv after a single biv
+		     increment, e.g. when the last giv was expressed as
+		     pre-decrement.  */
+		  for (tv = bl->biv; tv; tv = tv->next_iv)
 		    {
-		      /* For each place where the biv is incremented, add an
-			 insn to set the new, reduced reg for the giv.  */
-		      for (tv = bl->biv; tv; tv = tv->next_iv)
-			{
-			  /* We always emit reduced giv increments before the
-			     biv increment when bl->biv_count != 1.  So by
-			     emitting the add insns for derived givs after the
-			     biv increment, they pick up the updated value of
-			     the reduced giv.  */
-			  emit_insn_after (copy_rtx (PATTERN (v->insn)),
-					   tv->insn);
-
-			}
+		      /* We always emit reduced giv increments before the
+			 biv increment when bl->biv_count != 1.  So by
+			 emitting the add insns for derived givs after the
+			 biv increment, they pick up the updated value of
+			 the reduced giv.
+			 If the reduced giv is processed with
+			 auto_inc_opt == 1, then it is incremented earlier
+			 than the biv, hence we'll still pick up the right
+			 value.
+			 If it's processed with auto_inc_opt == -1,
+			 that implies that the biv increment is before the
+			 first reduced giv's use.  The derived giv's lifetime
+			 is after the reduced giv's lifetime, hence in this
+			 case, the biv increment doesn't matter.  */
+		      emit_insn_after (copy_rtx (PATTERN (v->insn)), tv->insn);
 		    }
 		  continue;
 		}
@@ -5312,7 +5334,7 @@ record_biv (v, insn, dest_reg, inc_val, mult_val, location,
 	       INSN_UID (insn), REGNO (dest_reg));
       if (GET_CODE (inc_val) == CONST_INT)
 	{
-	  fprintf (loop_dump_stream, " const =");
+	  fprintf (loop_dump_stream, " const = ");
 	  fprintf (loop_dump_stream, HOST_WIDE_INT_PRINT_DEC, INTVAL (inc_val));
 	  fputc ('\n', loop_dump_stream);
 	}
@@ -7000,7 +7022,7 @@ restart:
 	  for (j = 0; j < giv_count; ++j)
 	    {
 	      int m = stats[j].giv_number;
-	      if (can_combine[m*giv_count + j])
+	      if (can_combine[m*giv_count + i])
 		stats[j].total_benefit -= g1->benefit + extra_benefit;
 	    }
 
@@ -7165,16 +7187,18 @@ recombine_givs (bl, loop_start, loop_end, unroll_p)
       for (p = v->insn; INSN_UID (p) >= max_uid_for_loop; )
 	p = PREV_INSN (p);
       stats[i].start_luid = INSN_LUID (p);
-      v->ix = i;
       i++;
     }
 
   qsort (stats, giv_count, sizeof(*stats), cmp_recombine_givs_stats);
 
-  /* Do the actual most-recently-used recombination.  */
+  /* Set up the ix field for each giv in stats to name
+     the corresponding index into stats, and
+     do the actual most-recently-used recombination.  */
   for (last_giv = 0, i = giv_count - 1; i >= 0; i--)
     {
       v = giv_array[stats[i].giv_number];
+      v->ix = i;
       if (v->same)
 	{
 	  struct induction *old_same = v->same;
@@ -7220,8 +7244,9 @@ recombine_givs (bl, loop_start, loop_end, unroll_p)
   ends_need_computing = 0;
   /* For each DEST_REG giv, compute lifetime starts, and try to compute
      lifetime ends from regscan info.  */
-  for (i = 0, v = bl->giv; v; v = v->next_iv)
+  for (i = giv_count - 1; i >= 0; i--)
     {
+      v = giv_array[stats[i].giv_number];
       if (v->ignore)
 	continue;
       if (v->giv_type == DEST_ADDR)
@@ -7290,7 +7315,6 @@ recombine_givs (bl, loop_start, loop_end, unroll_p)
 		}
 	    }
 	}
-      i++;
     }
 
   /* If the regscan information was unconclusive for one or more DEST_REG
@@ -7314,21 +7338,22 @@ recombine_givs (bl, loop_start, loop_end, unroll_p)
 
   /* Set start_luid back to the last insn that sets the giv.  This allows
      more combinations.  */
-  for (i = 0, v = bl->giv; v; v = v->next_iv)
+  for (i = giv_count - 1; i >= 0; i--)
     {
+      v = giv_array[stats[i].giv_number];
       if (v->ignore)
 	continue;
       if (INSN_UID (v->insn) < max_uid_for_loop)
 	stats[i].start_luid = INSN_LUID (v->insn);
-      i++;
     }
 
   /* Now adjust lifetime ends by taking combined givs into account.  */
-  for (i = 0, v = bl->giv; v; v = v->next_iv)
+  for (i = giv_count - 1; i >= 0; i--)
     {
       unsigned luid;
       int j;
 
+      v = giv_array[stats[i].giv_number];
       if (v->ignore)
 	continue;
       if (v->same && ! v->same->ignore)
@@ -7340,7 +7365,6 @@ recombine_givs (bl, loop_start, loop_end, unroll_p)
 	      > (unsigned) stats[j].end_luid - stats[j].start_luid)
 	    stats[j].end_luid = luid;
 	}
-      i++;
     }
 
   qsort (stats, giv_count, sizeof(*stats), cmp_recombine_givs_stats);
@@ -7625,6 +7649,7 @@ check_dbra_loop (loop_end, insn_count, loop_start, loop_info)
   for (bl = loop_iv_list; bl; bl = bl->next)
     {
       if (bl->biv_count == 1
+	  && ! bl->biv->maybe_multiple
 	  && bl->biv->dest_reg == XEXP (comparison, 0)
 	  && ! reg_used_between_p (regno_reg_rtx[bl->regno], bl->biv->insn,
 				   first_compare))
@@ -8115,6 +8140,26 @@ maybe_eliminate_biv (bl, loop_start, end, eliminate_p, threshold, insn_count)
       enum rtx_code code = GET_CODE (p);
       rtx where = threshold >= insn_count ? loop_start : p;
 
+      /* If this is a libcall that sets a giv, skip ahead to its end.  */
+      if (GET_RTX_CLASS (code) == 'i')
+	{
+	  rtx note = find_reg_note (p, REG_LIBCALL, NULL_RTX);
+
+	  if (note)
+	    {
+	      rtx last = XEXP (note, 0);
+	      rtx set = single_set (last);
+
+	      if (set && GET_CODE (SET_DEST (set)) == REG)
+		{
+		  int regno = REGNO (SET_DEST (set));
+
+		  if (REG_IV_TYPE (regno) == GENERAL_INDUCT
+		      && REG_IV_INFO (regno)->src_reg == bl->biv->src_reg)
+		    p = last;
+		}
+	    }
+	}
       if ((code == INSN || code == JUMP_INSN || code == CALL_INSN)
 	  && reg_mentioned_p (reg, PATTERN (p))
 	  && ! maybe_eliminate_biv_1 (PATTERN (p), p, bl, eliminate_p, where))
@@ -8156,11 +8201,16 @@ loop_insn_first_p (insn, reference)
       if (p == reference || ! q)
         return 1;
 
+      /* Either of P or Q might be a NOTE.  Notes have the same LUID as the
+         previous insn, hence the <= comparison below does not work if
+	 P is a note.  */
       if (INSN_UID (p) < max_uid_for_loop
-	  && INSN_UID (q) < max_uid_for_loop)
-	return INSN_LUID (p) < INSN_LUID (q);
+	  && INSN_UID (q) < max_uid_for_loop
+	  && GET_CODE (p) != NOTE)
+	return INSN_LUID (p) <= INSN_LUID (q);
 
-      if (INSN_UID (p) >= max_uid_for_loop)
+      if (INSN_UID (p) >= max_uid_for_loop
+	  || GET_CODE (p) == NOTE)
 	p = NEXT_INSN (p);
       if (INSN_UID (q) >= max_uid_for_loop)
 	q = NEXT_INSN (q);
