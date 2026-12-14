@@ -1,5 +1,16 @@
 2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* fold-const.c (FOLD_REGROUP_CHAINS, REGROUP_MAX): New.
+	(regroup_count, regroup_merge, regroup_collect, regroup_build)
+	(regroup_operands): New.
+	(fold): With -fschedule-insns, regroup chains of an associative
+	integer operation of 4 to 8 operands into balanced trees, and
+	mark an operation on two constants constant when it is not
+	regrouped.
+	* config/mips/r5900.h (FOLD_REGROUP_CHAINS): Define.
+
+2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	Backport from the mainline (Jeff Law, 1999-05-31):
 	* alias.c (find_base_term): Improve handling of addresses
 	constructed from binary operations.

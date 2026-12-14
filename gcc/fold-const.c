@@ -96,9 +96,21 @@ static tree constant_boolean_node PROTO((int, tree));
 static int count_cond		PROTO((tree, int));
 static void const_binop_1	PROTO((PTR));
 static void fold_convert_1	PROTO((PTR));
+static int regroup_count	PROTO((tree, enum tree_code, tree, int));
+static void regroup_merge	PROTO((tree *, int *, int, int, int, int));
+static void regroup_collect	PROTO((tree, enum tree_code, tree, tree *,
+				       int *, int *));
+static tree regroup_build	PROTO((enum tree_code, tree, tree, tree));
+static tree regroup_operands	PROTO((enum tree_code, tree, tree, tree));
 
 #ifndef BRANCH_COST
 #define BRANCH_COST 1
+#endif
+
+/* Nonzero if fold regroups chains of associative operations into
+   balanced trees with -fschedule-insns.  */
+#ifndef FOLD_REGROUP_CHAINS
+#define FOLD_REGROUP_CHAINS 0
 #endif
 
 /* Suppose A1 + B1 = SUM1, using 2's complement arithmetic ignoring overflow.
@@ -1195,6 +1207,163 @@ real_hex_to_f (s, mode)
 }
 
 #endif /* no REAL_ARITHMETIC */
+
+/* With FOLD_REGROUP_CHAINS and -fschedule-insns, a chain of one
+   associative integer operation
+   (+, *, &, |, ^) is regrouped as it is built, into a balanced tree
+   whose independent operations can issue together.  Each time FOLD
+   builds such an operation whose operands hold 4 to REGROUP_MAX
+   operands of the chain between them, and has not moved a constant,
+   it orders the operands of both sides by their places in each side
+   and combines them as a binary counter would.  */
+
+#define REGROUP_MAX 8
+
+/* Return the number of operands of the chain X of operations CODE of
+   TYPE, or more than LIMIT if there are more than LIMIT.  */
+
+static int
+regroup_count (x, code, type, limit)
+     tree x;
+     enum tree_code code;
+     tree type;
+     int limit;
+{
+  int n;
+
+  if (TREE_CODE (x) != code || TREE_TYPE (x) != type)
+    return 1;
+  n = regroup_count (TREE_OPERAND (x, 0), code, type, limit);
+  if (n > limit)
+    return n;
+  return n + regroup_count (TREE_OPERAND (x, 1), code, type, limit - n);
+}
+
+/* Merge the runs START..MID-1 and MID..END-1 of OPS, each in order of
+   SLOTS, into one; at equal places those of the second run come first
+   if SECOND_FIRST.  */
+
+static void
+regroup_merge (ops, slots, start, mid, end, second_first)
+     tree *ops;
+     int *slots;
+     int start, mid, end, second_first;
+{
+  tree mops[REGROUP_MAX];
+  int mslots[REGROUP_MAX];
+  int i = start, j = mid, k = 0;
+
+  while (i < mid || j < end)
+    if (j == end
+	|| (i < mid && (slots[i] < slots[j]
+			|| (slots[i] == slots[j] && ! second_first))))
+      mops[k] = ops[i], mslots[k++] = slots[i++];
+    else
+      mops[k] = ops[j], mslots[k++] = slots[j++];
+  for (k = 0; k < end - start; k++)
+    ops[start + k] = mops[k], slots[start + k] = mslots[k];
+}
+
+/* Store the operands of the chain X of operations CODE of TYPE into OPS
+   from *N on, in the order of their places, which go into SLOTS.  The
+   leftmost operand of a chain has place 0; an operand at place S of
+   the right side of an operation is at S + 1 in that operation, one at
+   place S > 0 of its left side at 2 S + 2, after those of the right
+   side at the same place.  */
+
+static void
+regroup_collect (x, code, type, ops, slots, n)
+     tree x;
+     enum tree_code code;
+     tree type;
+     tree *ops;
+     int *slots;
+     int *n;
+{
+  int start = *n, mid, i;
+
+  if (TREE_CODE (x) != code || TREE_TYPE (x) != type)
+    {
+      ops[*n] = x;
+      slots[*n] = 0;
+      (*n)++;
+      return;
+    }
+
+  regroup_collect (TREE_OPERAND (x, 0), code, type, ops, slots, n);
+  mid = *n;
+  regroup_collect (TREE_OPERAND (x, 1), code, type, ops, slots, n);
+  for (i = start; i < mid; i++)
+    if (slots[i] != 0)
+      slots[i] = 2 * slots[i] + 2;
+  for (i = mid; i < *n; i++)
+    slots[i]++;
+  regroup_merge (ops, slots, start, mid, *n, 1);
+}
+
+/* Return the operation CODE of TYPE on X and Y, constant if both
+   are.  */
+
+static tree
+regroup_build (code, type, x, y)
+     enum tree_code code;
+     tree type, x, y;
+{
+  tree t = build (code, type, x, y);
+
+  TREE_CONSTANT (t) = TREE_CONSTANT (x) && TREE_CONSTANT (y);
+  return t;
+}
+
+/* Return the operation CODE of TYPE on ARG0 and ARG1 regrouped, or
+   NULL_TREE if it is not to be regrouped: the operands are ordered by
+   their places, those of ARG0 before those of ARG1 at the same place,
+   and combined as a binary counter would, each new operand first
+   combined with the last subtree while the two have as many operands,
+   the remaining subtrees from the last.  */
+
+static tree
+regroup_operands (code, type, arg0, arg1)
+     enum tree_code code;
+     tree type, arg0, arg1;
+{
+  tree ops[REGROUP_MAX], stack[REGROUP_MAX];
+  int slots[REGROUP_MAX], size[REGROUP_MAX];
+  int n0, n1, n, i, sp;
+
+  n0 = regroup_count (arg0, code, type, REGROUP_MAX);
+  if (n0 >= REGROUP_MAX)
+    return NULL_TREE;
+  n1 = regroup_count (arg1, code, type, REGROUP_MAX - n0);
+  if (n0 + n1 > REGROUP_MAX || n0 + n1 < 4)
+    return NULL_TREE;
+
+  n = 0;
+  regroup_collect (arg0, code, type, ops, slots, &n);
+  regroup_collect (arg1, code, type, ops, slots, &n);
+  regroup_merge (ops, slots, 0, n0, n, 0);
+
+  sp = 0;
+  for (i = 0; i < n; i++)
+    {
+      stack[sp] = ops[i];
+      size[sp++] = 1;
+      while (sp > 1 && size[sp - 1] == size[sp - 2])
+	{
+	  stack[sp - 2] = regroup_build (code, type, stack[sp - 2],
+					 stack[sp - 1]);
+	  size[sp - 2] *= 2;
+	  sp--;
+	}
+    }
+  while (sp > 1)
+    {
+      stack[sp - 2] = regroup_build (code, type, stack[sp - 2],
+				     stack[sp - 1]);
+      sp--;
+    }
+  return stack[0];
+}
 
 /* Split a tree IN into a constant and a variable part
    that could be combined with CODE to make IN.
@@ -4861,6 +5030,18 @@ fold (expr)
 		  && TREE_CODE (t) == PLUS_EXPR)
 		return convert (TREE_TYPE (t), var);
 	      return t;
+	    }
+
+	  if (FOLD_REGROUP_CHAINS && optimize && flag_schedule_insns
+	      && code != MINUS_EXPR)
+	    {
+	      tem = regroup_operands (code, type, arg0, arg1);
+	      if (tem != NULL_TREE)
+		return tem;
+	      /* A shorter chain keeps its shape, but is constant when its
+		 operands are, as a regrouped one is.  */
+	      if (TREE_CONSTANT (arg0) && TREE_CONSTANT (arg1))
+		TREE_CONSTANT (t) = 1;
 	    }
 	}
     binary:
