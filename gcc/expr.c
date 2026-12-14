@@ -5385,6 +5385,12 @@ check_max_integer_computation_mode (exp)
       && TREE_CODE (TREE_OPERAND (exp, 0)) == INTEGER_CST)
     return;
 
+  /* And conversions that keep the mode, which move the value.  */
+  if ((code == NOP_EXPR || code == CONVERT_EXPR || code == NON_LVALUE_EXPR)
+      && (TYPE_MODE (TREE_TYPE (exp))
+	  == TYPE_MODE (TREE_TYPE (TREE_OPERAND (exp, 0)))))
+    return;
+
   /* First check the type of the overall operation.   We need only look at
      unary, binary and relational operations.  */
   if (TREE_CODE_CLASS (code) == '1'
@@ -5545,35 +5551,8 @@ expand_expr (exp, target, tmode, modifier)
     }
 
 #ifdef MAX_INTEGER_COMPUTATION_MODE
-  if (target
-      && TREE_CODE (exp) != INTEGER_CST
-      && TREE_CODE (exp) != PARM_DECL
-      && TREE_CODE (exp) != ARRAY_REF
-      && TREE_CODE (exp) != COMPONENT_REF
-      && TREE_CODE (exp) != BIT_FIELD_REF
-      && TREE_CODE (exp) != INDIRECT_REF
-      && TREE_CODE (exp) != CALL_EXPR
-      && TREE_CODE (exp) != VAR_DECL)
-    {
-      enum machine_mode mode = GET_MODE (target);
-
-      if (GET_MODE_CLASS (mode) == MODE_INT
-	  && mode > MAX_INTEGER_COMPUTATION_MODE)
-	fatal ("unsupported wide integer operation");
-    }
-
-  if (TREE_CODE (exp) != INTEGER_CST
-      && TREE_CODE (exp) != PARM_DECL
-      && TREE_CODE (exp) != ARRAY_REF
-      && TREE_CODE (exp) != COMPONENT_REF
-      && TREE_CODE (exp) != BIT_FIELD_REF
-      && TREE_CODE (exp) != INDIRECT_REF
-      && TREE_CODE (exp) != VAR_DECL
-      && TREE_CODE (exp) != CALL_EXPR
-      && GET_MODE_CLASS (tmode) == MODE_INT
-      && tmode > MAX_INTEGER_COMPUTATION_MODE)
-    fatal ("unsupported wide integer operation");
-
+  /* The operations are checked, not the targets of the expressions: a
+     conditional expression of such a mode only moves values.  */
   check_max_integer_computation_mode (exp);
 #endif
 

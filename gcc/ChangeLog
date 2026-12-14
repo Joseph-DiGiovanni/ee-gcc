@@ -1,5 +1,13 @@
 2026-12-13  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* config/mips/r5900.h (MAX_INTEGER_COMPUTATION_MODE): Define.
+	* expr.c (check_max_integer_computation_mode): Allow conversions
+	that keep the mode.
+	(expand_expr): Check only the operation, not the mode of the
+	target.
+
+2026-12-13  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* config/mips/mips.md (memory, alu, r5900imuldiv, fmac, fdiv)
 	(flop): New function units for the R5900.
 	(imuldiv, adder, mult, divide): Not for the R5900.

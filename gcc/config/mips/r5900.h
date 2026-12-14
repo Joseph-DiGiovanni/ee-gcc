@@ -59,6 +59,11 @@ Boston, MA 02111-1307, USA.  */
   (TYPE_MODE (TYPE) == BLKmode						\
    && (unsigned HOST_WIDE_INT) int_size_in_bytes (TYPE) > UNITS_PER_WORD)
 
+/* Integer arithmetic is done in at most 64 bits: an operation on a
+   128-bit integer other than a move is an error (`unsupported wide
+   integer operation').  */
+#define MAX_INTEGER_COMPUTATION_MODE DImode
+
 /* Two instructions issue each cycle, as on the R5900, for every
    -mcpu.  */
 #define ISSUE_RATE 2
