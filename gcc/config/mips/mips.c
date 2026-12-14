@@ -8568,6 +8568,69 @@ mips_find_symbol (addr)
   return NULL_RTX;
 }
 
+/* The R5900 can run a short loop the wrong number of times: one of at
+   most six instructions, delay slot included, which closes with its
+   only branch, unless that delay slot holds a nop.  The compiler pads
+   such loops with nops before delayed branch scheduling.  Each pass
+   of the delay slot scheduler moves the last nop before the branch
+   into the delay slot and deletes it again there when another nop
+   precedes the branch: a padded loop of up to four instructions
+   loses two nops and keeps its delay slot empty, one of five loses
+   one and gets the other into its delay slot, as does the single nop
+   of a loop of six.  */
+
+/* Return the number of instructions from the label BRANCH goes back to
+   up to BRANCH, BRANCH not counted, if that is a short loop (at most
+   six of them, no other jump or call among them); else -1.  Every
+   INSN counts, a USE that outputs nothing too.  */
+
+static int
+r5900_short_loop_count (branch)
+     rtx branch;
+{
+  rtx label = JUMP_LABEL (branch);
+  rtx insn;
+  int count = 0;
+
+  if (label == 0)
+    return -1;
+
+  for (insn = PREV_INSN (branch); insn; insn = PREV_INSN (insn))
+    {
+      if (insn == label)
+	return count;
+      if (GET_CODE (insn) == JUMP_INSN || GET_CODE (insn) == CALL_INSN)
+	return -1;
+      if (GET_CODE (insn) == INSN && ++count > 6)
+	return -1;
+    }
+  return -1;
+}
+
+/* Put nops before the branch of each short loop of the function FIRST
+   so that the loop is seven instructions long, delay slot not
+   counted.  */
+
+static void
+mips_r5900_pad_short_loops (first)
+     rtx first;
+{
+  rtx insn;
+
+  for (insn = first; insn; insn = NEXT_INSN (insn))
+    {
+      int count, i;
+
+      if (GET_CODE (insn) != JUMP_INSN
+	  || ! (simplejump_p (insn) || condjump_p (insn))
+	  || (count = r5900_short_loop_count (insn)) < 0)
+	continue;
+
+      for (i = count; i < 7; i++)
+	emit_insn_before (gen_nop (), insn);
+    }
+}
+
 /* Exported to toplev.c.
 
    Do a final pass over the function, just before delayed branch
@@ -8580,6 +8643,9 @@ machine_dependent_reorg (first)
   int insns_len, max_internal_pool_size, pool_size, addr;
   rtx insn;
   struct constant *constants;
+
+  if (TARGET_MIPS5900)
+    mips_r5900_pad_short_loops (first);
 
   if (! TARGET_MIPS16)
     return;

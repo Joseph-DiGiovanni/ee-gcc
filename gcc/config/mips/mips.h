@@ -4667,7 +4667,8 @@ while (0)
 					 && mips_abi != ABI_O64)
 
 /* In mips16 mode, we need to look through the function to check for
-   PC relative loads that are out of range.  */
+   PC relative loads that are out of range.  On the R5900, short loops
+   are padded with nops.  */
 #define MACHINE_DEPENDENT_REORG(X) machine_dependent_reorg (X)
 
 /* We need to use a special set of functions to handle hard floating

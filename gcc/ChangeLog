@@ -1,5 +1,12 @@
 2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* config/mips/mips.c (r5900_short_loop_count)
+	(mips_r5900_pad_short_loops): New.
+	(machine_dependent_reorg): Pad the R5900's short loops.
+	* config/mips/mips.h (MACHINE_DEPENDENT_REORG): Update comment.
+
+2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	Backport from the mainline (Nick Clifton, 1999-08-02):
 	* explow.c (force_reg): Call force_operand if X does not satisfy
 	general_operand.
