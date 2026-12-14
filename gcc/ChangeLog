@@ -1,5 +1,11 @@
 2026-12-13  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* config/mips/ee.h (ASM_OUTPUT_ALIGNED_LOCAL)
+	(ASM_OUTPUT_ALIGNED_COMMON, LOOP_ALIGN, LABEL_ALIGN_AFTER_BARRIER)
+	(ASM_OUTPUT_MAX_SKIP_ALIGN): Define.
+
+2026-12-13  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* reload.c (find_reloads): Mark no reload_nongroup if
 	RELOAD_SINGLES_SHARE_GROUP_REGS is defined.
 	* config/mips/ee.h (RELOAD_SINGLES_SHARE_GROUP_REGS): Define.

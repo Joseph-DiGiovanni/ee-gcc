@@ -65,6 +65,32 @@ Boston, MA 02111-1307, USA.  */
 #undef FUNCTION_BOUNDARY
 #define FUNCTION_BOUNDARY 64
 
+/* Uninitialized statics go to .bss (.sbss within -G), as a label, then
+   the alignment and the size, between .section and .previous.  */
+#define ASM_OUTPUT_ALIGNED_LOCAL(STREAM, NAME, SIZE, ALIGN)		\
+  do {									\
+    fprintf (STREAM, "\t.section\t%s\n",				\
+	     ((SIZE) > 0 && (SIZE) <= mips_section_threshold		\
+	      ? ".sbss" : ".bss"));					\
+    mips_declare_object (STREAM, NAME, "", ":\n", 0);			\
+    ASM_OUTPUT_ALIGN (STREAM, floor_log2 ((ALIGN) / BITS_PER_UNIT));	\
+    ASM_OUTPUT_SKIP (STREAM, (SIZE));					\
+    fputs ("\t.previous\n", STREAM);					\
+  } while (0)
+
+/* Common symbols give their alignment in bytes.  */
+#define ASM_OUTPUT_ALIGNED_COMMON(STREAM, NAME, SIZE, ALIGN)		\
+  do {									\
+    mips_declare_object (STREAM, NAME, "\n\t.comm\t", ",%u,", (SIZE));	\
+    fprintf (STREAM, "%u\n", (ALIGN) / BITS_PER_UNIT);			\
+  } while (0)
+
+/* Loops start on 8 bytes, labels after a barrier on 4.  */
+#define LOOP_ALIGN(LABEL) 3
+#define LABEL_ALIGN_AFTER_BARRIER(LABEL) 2
+#define ASM_OUTPUT_MAX_SKIP_ALIGN(STREAM, LOG, MAX_SKIP)		\
+  fprintf (STREAM, "\t.p2align %d\n", (LOG))
+
 /* Values in BLKmode wider than a word are returned in memory; a 128-bit
    integer and the complex modes come back in registers.  */
 #undef RETURN_IN_MEMORY
