@@ -1,5 +1,16 @@
 2026-12-13  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* config/mips/mips.md (minsf3, maxsf3): New R5900 patterns.
+	(movsicc, movdicc): Also on the R5900, failing there for floating
+	comparisons, even with -mips4.
+	(the integer conditional moves): Also on the R5900.
+	(fix_truncsfsi2): Use cvt.w.s on the R5900.
+	(fixuns_truncsfsi2): Not on the R5900.
+	(movdf_internal2): Only without 64-bit registers.
+	(movdf_internal2a): New pattern, one instruction per move.
+
+2026-12-13  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* config/mips/mips.h (MD_REG_CLASS_P): New macro.
 	(REGISTER_MOVE_COST): Use it: the R5900 HI1, LO1, MD1, HILO1,
 	HI01, LO01 and HILO01 classes cost as HI and LO.  A move from
