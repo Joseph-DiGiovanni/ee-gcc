@@ -29,6 +29,11 @@ Boston, MA 02111-1307, USA.  */
 #include "assert.h"
 #include "toplev.h"
 
+/* Nonzero if the pointer of `typeid (*p)' is never tested for null.  */
+#ifndef TYPEID_ASSUME_NONNULL
+#define TYPEID_ASSUME_NONNULL 0
+#endif
+
 #ifndef INT_TYPE_SIZE
 #define INT_TYPE_SIZE BITS_PER_WORD
 #endif
@@ -252,7 +257,8 @@ build_x_typeid (exp)
 {
   tree cond = NULL_TREE;
   tree type = TREE_TYPE (tinfo_fn_type);
-  int nonnull;
+  /* resolves_to_fixed_type_p only ever sets NONNULL.  */
+  int nonnull = TYPEID_ASSUME_NONNULL;
 
   if (TYPE_SIZE (type_info_type_node) == NULL_TREE)
     {

@@ -1,3 +1,8 @@
+2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
+	* rtti.c (TYPEID_ASSUME_NONNULL): New.
+	(build_x_typeid): Initialize NONNULL from it.
+
 1999-03-15  Mark Mitchell  <mark@markmitchell.com>
 
 	* decl.c (xref_basetypes): Set CLASSTYPE_VBASECLASSES here.

@@ -151,3 +151,7 @@ Boston, MA 02111-1307, USA.  */
 /* Regroup chains of associative operations into balanced trees, whose
    independent operations the R5900 issues together.  */
 #define FOLD_REGROUP_CHAINS 1
+
+/* The pointer of `typeid (*p)' is not tested for null, for
+   compatibility with GNU 2.9-ee-991111b and 2.9-ee-991111-01.  */
+#define TYPEID_ASSUME_NONNULL 1
