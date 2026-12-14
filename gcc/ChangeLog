@@ -1,5 +1,13 @@
 2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* config/mips/mips.c (simple_memory_operand): On the R5900,
+	accept a small symbol but with -membedded-data; reject a symbol
+	plus an offset.
+	* config/mips/mips.h (ENCODE_SECTION_INFO): A variable in a
+	named section other than .sdata and .sbss is not small data.
+
+2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* function.c (TEMP_SLOT_ALIAS_SETS): New, default 1.
 	(assign_stack_temp_for_type, combine_temp_slots): Use it.
 	* rtl.c (copy_rtx): With COPY_RTX_FEW_FLAGS, copy the mode and

@@ -3236,7 +3236,9 @@ do									\
         SYMBOL_REF_FLAG (XEXP (DECL_RTL (DECL), 0)) = 1;		\
       }									\
 									\
-    else if (TARGET_GP_OPT && TREE_CODE (DECL) == VAR_DECL)		\
+    /* No GP-relative access to a variable in another named section.  */ \
+    else if (TARGET_GP_OPT && TREE_CODE (DECL) == VAR_DECL		\
+	     && DECL_SECTION_NAME (DECL) == NULL_TREE)			\
       {									\
 	int size = int_size_in_bytes (TREE_TYPE (DECL));		\
 									\
