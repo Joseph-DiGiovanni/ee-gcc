@@ -1,5 +1,16 @@
 2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* toplev.c (flag_rel_stabs): New variable.
+	(f_options): Add -frel-stabs.
+	* flags.h (flag_rel_stabs): Declare.
+	* final.c (final_start_function): With -frel-stabs, take the
+	function's own line as the last one.
+	(final_scan_insn): With -frel-stabs, omit the line notes before
+	the function's line, for the last line, and in artificial
+	functions.
+
+2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* toplev.c (documented_lang_options): Add -fshort-wchar.
 	* c-decl.c (flag_short_wchar): New variable.
 	(c_decode_option): Handle -fshort-wchar.

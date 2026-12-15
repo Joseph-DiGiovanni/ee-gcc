@@ -1610,6 +1610,14 @@ final_start_function (first, file, optimize)
     last_linenum = high_block_linenum = high_function_linenum
       = NOTE_LINE_NUMBER (first);
 
+  /* With -frel-stabs the line note of the function's own line, which
+     the prologue writes, is the last one.  */
+  if (flag_rel_stabs && write_symbols == DBX_DEBUG)
+    {
+      last_linenum = DECL_SOURCE_LINE (current_function_decl);
+      last_filename = DECL_SOURCE_FILE (current_function_decl);
+    }
+
 #if defined (DWARF2_UNWIND_INFO) || defined (DWARF2_DEBUGGING_INFO)
   /* Output DWARF definition of the function.  */
   if (dwarf2out_do_frame ())
@@ -2267,6 +2275,19 @@ final_scan_insn (insn, file, optimize, prescan, nopeepholes)
 		  break;
 		}
 	    }
+
+	  /* With -frel-stabs the lines are counted from the function's own
+	     line: a note for a line before it (of an inlined body) is not
+	     output, nor one for the line of the last one, nor any in a
+	     function the compiler made up.  */
+	  if (flag_rel_stabs && write_symbols == DBX_DEBUG
+	      && (DECL_ARTIFICIAL (current_function_decl)
+		  || NOTE_LINE_NUMBER (insn)
+		  < DECL_SOURCE_LINE (current_function_decl)
+		  || (NOTE_LINE_NUMBER (insn) == last_linenum
+		      && last_filename
+		      && ! strcmp (NOTE_SOURCE_FILE (insn), last_filename))))
+	    note_after = 1;
 
 	  /* Output this line note
 	     if it is the first or the last line note in a row.  */

@@ -301,6 +301,10 @@ extern int flag_byte_bool;
 
 extern int flag_default_single_float;
 
+/* -frel-stabs.  */
+
+extern int flag_rel_stabs;
+
 /* -fdevstudio.  */
 
 extern int flag_devstudio;
