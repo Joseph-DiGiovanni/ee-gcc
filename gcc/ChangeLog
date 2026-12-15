@@ -1,5 +1,9 @@
 2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* calls.c (software_library_call_warning): No exclamation mark.
+
+2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* cccp.c (main): On _WIN32 and with WIN32_COMPAT, take the program
 	name after the last `/' of argv[0], or if there is none the last
 	`\'.

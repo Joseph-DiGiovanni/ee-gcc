@@ -2568,7 +2568,7 @@ software_library_call_warning (math)
   if (warn_software_extern_library)
     warning ("external software library call");
   else if (math && warn_software_math_library)
-    warning ("software math library call!");
+    warning ("software math library call");
   else
     return;
   last_line = lineno;
