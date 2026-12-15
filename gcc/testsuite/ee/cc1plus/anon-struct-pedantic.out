@@ -40,15 +40,17 @@ g__FP1B:
 	.set	reorder
 
 	.end	g__FP1B
-	.data
-	.align	2
-	.type	 z,@object
+	.section	.bss
 	.size	 z,4
 z:
+	.align	2
 	.space	4
+	.previous
 	.globl	un
+	.section	.bss
 	.align	3
 	.type	 un,@object
 	.size	 un,4
 un:
 	.space	4
+	.previous

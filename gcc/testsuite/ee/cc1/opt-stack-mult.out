@@ -1,0 +1,103 @@
+	.file	1 "opt-stack-mult.c"
+gcc2_compiled.:
+__gnu_compiled_c:
+	.text
+	.align	3
+	.globl	f
+	.ent	f
+f:
+	.frame	$sp,16,$31		# vars= 0, regs= 4/0, args= 0, extra= 0
+	.mask	0x00030000,-8
+	.fmask	0x00000000,0
+	subu	$sp,$sp,16
+	move	$2,$5
+	sd	$16,0($sp)
+	sd	$17,8($sp)
+	lw	$8,0($4)
+	lw	$3,4($4)
+	lw	$6,8($4)
+	lw	$7,12($4)
+	lw	$9,16($4)
+	lw	$10,20($4)
+	lw	$11,24($4)
+	lw	$12,28($4)
+	lw	$13,32($4)
+	lw	$14,36($4)
+	lw	$15,40($4)
+	lw	$24,44($4)
+	lw	$25,48($4)
+	.set	noreorder
+	.set	nomacro
+	blez	$2,$L4
+	lw	$5,52($4)
+	.set	macro
+	.set	reorder
+
+	move	$16,$4
+	move	$4,$2
+	.p2align 3
+$L6:
+	mult	$2,$3,$6
+	mult	$17,$12,$13
+	addu	$4,$4,-1
+	addu	$8,$2,$8
+	mult	$2,$6,$7
+	addu	$3,$2,$3
+	mult	$2,$7,$9
+	addu	$6,$2,$6
+	mult	$2,$9,$10
+	addu	$7,$2,$7
+	mult	$2,$10,$11
+	addu	$9,$2,$9
+	mult	$2,$11,$12
+	addu	$11,$17,$11
+	mult	$17,$13,$14
+	addu	$10,$2,$10
+	xor	$2,$8,$3
+	xor	$2,$2,$6
+	addu	$12,$17,$12
+	xor	$2,$2,$7
+	mult	$17,$14,$15
+	sw	$2,0($16)
+	mult	$2,$15,$24
+	addu	$16,$16,4
+	addu	$13,$17,$13
+	addu	$14,$2,$14
+	mult	$2,$24,$25
+	addu	$15,$2,$15
+	mult	$2,$25,$5
+	addu	$24,$2,$24
+	mult	$2,$5,$8
+	addu	$25,$2,$25
+	mult	$2,$8,$3
+	.set	noreorder
+	.set	nomacro
+	bne	$4,$0,$L6
+	addu	$5,$2,$5
+	.set	macro
+	.set	reorder
+
+$L4:
+	addu	$2,$8,$3
+	ld	$16,0($sp)
+	addu	$2,$2,$6
+	ld	$17,8($sp)
+	addu	$2,$2,$7
+	addu	$2,$2,$9
+	addu	$2,$2,$10
+	addu	$2,$2,$11
+	addu	$2,$2,$12
+	addu	$2,$2,$13
+	addu	$2,$2,$14
+	addu	$2,$2,$15
+	addu	$2,$2,$24
+	addu	$2,$2,$25
+	addu	$2,$2,$5
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	addu	$sp,$sp,16
+	.set	macro
+	.set	reorder
+
+	.end	f

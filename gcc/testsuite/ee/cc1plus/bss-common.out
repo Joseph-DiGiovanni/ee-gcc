@@ -25,7 +25,7 @@ $LCFI0:
 	addu	$4,$4,$3
 	lw	$2,%lo(f+12)($7)
 	daddu	$4,$4,$5
-	sq $31,0($sp)
+	sd	$31,0($sp)
 $LCFI1:
 	.set	noreorder
 	.set	nomacro
@@ -39,7 +39,7 @@ $LCFI1:
 	cvt.s.w	$f3,$f3
 	lb	$2,j+1
 	add.s	$f0,$f0,$f2
-	lq $31,0($sp)
+	ld	$31,0($sp)
 	mtc1	$2,$f1
 	cvt.s.w	$f1,$f1
 	add.s	$f0,$f0,$f3
@@ -103,72 +103,85 @@ $LFE3:
 l:
 	.word	0
 	.section	.sbss
+	.size	 a,4
 a:
 	.align	2
 	.space	4
 	.previous
 	.section	.sbss
+	.size	 b,1
 b:
 	.align	0
 	.space	1
 	.previous
 	.section	.sbss
+	.size	 c,3
 c:
 	.align	3
 	.space	3
 	.previous
 	.section	.bss
+	.size	 d,10
 d:
 	.align	3
 	.space	10
 	.previous
 	.section	.sbss
+	.size	 e,8
 e:
 	.align	3
 	.space	8
 	.previous
 	.section	.bss
+	.size	 f,400
 f:
 	.align	3
 	.space	400
 	.previous
 	.section	.sbss
+	.size	 g,4
 g:
 	.align	6
 	.space	4
 	.previous
 	.section	.bss
+	.size	 h,16
 h:
 	.align	4
 	.space	16
 	.previous
 	.globl	i
+	.section	.sbss
 	.align	2
 	.type	 i,@object
 	.size	 i,4
 i:
 	.space	4
+	.previous
 	.globl	j
+	.section	.sbss
 	.align	3
 	.type	 j,@object
 	.size	 j,7
 j:
 	.space	7
+	.previous
 	.globl	k
-	.data
+	.section	.bss
 	.align	4
 	.type	 k,@object
 	.size	 k,16
 k:
 	.space	16
+	.previous
 
 	.data
 	.align	2
-	.globl	_GLOBAL_$F$use__Fv
-_GLOBAL_$F$use__Fv:
-__FRAME_BEGIN__:
-	.4byte	$LECIE1-$LSCIE1
-$LSCIE1:
+	.globl	_GLOBAL_$F$0bss_common.c@@@@@@
+_GLOBAL_$F$0bss_common.c@@@@@@:
+__FRAME_BEGIN__0:
+	.4byte	$LECIE0-$LSCIE0
+$LSCIE0:
 	.4byte	0x0
 	.byte	0x1
 	.byte	0x0
@@ -182,10 +195,10 @@ $LSCIE1:
 	.byte	0x40
 	.byte	0x1f
 	.align	2
-$LECIE1:
+$LECIE0:
 	.4byte	$LEFDE1-$LSFDE1
 $LSFDE1:
-	.4byte	$LSFDE1-__FRAME_BEGIN__
+	.4byte	$LSFDE1-__FRAME_BEGIN__0
 	.4byte	$LFB1
 	.4byte	$LFE1-$LFB1
 	.byte	0x4
@@ -201,14 +214,14 @@ $LSFDE1:
 $LEFDE1:
 	.4byte	$LEFDE3-$LSFDE3
 $LSFDE3:
-	.4byte	$LSFDE3-__FRAME_BEGIN__
+	.4byte	$LSFDE3-__FRAME_BEGIN__0
 	.4byte	$LFB2
 	.4byte	$LFE2-$LFB2
 	.align	2
 $LEFDE3:
 	.4byte	$LEFDE5-$LSFDE5
 $LSFDE5:
-	.4byte	$LSFDE5-__FRAME_BEGIN__
+	.4byte	$LSFDE5-__FRAME_BEGIN__0
 	.4byte	$LFB3
 	.4byte	$LFE3-$LFB3
 	.align	2

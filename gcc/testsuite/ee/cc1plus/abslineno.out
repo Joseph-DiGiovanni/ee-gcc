@@ -1,0 +1,197 @@
+	.file	1 "abslineno.ii"
+	#@stabs
+gcc2_compiled.:
+__gnu_compiled_cplusplus:
+.stabs "DIR/",100,0,0,$Ltext0
+.stabs "abslineno.ii",100,0,0,$Ltext0
+	.text
+$Ltext0:
+ .stabs "int:t1=r1;00000000000000000000000000000000020000000000;00000000000000000000000000000000017777777777;",128,0,0,0
+ .stabs "char:t2=r2;0;127;",128,0,0,0
+ .stabs "long int:t3=r1;00000000000000000000001000000000000000000000;00000000000000000000000777777777777777777777;",128,0,0,0
+ .stabs "unsigned int:t4=r1;00000000000000000000000000000000000000000000;00000000000000000000000000000000037777777777;",128,0,0,0
+ .stabs "long unsigned int:t5=r1;00000000000000000000000000000000000000000000;00000000000000000000001777777777777777777777;",128,0,0,0
+ .stabs "long long int:t6=r1;02000000000000000000000000000000000000000000;01777777777777777777777777777777777777777777;",128,0,0,0
+ .stabs "long long unsigned int:t7=r1;00000000000000000000000000000000000000000000;03777777777777777777777777777777777777777777;",128,0,0,0
+ .stabs "short int:t8=r8;-32768;32767;",128,0,0,0
+ .stabs "short unsigned int:t9=r9;0;65535;",128,0,0,0
+ .stabs "signed char:t10=r10;-128;127;",128,0,0,0
+ .stabs "unsigned char:t11=r11;0;255;",128,0,0,0
+ .stabs "__int128_t:t12=r1;02000000000000000000000000000000000000000000;01777777777777777777777777777777777777777777;",128,0,0,0
+ .stabs "__uint128_t:t13=r1;00000000000000000000000000000000000000000000;03777777777777777777777777777777777777777777;",128,0,0,0
+ .stabs "float:t14=r1;4;0;",128,0,0,0
+ .stabs "double:t15=r1;8;0;",128,0,0,0
+ .stabs "long double:t16=r1;8;0;",128,0,0,0
+ .stabs "complex int:t17=s8real:1,0,32;imag:1,32,32;;",128,0,0,0
+ .stabs "complex float:t18=r18;4;0;",128,0,0,0
+ .stabs "complex double:t19=r19;8;0;",128,0,0,0
+ .stabs "complex long double:t20=r20;8;0;",128,0,0,0
+ .stabs "bool:t21=@s32;-16;",128,0,0,0
+ .stabs "void:t22=22",128,0,0,0
+ .stabs "__wchar_t:t23=r1;00000000000000000000000000000000020000000000;00000000000000000000000000000000017777777777;",128,0,0,0
+ .stabs "__vtbl_ptr_type:t24=s8__delta:8,0,16;__index:8,16,16;__pfn:25=*22,32,32;__delta2:8,32,16;;",128,0,0,0
+	.align	3
+	.globl	f__Fi
+$LFB1:
+.stabs "abslineno.ii",132,0,0,$Ltext0
+	.ent	f__Fi
+$LM1:
+	.stabn 68,0,13,$LM1
+f__Fi:
+	.frame	$sp,0,$31		# vars= 0, regs= 0/0, args= 0, extra= 0
+	.mask	0x00000000,0
+	.fmask	0x00000000,0
+$LBB2:
+$LBB3:
+$LBB4:
+$LBE4:
+$LBE3:
+$LM2:
+	.stabn 68,0,8,$LM2
+	addu	$2,$4,1
+$LM3:
+	.stabn 68,0,15,$LM3
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	sll	$2,$2,1
+	.set	macro
+	.set	reorder
+
+$LBE2:
+	.end	f__Fi
+$LFE1:
+.stabs "f__Fi:F1",36,0,13,f__Fi
+.stabs "b:P1",64,0,13,4
+.stabn 192,0,0,$LBB2
+.stabn 192,0,0,$LBB3
+.stabn 192,0,0,$LBB4
+.stabn 224,0,0,$LBE4
+.stabn 224,0,0,$LBE3
+.stabn 224,0,0,$LBE2
+$Lscope0:
+.stabs "",36,0,0,$Lscope0-f__Fi
+	.align	3
+	.globl	h__Fi
+$LFB2:
+.stabs "abslineno.ii",132,0,0,$Ltext0
+	.ent	h__Fi
+$LM4:
+	.stabn 68,0,20,$LM4
+h__Fi:
+	.frame	$sp,0,$31		# vars= 0, regs= 0/0, args= 0, extra= 0
+	.mask	0x00000000,0
+	.fmask	0x00000000,0
+$LBB5:
+$LM5:
+	.stabn 68,0,21,$LM5
+	.set	noreorder
+	.set	nomacro
+	bnel	$4,$0,$L11
+	li	$2,1			# 0x1
+	.set	macro
+	.set	reorder
+
+$LM6:
+	.stabn 68,0,22,$LM6
+$LBE5:
+$L11:
+	j	$31
+	.end	h__Fi
+$LFE2:
+.stabs "h__Fi:F1",36,0,20,h__Fi
+.stabs "a:P1",64,0,20,4
+.stabn 192,0,0,$LBB5
+.stabn 224,0,0,$LBE5
+$Lscope1:
+.stabs "",36,0,0,$Lscope1-h__Fi
+	.align	3
+	.globl	k__Fv
+$LFB3:
+.stabs "abslineno.ii",132,0,0,$Ltext0
+	.ent	k__Fv
+$LM7:
+	.stabn 68,0,24,$LM7
+k__Fv:
+	.frame	$sp,0,$31		# vars= 0, regs= 0/0, args= 0, extra= 0
+	.mask	0x00000000,0
+	.fmask	0x00000000,0
+$LBB6:
+$LM8:
+	.stabn 68,0,24,$LM8
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	li	$2,2			# 0x2
+	.set	macro
+	.set	reorder
+
+$LBE6:
+	.end	k__Fv
+$LFE3:
+.stabs "k__Fv:F1",36,0,24,k__Fv
+.stabn 192,0,0,$LBB6
+.stabn 224,0,0,$LBE6
+$Lscope2:
+.stabs "",36,0,0,$Lscope2-k__Fv
+ .stabs "x:G1",32,0,6,0
+	.globl	x
+	.section	.bss
+	.align	2
+	.type	 x,@object
+	.size	 x,4
+x:
+	.space	4
+	.previous
+ .stabs "unused_in_system_header:S1",40,0,9,unused_in_system_header
+	.section	.bss
+	.size	 unused_in_system_header,4
+unused_in_system_header:
+	.align	2
+	.space	4
+	.previous
+
+	.data
+	.align	2
+	.globl	_GLOBAL_$F$0abslineno.ii@@@@@@
+_GLOBAL_$F$0abslineno.ii@@@@@@:
+__FRAME_BEGIN__0:
+	.4byte	$LECIE0-$LSCIE0
+$LSCIE0:
+	.4byte	0x0
+	.byte	0x1
+	.byte	0x0
+	.byte	0x1
+	.byte	0x78
+	.byte	0x40
+	.byte	0xc
+	.byte	0x1d
+	.byte	0x0
+	.byte	0x9
+	.byte	0x40
+	.byte	0x1f
+	.align	2
+$LECIE0:
+	.4byte	$LEFDE1-$LSFDE1
+$LSFDE1:
+	.4byte	$LSFDE1-__FRAME_BEGIN__0
+	.4byte	$LFB1
+	.4byte	$LFE1-$LFB1
+	.align	2
+$LEFDE1:
+	.4byte	$LEFDE3-$LSFDE3
+$LSFDE3:
+	.4byte	$LSFDE3-__FRAME_BEGIN__0
+	.4byte	$LFB2
+	.4byte	$LFE2-$LFB2
+	.align	2
+$LEFDE3:
+	.4byte	$LEFDE5-$LSFDE5
+$LSFDE5:
+	.4byte	$LSFDE5-__FRAME_BEGIN__0
+	.4byte	$LFB3
+	.4byte	$LFE3-$LFB3
+	.align	2
+$LEFDE5:
+	.4byte	0x0
+	.align	0

@@ -48,7 +48,7 @@ $LM2:
 	subu	$sp,$sp,16
 	mtc1	$4,$f0
 	cvt.s.w	$f0,$f0
-	sq $31,0($sp)
+	sd	$31,0($sp)
 	.set	noreorder
 	.set	nomacro
 	jal	fptodp
@@ -56,7 +56,8 @@ $LM2:
 	.set	macro
 	.set	reorder
 
-	lq $31,0($sp)
+	ld	$31,0($sp)
+	#nop
 	.set	noreorder
 	.set	nomacro
 	j	$31

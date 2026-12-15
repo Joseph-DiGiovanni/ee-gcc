@@ -12,7 +12,7 @@ t1__Ff:
 	.fmask	0x00000000,0
 	subu	$sp,$sp,16
 $LCFI0:
-	sq $31,0($sp)
+	sd	$31,0($sp)
 $LCFI1:
 	jal	fptodp
 	move	$4,$2
@@ -30,7 +30,8 @@ $LCFI1:
 	.set	macro
 	.set	reorder
 
-	lq $31,0($sp)
+	ld	$31,0($sp)
+	#nop
 	.set	noreorder
 	.set	nomacro
 	j	$31
@@ -50,10 +51,11 @@ t2__Ff:
 	.fmask	0x00000000,0
 	subu	$sp,$sp,16
 $LCFI2:
-	sq $31,0($sp)
+	sd	$31,0($sp)
 $LCFI3:
 	jal	fptodp
-	lq $31,0($sp)
+	ld	$31,0($sp)
+	#nop
 	.set	noreorder
 	.set	nomacro
 	j	$31
@@ -77,11 +79,11 @@ t3__Fv:
 $LCFI4:
 	ld	$5,%lo(e)($3)
 	ld	$4,%lo(d)($2)
-	sq $31,0($sp)
+	sd	$31,0($sp)
 $LCFI5:
 	jal	dpcmp
 	dli	$3,0xffffffffffffffff		# -1
-	lq $31,0($sp)
+	ld	$31,0($sp)
 	slt	$3,$3,$2
 	xori	$2,$3,0x1
 	.set	noreorder
@@ -107,7 +109,7 @@ t4__Fv:
 $LCFI6:
 	ld	$5,%lo(e)($3)
 	ld	$4,%lo(d)($2)
-	sq $31,0($sp)
+	sd	$31,0($sp)
 $LCFI7:
 	jal	dpadd
 	move	$4,$2
@@ -119,7 +121,7 @@ $LCFI7:
 	.set	reorder
 
 	slt	$2,$2,1
-	lq $31,0($sp)
+	ld	$31,0($sp)
 	xori	$2,$2,0x1
 	.set	noreorder
 	.set	nomacro
@@ -140,10 +142,11 @@ t5__Fll:
 	.fmask	0x00000000,0
 	subu	$sp,$sp,16
 $LCFI8:
-	sq $31,0($sp)
+	sd	$31,0($sp)
 $LCFI9:
 	jal	__divdi3
-	lq $31,0($sp)
+	ld	$31,0($sp)
+	#nop
 	.set	noreorder
 	.set	nomacro
 	j	$31
@@ -163,10 +166,11 @@ t6__Ff:
 	.fmask	0x00000000,0
 	subu	$sp,$sp,16
 $LCFI10:
-	sq $31,0($sp)
+	sd	$31,0($sp)
 $LCFI11:
 	jal	fptoui
-	lq $31,0($sp)
+	ld	$31,0($sp)
+	#nop
 	.set	noreorder
 	.set	nomacro
 	j	$31
@@ -187,14 +191,14 @@ t7__Fv:
 	subu	$sp,$sp,48
 $LCFI12:
 	lui	$2,%hi(e) # high
-	sq $17,16($sp)
+	sq $16,32($sp)
 $LCFI13:
-	sq $16,0($sp)
+	sq $17,16($sp)
 $LCFI14:
-	ld	$17,%lo(e)($2)
 	lui	$16,%hi(d) # high
+	ld	$17,%lo(e)($2)
 	ld	$4,%lo(d)($16)
-	sq $31,32($sp)
+	sd	$31,0($sp)
 $LCFI15:
 	.set	noreorder
 	.set	nomacro
@@ -213,9 +217,10 @@ $LCFI15:
 	.set	reorder
 
 	sd	$2,%lo(d)($16)
-	lq $31,32($sp)
+	lq $16,32($sp)
 	lq $17,16($sp)
-	lq $16,0($sp)
+	ld	$31,0($sp)
+	#nop
 	.set	noreorder
 	.set	nomacro
 	j	$31
@@ -236,17 +241,18 @@ t8__Fv:
 	subu	$sp,$sp,32
 $LCFI16:
 	lui	$2,%hi(e) # high
-	sq $16,0($sp)
+	sq $16,16($sp)
 $LCFI17:
 	lui	$16,%hi(d) # high
 	ld	$5,%lo(e)($2)
 	ld	$4,%lo(d)($16)
-	sq $31,16($sp)
+	sd	$31,0($sp)
 $LCFI18:
 	jal	dpmul
 	sd	$2,%lo(d)($16)
-	lq $31,16($sp)
-	lq $16,0($sp)
+	lq $16,16($sp)
+	ld	$31,0($sp)
+	#nop
 	.set	noreorder
 	.set	nomacro
 	j	$31
@@ -267,17 +273,18 @@ t9__Fv:
 	subu	$sp,$sp,32
 $LCFI19:
 	lui	$2,%hi(e) # high
-	sq $16,0($sp)
+	sq $16,16($sp)
 $LCFI20:
 	lui	$16,%hi(d) # high
 	ld	$5,%lo(e)($2)
 	ld	$4,%lo(d)($16)
-	sq $31,16($sp)
+	sd	$31,0($sp)
 $LCFI21:
 	jal	dpmul
 	sd	$2,%lo(d)($16)
-	lq $31,16($sp)
-	lq $16,0($sp)
+	lq $16,16($sp)
+	ld	$31,0($sp)
+	#nop
 	.set	noreorder
 	.set	nomacro
 	j	$31
@@ -298,17 +305,18 @@ t10__Fv:
 	subu	$sp,$sp,32
 $LCFI22:
 	lui	$2,%hi(e) # high
-	sq $16,0($sp)
+	sq $16,16($sp)
 $LCFI23:
 	lui	$16,%hi(d) # high
 	ld	$5,%lo(e)($2)
 	ld	$4,%lo(d)($16)
-	sq $31,16($sp)
+	sd	$31,0($sp)
 $LCFI24:
 	jal	dpmul
 	sd	$2,%lo(d)($16)
-	lq $31,16($sp)
-	lq $16,0($sp)
+	lq $16,16($sp)
+	ld	$31,0($sp)
+	#nop
 	.set	noreorder
 	.set	nomacro
 	j	$31
@@ -319,26 +327,29 @@ $LCFI24:
 	.end	t10__Fv
 $LFE10:
 	.globl	d
-	.data
+	.section	.bss
 	.align	3
 	.type	 d,@object
 	.size	 d,8
 d:
 	.space	8
+	.previous
 	.globl	e
+	.section	.bss
 	.align	3
 	.type	 e,@object
 	.size	 e,8
 e:
 	.space	8
+	.previous
 
 	.data
 	.align	2
-	.globl	_GLOBAL_$F$t1__Ff
-_GLOBAL_$F$t1__Ff:
-__FRAME_BEGIN__:
-	.4byte	$LECIE1-$LSCIE1
-$LSCIE1:
+	.globl	_GLOBAL_$F$0software_both_library.c@@@@@@
+_GLOBAL_$F$0software_both_library.c@@@@@@:
+__FRAME_BEGIN__0:
+	.4byte	$LECIE0-$LSCIE0
+$LSCIE0:
 	.4byte	0x0
 	.byte	0x1
 	.byte	0x0
@@ -352,10 +363,10 @@ $LSCIE1:
 	.byte	0x40
 	.byte	0x1f
 	.align	2
-$LECIE1:
+$LECIE0:
 	.4byte	$LEFDE1-$LSFDE1
 $LSFDE1:
-	.4byte	$LSFDE1-__FRAME_BEGIN__
+	.4byte	$LSFDE1-__FRAME_BEGIN__0
 	.4byte	$LFB1
 	.4byte	$LFE1-$LFB1
 	.byte	0x4
@@ -371,7 +382,7 @@ $LSFDE1:
 $LEFDE1:
 	.4byte	$LEFDE3-$LSFDE3
 $LSFDE3:
-	.4byte	$LSFDE3-__FRAME_BEGIN__
+	.4byte	$LSFDE3-__FRAME_BEGIN__0
 	.4byte	$LFB2
 	.4byte	$LFE2-$LFB2
 	.byte	0x4
@@ -387,7 +398,7 @@ $LSFDE3:
 $LEFDE3:
 	.4byte	$LEFDE5-$LSFDE5
 $LSFDE5:
-	.4byte	$LSFDE5-__FRAME_BEGIN__
+	.4byte	$LSFDE5-__FRAME_BEGIN__0
 	.4byte	$LFB3
 	.4byte	$LFE3-$LFB3
 	.byte	0x4
@@ -403,7 +414,7 @@ $LSFDE5:
 $LEFDE5:
 	.4byte	$LEFDE7-$LSFDE7
 $LSFDE7:
-	.4byte	$LSFDE7-__FRAME_BEGIN__
+	.4byte	$LSFDE7-__FRAME_BEGIN__0
 	.4byte	$LFB4
 	.4byte	$LFE4-$LFB4
 	.byte	0x4
@@ -419,7 +430,7 @@ $LSFDE7:
 $LEFDE7:
 	.4byte	$LEFDE9-$LSFDE9
 $LSFDE9:
-	.4byte	$LSFDE9-__FRAME_BEGIN__
+	.4byte	$LSFDE9-__FRAME_BEGIN__0
 	.4byte	$LFB5
 	.4byte	$LFE5-$LFB5
 	.byte	0x4
@@ -435,7 +446,7 @@ $LSFDE9:
 $LEFDE9:
 	.4byte	$LEFDE11-$LSFDE11
 $LSFDE11:
-	.4byte	$LSFDE11-__FRAME_BEGIN__
+	.4byte	$LSFDE11-__FRAME_BEGIN__0
 	.4byte	$LFB6
 	.4byte	$LFE6-$LFB6
 	.byte	0x4
@@ -451,7 +462,7 @@ $LSFDE11:
 $LEFDE11:
 	.4byte	$LEFDE13-$LSFDE13
 $LSFDE13:
-	.4byte	$LSFDE13-__FRAME_BEGIN__
+	.4byte	$LSFDE13-__FRAME_BEGIN__0
 	.4byte	$LFB7
 	.4byte	$LFE7-$LFB7
 	.byte	0x4
@@ -460,22 +471,22 @@ $LSFDE13:
 	.byte	0x30
 	.byte	0x4
 	.4byte	$LCFI13-$LCFI12
-	.byte	0x91
-	.byte	0x4
+	.byte	0x90
+	.byte	0x2
 	.byte	0x4
 	.4byte	$LCFI14-$LCFI13
-	.byte	0x90
-	.byte	0x6
+	.byte	0x91
+	.byte	0x4
 	.byte	0x4
 	.4byte	$LCFI15-$LCFI14
 	.byte	0x5
 	.byte	0x40
-	.byte	0x2
+	.byte	0x6
 	.align	2
 $LEFDE13:
 	.4byte	$LEFDE15-$LSFDE15
 $LSFDE15:
-	.4byte	$LSFDE15-__FRAME_BEGIN__
+	.4byte	$LSFDE15-__FRAME_BEGIN__0
 	.4byte	$LFB8
 	.4byte	$LFE8-$LFB8
 	.byte	0x4
@@ -485,17 +496,17 @@ $LSFDE15:
 	.byte	0x4
 	.4byte	$LCFI17-$LCFI16
 	.byte	0x90
-	.byte	0x4
+	.byte	0x2
 	.byte	0x4
 	.4byte	$LCFI18-$LCFI17
 	.byte	0x5
 	.byte	0x40
-	.byte	0x2
+	.byte	0x4
 	.align	2
 $LEFDE15:
 	.4byte	$LEFDE17-$LSFDE17
 $LSFDE17:
-	.4byte	$LSFDE17-__FRAME_BEGIN__
+	.4byte	$LSFDE17-__FRAME_BEGIN__0
 	.4byte	$LFB9
 	.4byte	$LFE9-$LFB9
 	.byte	0x4
@@ -505,17 +516,17 @@ $LSFDE17:
 	.byte	0x4
 	.4byte	$LCFI20-$LCFI19
 	.byte	0x90
-	.byte	0x4
+	.byte	0x2
 	.byte	0x4
 	.4byte	$LCFI21-$LCFI20
 	.byte	0x5
 	.byte	0x40
-	.byte	0x2
+	.byte	0x4
 	.align	2
 $LEFDE17:
 	.4byte	$LEFDE19-$LSFDE19
 $LSFDE19:
-	.4byte	$LSFDE19-__FRAME_BEGIN__
+	.4byte	$LSFDE19-__FRAME_BEGIN__0
 	.4byte	$LFB10
 	.4byte	$LFE10-$LFB10
 	.byte	0x4
@@ -525,12 +536,12 @@ $LSFDE19:
 	.byte	0x4
 	.4byte	$LCFI23-$LCFI22
 	.byte	0x90
-	.byte	0x4
+	.byte	0x2
 	.byte	0x4
 	.4byte	$LCFI24-$LCFI23
 	.byte	0x5
 	.byte	0x40
-	.byte	0x2
+	.byte	0x4
 	.align	2
 $LEFDE19:
 	.4byte	0x0

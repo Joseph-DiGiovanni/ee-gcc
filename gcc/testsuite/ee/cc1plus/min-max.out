@@ -170,11 +170,11 @@ $LFE9:
 
 	.data
 	.align	2
-	.globl	_GLOBAL_$F$f__Fff
-_GLOBAL_$F$f__Fff:
-__FRAME_BEGIN__:
-	.4byte	$LECIE1-$LSCIE1
-$LSCIE1:
+	.globl	_GLOBAL_$F$0min_max.c@@@@@@
+_GLOBAL_$F$0min_max.c@@@@@@:
+__FRAME_BEGIN__0:
+	.4byte	$LECIE0-$LSCIE0
+$LSCIE0:
 	.4byte	0x0
 	.byte	0x1
 	.byte	0x0
@@ -188,66 +188,66 @@ $LSCIE1:
 	.byte	0x40
 	.byte	0x1f
 	.align	2
-$LECIE1:
+$LECIE0:
 	.4byte	$LEFDE1-$LSFDE1
 $LSFDE1:
-	.4byte	$LSFDE1-__FRAME_BEGIN__
+	.4byte	$LSFDE1-__FRAME_BEGIN__0
 	.4byte	$LFB1
 	.4byte	$LFE1-$LFB1
 	.align	2
 $LEFDE1:
 	.4byte	$LEFDE3-$LSFDE3
 $LSFDE3:
-	.4byte	$LSFDE3-__FRAME_BEGIN__
+	.4byte	$LSFDE3-__FRAME_BEGIN__0
 	.4byte	$LFB2
 	.4byte	$LFE2-$LFB2
 	.align	2
 $LEFDE3:
 	.4byte	$LEFDE5-$LSFDE5
 $LSFDE5:
-	.4byte	$LSFDE5-__FRAME_BEGIN__
+	.4byte	$LSFDE5-__FRAME_BEGIN__0
 	.4byte	$LFB3
 	.4byte	$LFE3-$LFB3
 	.align	2
 $LEFDE5:
 	.4byte	$LEFDE7-$LSFDE7
 $LSFDE7:
-	.4byte	$LSFDE7-__FRAME_BEGIN__
+	.4byte	$LSFDE7-__FRAME_BEGIN__0
 	.4byte	$LFB4
 	.4byte	$LFE4-$LFB4
 	.align	2
 $LEFDE7:
 	.4byte	$LEFDE9-$LSFDE9
 $LSFDE9:
-	.4byte	$LSFDE9-__FRAME_BEGIN__
+	.4byte	$LSFDE9-__FRAME_BEGIN__0
 	.4byte	$LFB5
 	.4byte	$LFE5-$LFB5
 	.align	2
 $LEFDE9:
 	.4byte	$LEFDE11-$LSFDE11
 $LSFDE11:
-	.4byte	$LSFDE11-__FRAME_BEGIN__
+	.4byte	$LSFDE11-__FRAME_BEGIN__0
 	.4byte	$LFB6
 	.4byte	$LFE6-$LFB6
 	.align	2
 $LEFDE11:
 	.4byte	$LEFDE13-$LSFDE13
 $LSFDE13:
-	.4byte	$LSFDE13-__FRAME_BEGIN__
+	.4byte	$LSFDE13-__FRAME_BEGIN__0
 	.4byte	$LFB7
 	.4byte	$LFE7-$LFB7
 	.align	2
 $LEFDE13:
 	.4byte	$LEFDE15-$LSFDE15
 $LSFDE15:
-	.4byte	$LSFDE15-__FRAME_BEGIN__
+	.4byte	$LSFDE15-__FRAME_BEGIN__0
 	.4byte	$LFB8
 	.4byte	$LFE8-$LFB8
 	.align	2
 $LEFDE15:
 	.4byte	$LEFDE17-$LSFDE17
 $LSFDE17:
-	.4byte	$LSFDE17-__FRAME_BEGIN__
+	.4byte	$LSFDE17-__FRAME_BEGIN__0
 	.4byte	$LFB9
 	.4byte	$LFE9-$LFB9
 	.align	2

@@ -12,24 +12,24 @@ g__FPViPii:
 	.fmask	0x00000000,0
 	subu	$sp,$sp,96
 $LCFI0:
-	sq $19,48($sp)
+	sq $16,80($sp)
 $LCFI1:
-	sq $18,32($sp)
+	sq $17,64($sp)
 $LCFI2:
-	move	$19,$4
-	sq $17,16($sp)
-$LCFI3:
-	move	$18,$6
-	sq $16,0($sp)
-$LCFI4:
-	move	$17,$5
-	sq $31,80($sp)
-$LCFI5:
 	move	$16,$0
+	sq $18,48($sp)
+$LCFI3:
+	move	$17,$5
+	sq $19,32($sp)
+$LCFI4:
+	move	$18,$6
+	sq $20,16($sp)
+$LCFI5:
+	move	$19,$4
 	.set	noreorder
 	.set	nomacro
 	blez	$18,$L8
-	sq $20,64($sp)
+	sd	$31,0($sp)
 $LCFI6:
 	.set	macro
 	.set	reorder
@@ -103,12 +103,13 @@ $L6:
 	slt	$2,$16,$18
 	bne	$2,$0,$L6
 $L8:
-	lq $31,80($sp)
-	lq $20,64($sp)
-	lq $19,48($sp)
-	lq $18,32($sp)
-	lq $17,16($sp)
-	lq $16,0($sp)
+	lq $16,80($sp)
+	lq $17,64($sp)
+	lq $18,48($sp)
+	lq $19,32($sp)
+	lq $20,16($sp)
+	ld	$31,0($sp)
+	#nop
 	.set	noreorder
 	.set	nomacro
 	j	$31
@@ -121,11 +122,11 @@ $LFE1:
 
 	.data
 	.align	2
-	.globl	_GLOBAL_$F$g__FPViPii
-_GLOBAL_$F$g__FPViPii:
-__FRAME_BEGIN__:
-	.4byte	$LECIE1-$LSCIE1
-$LSCIE1:
+	.globl	_GLOBAL_$F$0loop_threshold.c@@@@@@
+_GLOBAL_$F$0loop_threshold.c@@@@@@:
+__FRAME_BEGIN__0:
+	.4byte	$LECIE0-$LSCIE0
+$LSCIE0:
 	.4byte	0x0
 	.byte	0x1
 	.byte	0x0
@@ -139,10 +140,10 @@ $LSCIE1:
 	.byte	0x40
 	.byte	0x1f
 	.align	2
-$LECIE1:
+$LECIE0:
 	.4byte	$LEFDE1-$LSFDE1
 $LSFDE1:
-	.4byte	$LSFDE1-__FRAME_BEGIN__
+	.4byte	$LSFDE1-__FRAME_BEGIN__0
 	.4byte	$LFB1
 	.4byte	$LFE1-$LFB1
 	.byte	0x4
@@ -151,29 +152,29 @@ $LSFDE1:
 	.byte	0x60
 	.byte	0x4
 	.4byte	$LCFI1-$LCFI0
-	.byte	0x93
-	.byte	0x6
-	.byte	0x4
-	.4byte	$LCFI2-$LCFI1
-	.byte	0x92
-	.byte	0x8
-	.byte	0x4
-	.4byte	$LCFI3-$LCFI2
-	.byte	0x91
-	.byte	0xa
-	.byte	0x4
-	.4byte	$LCFI4-$LCFI3
 	.byte	0x90
-	.byte	0xc
-	.byte	0x4
-	.4byte	$LCFI5-$LCFI4
-	.byte	0x5
-	.byte	0x40
 	.byte	0x2
 	.byte	0x4
-	.4byte	$LCFI6-$LCFI5
-	.byte	0x94
+	.4byte	$LCFI2-$LCFI1
+	.byte	0x91
 	.byte	0x4
+	.byte	0x4
+	.4byte	$LCFI3-$LCFI2
+	.byte	0x92
+	.byte	0x6
+	.byte	0x4
+	.4byte	$LCFI4-$LCFI3
+	.byte	0x93
+	.byte	0x8
+	.byte	0x4
+	.4byte	$LCFI5-$LCFI4
+	.byte	0x94
+	.byte	0xa
+	.byte	0x4
+	.4byte	$LCFI6-$LCFI5
+	.byte	0x5
+	.byte	0x40
+	.byte	0xc
 	.align	2
 $LEFDE1:
 	.4byte	0x0

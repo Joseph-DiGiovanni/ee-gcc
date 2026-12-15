@@ -47,11 +47,11 @@ $LFE3:
 
 	.data
 	.align	2
-	.globl	_GLOBAL_$F$f__Fv
-_GLOBAL_$F$f__Fv:
-__FRAME_BEGIN__:
-	.4byte	$LECIE1-$LSCIE1
-$LSCIE1:
+	.globl	_GLOBAL_$F$0wide_decimal.c@@@@@@
+_GLOBAL_$F$0wide_decimal.c@@@@@@:
+__FRAME_BEGIN__0:
+	.4byte	$LECIE0-$LSCIE0
+$LSCIE0:
 	.4byte	0x0
 	.byte	0x1
 	.byte	0x0
@@ -65,24 +65,24 @@ $LSCIE1:
 	.byte	0x40
 	.byte	0x1f
 	.align	2
-$LECIE1:
+$LECIE0:
 	.4byte	$LEFDE1-$LSFDE1
 $LSFDE1:
-	.4byte	$LSFDE1-__FRAME_BEGIN__
+	.4byte	$LSFDE1-__FRAME_BEGIN__0
 	.4byte	$LFB1
 	.4byte	$LFE1-$LFB1
 	.align	2
 $LEFDE1:
 	.4byte	$LEFDE3-$LSFDE3
 $LSFDE3:
-	.4byte	$LSFDE3-__FRAME_BEGIN__
+	.4byte	$LSFDE3-__FRAME_BEGIN__0
 	.4byte	$LFB2
 	.4byte	$LFE2-$LFB2
 	.align	2
 $LEFDE3:
 	.4byte	$LEFDE5-$LSFDE5
 $LSFDE5:
-	.4byte	$LSFDE5-__FRAME_BEGIN__
+	.4byte	$LSFDE5-__FRAME_BEGIN__0
 	.4byte	$LFB3
 	.4byte	$LFE3-$LFB3
 	.align	2

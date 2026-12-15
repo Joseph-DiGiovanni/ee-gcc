@@ -84,14 +84,14 @@ $LBE5:
 $LBE4:
 	subu	$sp,$sp,48
 $LCFI0:
-	sq $16,16($sp)
+	sq $16,32($sp)
 $LCFI1:
 $LM4:
 	.stabn 68,0,10,$LM4
 	move	$4,$sp
 $LM5:
 	.stabn 68,0,11,$LM5
-	sq $31,32($sp)
+	sd	$31,16($sp)
 $LCFI2:
 $LM6:
 	.stabn 68,0,10,$LM6
@@ -105,9 +105,9 @@ $LM6:
 	lw	$2,0($sp)
 $LM7:
 	.stabn 68,0,11,$LM7
-	lq $31,32($sp)
+	ld	$31,16($sp)
 	addu	$2,$2,$16
-	lq $16,16($sp)
+	lq $16,32($sp)
 	.set	noreorder
 	.set	nomacro
 	j	$31
@@ -134,11 +134,11 @@ $Lscope1:
 
 	.data
 	.align	2
-	.globl	_GLOBAL_$F$get__FPCC4Test
-_GLOBAL_$F$get__FPCC4Test:
-__FRAME_BEGIN__:
-	.4byte	$LECIE1-$LSCIE1
-$LSCIE1:
+	.globl	_GLOBAL_$F$0opt_stabs.c@@@@@@
+_GLOBAL_$F$0opt_stabs.c@@@@@@:
+__FRAME_BEGIN__0:
+	.4byte	$LECIE0-$LSCIE0
+$LSCIE0:
 	.4byte	0x0
 	.byte	0x1
 	.byte	0x0
@@ -152,17 +152,17 @@ $LSCIE1:
 	.byte	0x40
 	.byte	0x1f
 	.align	2
-$LECIE1:
+$LECIE0:
 	.4byte	$LEFDE1-$LSFDE1
 $LSFDE1:
-	.4byte	$LSFDE1-__FRAME_BEGIN__
+	.4byte	$LSFDE1-__FRAME_BEGIN__0
 	.4byte	$LFB1
 	.4byte	$LFE1-$LFB1
 	.align	2
 $LEFDE1:
 	.4byte	$LEFDE3-$LSFDE3
 $LSFDE3:
-	.4byte	$LSFDE3-__FRAME_BEGIN__
+	.4byte	$LSFDE3-__FRAME_BEGIN__0
 	.4byte	$LFB2
 	.4byte	$LFE2-$LFB2
 	.byte	0x4
@@ -172,12 +172,12 @@ $LSFDE3:
 	.byte	0x4
 	.4byte	$LCFI1-$LCFI0
 	.byte	0x90
-	.byte	0x4
+	.byte	0x2
 	.byte	0x4
 	.4byte	$LCFI2-$LCFI1
 	.byte	0x5
 	.byte	0x40
-	.byte	0x2
+	.byte	0x4
 	.align	2
 $LEFDE3:
 	.4byte	0x0

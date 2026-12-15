@@ -1,0 +1,753 @@
+	.file	1 "force-link-once.c"
+	#@stabs
+gcc2_compiled.:
+__gnu_compiled_cplusplus:
+.stabs "DIR/",100,0,0,$Ltext0
+.stabs "force-link-once.c",100,0,0,$Ltext0
+	.text
+$Ltext0:
+ .stabs "int:t1=r1;00000000000000000000000000000000020000000000;00000000000000000000000000000000017777777777;",128,0,0,0
+ .stabs "char:t2=r2;0;127;",128,0,0,0
+ .stabs "long int:t3=r1;00000000000000000000001000000000000000000000;00000000000000000000000777777777777777777777;",128,0,0,0
+ .stabs "unsigned int:t4=r1;00000000000000000000000000000000000000000000;00000000000000000000000000000000037777777777;",128,0,0,0
+ .stabs "long unsigned int:t5=r1;00000000000000000000000000000000000000000000;00000000000000000000001777777777777777777777;",128,0,0,0
+ .stabs "long long int:t6=r1;02000000000000000000000000000000000000000000;01777777777777777777777777777777777777777777;",128,0,0,0
+ .stabs "long long unsigned int:t7=r1;00000000000000000000000000000000000000000000;03777777777777777777777777777777777777777777;",128,0,0,0
+ .stabs "short int:t8=r8;-32768;32767;",128,0,0,0
+ .stabs "short unsigned int:t9=r9;0;65535;",128,0,0,0
+ .stabs "signed char:t10=r10;-128;127;",128,0,0,0
+ .stabs "unsigned char:t11=r11;0;255;",128,0,0,0
+ .stabs "__int128_t:t12=r1;02000000000000000000000000000000000000000000;01777777777777777777777777777777777777777777;",128,0,0,0
+ .stabs "__uint128_t:t13=r1;00000000000000000000000000000000000000000000;03777777777777777777777777777777777777777777;",128,0,0,0
+ .stabs "float:t14=r1;4;0;",128,0,0,0
+ .stabs "double:t15=r1;8;0;",128,0,0,0
+ .stabs "long double:t16=r1;8;0;",128,0,0,0
+ .stabs "complex int:t17=s8real:1,0,32;imag:1,32,32;;",128,0,0,0
+ .stabs "complex float:t18=r18;4;0;",128,0,0,0
+ .stabs "complex double:t19=r19;8;0;",128,0,0,0
+ .stabs "complex long double:t20=r20;8;0;",128,0,0,0
+ .stabs "bool:t21=@s32;-16;",128,0,0,0
+ .stabs "void:t22=22",128,0,0,0
+ .stabs "__wchar_t:t23=r1;00000000000000000000000000000000020000000000;00000000000000000000000000000000017777777777;",128,0,0,0
+ .stabs "__vtbl_ptr_type:t24=s8__delta:8,0,16;__index:8,16,16;__pfn:25=*22,32,32;__delta2:8,32,16;;",128,0,0,0
+
+	.comm	_8il__Fi.0$cnt,4,4
+ .stabs "V<int>:T26=s8t:1,0,32;$vf26:27=*24,32;__as::28=##29=&26;:t1V1ZiRCt1V1Zi;2A.;V::30=##31=*26;:__t1V1ZiRCt1V1Zi;2A.32=##31;:__t1V1Zi;2A.33=#26,22,31,1,22;:_$_t1V1Zi;2A*1;26;;get::34=##1;:t1V1Zi;2A*2;26;;;~%26;",128,0,0,0
+ .stabs "V<int>:Tt26",128,0,3,0
+	.align	3
+	.globl	use__FPt1V1Zi
+$LFB1:
+.stabs "force-link-once.c",132,0,0,$Ltext0
+	.ent	use__FPt1V1Zi
+$LM1:
+	.stabn 68,0,6,$LM1
+use__FPt1V1Zi:
+	.frame	$sp,48,$31		# vars= 0, regs= 6/0, args= 0, extra= 0
+	.mask	0x80030000,-16
+	.fmask	0x00000000,0
+$LBB2:
+	subu	$sp,$sp,48
+$LCFI0:
+	sq $16,32($sp)
+$LCFI1:
+	sq $17,16($sp)
+$LCFI2:
+	sd	$31,0($sp)
+$LCFI3:
+$LM2:
+	.stabn 68,0,6,$LM2
+	lw	$3,4($4)
+	#nop
+	lh	$5,16($3)
+	lw	$2,20($3)
+	#nop
+	.set	noreorder
+	.set	nomacro
+	jal	$31,$2
+	addu	$4,$4,$5
+	.set	macro
+	.set	reorder
+
+	move	$16,$2
+	.set	noreorder
+	.set	nomacro
+	jal	il__Fi
+	li	$4,3			# 0x3
+	.set	macro
+	.set	reorder
+
+	move	$17,$2
+	.set	noreorder
+	.set	nomacro
+	jal	tf__H1Zi_X01_X01
+	li	$4,4			# 0x4
+	.set	macro
+	.set	reorder
+
+	addu	$16,$16,$17
+	ld	$31,0($sp)
+	addu	$2,$16,$2
+	lq $17,16($sp)
+	lq $16,32($sp)
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	addu	$sp,$sp,48
+	.set	macro
+	.set	reorder
+
+$LBE2:
+	.end	use__FPt1V1Zi
+$LFE1:
+.stabs "use__FPt1V1Zi:F1",36,0,6,use__FPt1V1Zi
+.stabs "v:P31",64,0,6,4
+.stabn 192,0,0,$LBB2
+.stabn 224,0,0,$LBE2
+$Lscope0:
+.stabs "",36,0,0,$Lscope0-use__FPt1V1Zi
+	.section .gnu.linkonce.t.tf__H1Zi_X01_X01,"ax",@progbits
+	.align	3
+	.weak	tf__H1Zi_X01_X01
+$LFB2:
+.stabs "force-link-once.c",132,0,0,$Ltext0
+	.ent	tf__H1Zi_X01_X01
+$LM3:
+	.stabn 68,0,5,$LM3
+tf__H1Zi_X01_X01:
+	.frame	$sp,0,$31		# vars= 0, regs= 0/0, args= 0, extra= 0
+	.mask	0x00000000,0
+	.fmask	0x00000000,0
+$LBB3:
+$LM4:
+	.stabn 68,0,5,$LM4
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	sll	$2,$4,1
+	.set	macro
+	.set	reorder
+
+$LBE3:
+	.end	tf__H1Zi_X01_X01
+$LFE2:
+.stabs "tf__H1Zi_X01_X01:F1",36,0,5,tf__H1Zi_X01_X01
+.stabs "a:P1",64,0,5,4
+.stabn 192,0,0,$LBB3
+.stabn 224,0,0,$LBE3
+$Lscope1:
+.stabs "",36,0,0,$Lscope1-tf__H1Zi_X01_X01
+ .stabs "gv:G26",32,0,7,0
+	.globl	gv
+	.section	.bss
+	.align	3
+	.type	 gv,@object
+	.size	 gv,8
+gv:
+	.space	8
+	.previous
+	.text
+	.align	3
+$LFB3:
+.stabs "force-link-once.c",132,0,0,$Ltext0
+	.ent	__static_initialization_and_destruction_0
+$LM5:
+	.stabn 68,0,6,$LM5
+__static_initialization_and_destruction_0:
+	.frame	$sp,0,$31		# vars= 0, regs= 0/0, args= 0, extra= 0
+	.mask	0x00000000,0
+	.fmask	0x00000000,0
+$LBB4:
+$LM6:
+	.stabn 68,0,6,$LM6
+	li	$2,65535			# 0xffff
+	.set	noreorder
+	.set	nomacro
+	bne	$5,$2,$L26
+	lui	$2,%hi(_vt$t1V1Zi) # high
+	.set	macro
+	.set	reorder
+
+$LM7:
+	.stabn 68,0,7,$LM7
+$LBB5:
+$LBE5:
+$LM8:
+	.stabn 68,0,3,$LM8
+$LM9:
+	.stabn 68,0,3,$LM9
+$LM10:
+	.stabn 68,0,3,$LM10
+$LBB6:
+	lui	$3,%hi(gv+4) # high
+	addiu	$2,$2,%lo(_vt$t1V1Zi) # low
+	sw	$2,%lo(gv+4)($3)
+$LBB7:
+$LBE7:
+$LBE6:
+$LM11:
+	.stabn 68,0,7,$LM11
+$L26:
+	j	$31
+$LBE4:
+	.end	__static_initialization_and_destruction_0
+$LFE3:
+.stabs "__static_initialization_and_destruction_0:f22",36,0,6,__static_initialization_and_destruction_0
+.stabs "__initialize_p:P1",64,0,6,4
+.stabs "__priority:P1",64,0,6,5
+.stabn 192,0,0,$LBB4
+.stabn 192,0,0,$LBB5
+.stabn 224,0,0,$LBE5
+.stabn 192,0,0,$LBB6
+.stabn 192,0,0,$LBB7
+.stabn 224,0,0,$LBE7
+.stabn 224,0,0,$LBE6
+.stabn 224,0,0,$LBE4
+$Lscope2:
+.stabs "",36,0,0,$Lscope2-__static_initialization_and_destruction_0
+	.section .gnu.linkonce.t.il__Fi,"ax",@progbits
+	.align	3
+	.weak	il__Fi
+$LFB4:
+.stabs "force-link-once.c",132,0,0,$Ltext0
+	.ent	il__Fi
+$LM12:
+	.stabn 68,0,4,$LM12
+il__Fi:
+	.frame	$sp,0,$31		# vars= 0, regs= 0/0, args= 0, extra= 0
+	.mask	0x00000000,0
+	.fmask	0x00000000,0
+$LBB8:
+$LM13:
+	.stabn 68,0,4,$LM13
+	lui	$3,%hi(_8il__Fi.0$cnt) # high
+	lw	$5,%lo(_8il__Fi.0$cnt)($3)
+	#nop
+	addu	$2,$4,$5
+	addu	$5,$5,1
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	sw	$5,%lo(_8il__Fi.0$cnt)($3)
+	.set	macro
+	.set	reorder
+
+$LBE8:
+	.end	il__Fi
+$LFE4:
+.stabs "il__Fi:F1",36,0,4,il__Fi
+.stabs "x:P1",64,0,4,4
+ .stabs "_8il__Fi.0$cnt:G1",32,0,4,0
+.stabn 192,0,0,$LBB8
+.stabn 224,0,0,$LBE8
+$Lscope3:
+.stabs "",36,0,0,$Lscope3-il__Fi
+	.weak	_vt$t1V1Zi
+	.section .gnu.linkonce.d._vt$t1V1Zi,"aw",@progbits
+ .stabs "_vt$t1V1Zi:G35=ar1;0;3;24",32,0,3,0
+	.align	3
+	.type	 _vt$t1V1Zi,@object
+	.size	 _vt$t1V1Zi,32
+_vt$t1V1Zi:
+	.half	0
+	.half	0
+	.word	__tft1V1Zi
+	.half	0
+	.half	0
+	.word	_$_t1V1Zi
+	.half	0
+	.half	0
+	.word	get__t1V1Zi
+	.space	8
+ .stabs "__tit1V1Zi:G36=ar1;0;7;11",32,0,7,0
+
+	.comm	__tit1V1Zi,8,8
+	.rdata
+	.align	3
+$LC0:
+	.ascii	"t1V1Zi\000"
+	.section .gnu.linkonce.t.__tft1V1Zi,"ax",@progbits
+	.align	3
+	.weak	__tft1V1Zi
+$LFB5:
+.stabs "force-link-once.c",132,0,0,$Ltext0
+	.ent	__tft1V1Zi
+$LM14:
+	.stabn 68,0,3,$LM14
+__tft1V1Zi:
+	.frame	$sp,32,$31		# vars= 0, regs= 4/0, args= 0, extra= 0
+	.mask	0x80010000,-16
+	.fmask	0x00000000,0
+	subu	$sp,$sp,32
+$LCFI4:
+$LM15:
+	.stabn 68,0,7,$LM15
+	lui	$3,%hi(__tit1V1Zi) # high
+	sq $16,16($sp)
+$LCFI5:
+	lw	$2,%lo(__tit1V1Zi)($3)
+	addiu	$16,$3,%lo(__tit1V1Zi) # low
+	.set	noreorder
+	.set	nomacro
+	bne	$2,$0,$L28
+	sd	$31,0($sp)
+$LCFI6:
+	.set	macro
+	.set	reorder
+
+	lui	$5,%hi($LC0) # high
+	move	$4,$16
+	.set	noreorder
+	.set	nomacro
+	jal	__rtti_user
+	addiu	$5,$5,%lo($LC0) # low
+	.set	macro
+	.set	reorder
+
+$L28:
+	move	$2,$16
+	ld	$31,0($sp)
+	lq $16,16($sp)
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	addu	$sp,$sp,32
+	.set	macro
+	.set	reorder
+
+	.end	__tft1V1Zi
+$LFE5:
+.stabs "__tft1V1Zi:F37=&38=xstype_info:",36,0,3,__tft1V1Zi
+$Lscope4:
+.stabs "",36,0,0,$Lscope4-__tft1V1Zi
+	.section .gnu.linkonce.t.get__t1V1Zi,"ax",@progbits
+	.align	3
+	.weak	get__t1V1Zi
+$LFB6:
+.stabs "force-link-once.c",132,0,0,$Ltext0
+	.ent	get__t1V1Zi
+$LM16:
+	.stabn 68,0,3,$LM16
+get__t1V1Zi:
+	.frame	$sp,0,$31		# vars= 0, regs= 0/0, args= 0, extra= 0
+	.mask	0x00000000,0
+	.fmask	0x00000000,0
+$LBB9:
+$LM17:
+	.stabn 68,0,3,$LM17
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	lw	$2,0($4)
+	.set	macro
+	.set	reorder
+
+$LBE9:
+	.end	get__t1V1Zi
+$LFE6:
+.stabs "get__t1V1Zi:F1",36,0,3,get__t1V1Zi
+.stabs "this:P31",64,0,3,4
+.stabn 192,0,0,$LBB9
+.stabn 224,0,0,$LBE9
+$Lscope5:
+.stabs "",36,0,0,$Lscope5-get__t1V1Zi
+	.section .gnu.linkonce.t._$_t1V1Zi,"ax",@progbits
+	.align	3
+	.weak	_$_t1V1Zi
+$LFB7:
+.stabs "force-link-once.c",132,0,0,$Ltext0
+	.ent	_$_t1V1Zi
+$LM18:
+	.stabn 68,0,3,$LM18
+_$_t1V1Zi:
+	.frame	$sp,16,$31		# vars= 0, regs= 2/0, args= 0, extra= 0
+	.mask	0x80000000,-16
+	.fmask	0x00000000,0
+$LBB10:
+$LBE10:
+	subu	$sp,$sp,16
+$LCFI7:
+$LM19:
+	.stabn 68,0,3,$LM19
+	lui	$2,%hi(_vt$t1V1Zi) # high
+	sd	$31,0($sp)
+$LCFI8:
+	addiu	$2,$2,%lo(_vt$t1V1Zi) # low
+	andi	$5,$5,0x1
+	.set	noreorder
+	.set	nomacro
+	beq	$5,$0,$L18
+	sw	$2,4($4)
+	.set	macro
+	.set	reorder
+
+	jal	__builtin_delete
+$L18:
+	ld	$31,0($sp)
+	#nop
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	addu	$sp,$sp,16
+	.set	macro
+	.set	reorder
+
+	.end	_$_t1V1Zi
+$LFE7:
+.stabs "_$_t1V1Zi:F22",36,0,3,_$_t1V1Zi
+.stabs "this:P31",64,0,3,4
+.stabs "__in_chrg:P1",64,0,3,5
+.stabn 192,0,0,$LBB10
+.stabn 224,0,0,$LBE10
+$Lscope6:
+.stabs "",36,0,0,$Lscope6-_$_t1V1Zi
+	.text
+	.align	3
+	.globl	_GLOBAL_$I$force_link_once.c@@@@@@
+$LFB8:
+.stabs "force-link-once.c",132,0,0,$Ltext0
+	.ent	_GLOBAL_$I$force_link_once.c@@@@@@
+$LM20:
+	.stabn 68,0,7,$LM20
+_GLOBAL_$I$force_link_once.c@@@@@@:
+	.frame	$sp,16,$31		# vars= 0, regs= 2/0, args= 0, extra= 0
+	.mask	0x80000000,-16
+	.fmask	0x00000000,0
+$LBB11:
+	subu	$sp,$sp,16
+$LCFI9:
+$LM21:
+	.stabn 68,0,7,$LM21
+	li	$4,1			# 0x1
+	sd	$31,0($sp)
+$LCFI10:
+	.set	noreorder
+	.set	nomacro
+	jal	__static_initialization_and_destruction_0
+	li	$5,65535			# 0xffff
+	.set	macro
+	.set	reorder
+
+	ld	$31,0($sp)
+	#nop
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	addu	$sp,$sp,16
+	.set	macro
+	.set	reorder
+
+$LBE11:
+	.end	_GLOBAL_$I$force_link_once.c@@@@@@
+$LFE8:
+.stabs "_GLOBAL_$I$force_link_once.c@@@@@@:F22",36,0,7,_GLOBAL_$I$force_link_once.c@@@@@@
+.stabn 192,0,0,$LBB11
+.stabn 224,0,0,$LBE11
+$Lscope7:
+.stabs "",36,0,0,$Lscope7-_GLOBAL_$I$force_link_once.c@@@@@@
+	.align	3
+	.globl	_GLOBAL_$D$force_link_once.c@@@@@@
+$LFB9:
+.stabs "force-link-once.c",132,0,0,$Ltext0
+	.ent	_GLOBAL_$D$force_link_once.c@@@@@@
+$LM22:
+	.stabn 68,0,7,$LM22
+_GLOBAL_$D$force_link_once.c@@@@@@:
+	.frame	$sp,16,$31		# vars= 0, regs= 2/0, args= 0, extra= 0
+	.mask	0x80000000,-16
+	.fmask	0x00000000,0
+$LBB12:
+	subu	$sp,$sp,16
+$LCFI11:
+$LM23:
+	.stabn 68,0,7,$LM23
+	move	$4,$0
+	sd	$31,0($sp)
+$LCFI12:
+	.set	noreorder
+	.set	nomacro
+	jal	__static_initialization_and_destruction_0
+	li	$5,65535			# 0xffff
+	.set	macro
+	.set	reorder
+
+	ld	$31,0($sp)
+	#nop
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	addu	$sp,$sp,16
+	.set	macro
+	.set	reorder
+
+$LBE12:
+	.end	_GLOBAL_$D$force_link_once.c@@@@@@
+$LFE9:
+.stabs "_GLOBAL_$D$force_link_once.c@@@@@@:F22",36,0,7,_GLOBAL_$D$force_link_once.c@@@@@@
+.stabn 192,0,0,$LBB12
+.stabn 224,0,0,$LBE12
+$Lscope8:
+.stabs "",36,0,0,$Lscope8-_GLOBAL_$D$force_link_once.c@@@@@@
+
+	.data
+	.align	2
+	.globl	_GLOBAL_$F$0force_link_once.c@@@@@@
+_GLOBAL_$F$0force_link_once.c@@@@@@:
+__FRAME_BEGIN__0:
+	.4byte	$LECIE0-$LSCIE0
+$LSCIE0:
+	.4byte	0x0
+	.byte	0x1
+	.byte	0x0
+	.byte	0x1
+	.byte	0x78
+	.byte	0x40
+	.byte	0xc
+	.byte	0x1d
+	.byte	0x0
+	.byte	0x9
+	.byte	0x40
+	.byte	0x1f
+	.align	2
+$LECIE0:
+	.4byte	$LEFDE1-$LSFDE1
+$LSFDE1:
+	.4byte	$LSFDE1-__FRAME_BEGIN__0
+	.4byte	$LFB1
+	.4byte	$LFE1-$LFB1
+	.byte	0x4
+	.4byte	$LCFI0-$LFB1
+	.byte	0xe
+	.byte	0x30
+	.byte	0x4
+	.4byte	$LCFI1-$LCFI0
+	.byte	0x90
+	.byte	0x2
+	.byte	0x4
+	.4byte	$LCFI2-$LCFI1
+	.byte	0x91
+	.byte	0x4
+	.byte	0x4
+	.4byte	$LCFI3-$LCFI2
+	.byte	0x5
+	.byte	0x40
+	.byte	0x6
+	.align	2
+$LEFDE1:
+	.4byte	$LEFDE5-$LSFDE5
+$LSFDE5:
+	.4byte	$LSFDE5-__FRAME_BEGIN__0
+	.4byte	$LFB3
+	.4byte	$LFE3-$LFB3
+	.align	2
+$LEFDE5:
+	.4byte	$LEFDE15-$LSFDE15
+$LSFDE15:
+	.4byte	$LSFDE15-__FRAME_BEGIN__0
+	.4byte	$LFB8
+	.4byte	$LFE8-$LFB8
+	.byte	0x4
+	.4byte	$LCFI9-$LFB8
+	.byte	0xe
+	.byte	0x10
+	.byte	0x4
+	.4byte	$LCFI10-$LCFI9
+	.byte	0x5
+	.byte	0x40
+	.byte	0x2
+	.align	2
+$LEFDE15:
+	.4byte	$LEFDE17-$LSFDE17
+$LSFDE17:
+	.4byte	$LSFDE17-__FRAME_BEGIN__0
+	.4byte	$LFB9
+	.4byte	$LFE9-$LFB9
+	.byte	0x4
+	.4byte	$LCFI11-$LFB9
+	.byte	0xe
+	.byte	0x10
+	.byte	0x4
+	.4byte	$LCFI12-$LCFI11
+	.byte	0x5
+	.byte	0x40
+	.byte	0x2
+	.align	2
+$LEFDE17:
+	.4byte	0x0
+	.align	0
+
+	.section .gnu.linkonce.d.tf__H1Zi_X01_X01,"a",@progbits
+	.align	2
+	.globl	_GLOBAL_$F$1force_link_once.c@@@@@@
+_GLOBAL_$F$1force_link_once.c@@@@@@:
+__FRAME_BEGIN__1:
+	.4byte	$LECIE1-$LSCIE1
+$LSCIE1:
+	.4byte	0x0
+	.byte	0x1
+	.byte	0x0
+	.byte	0x1
+	.byte	0x78
+	.byte	0x40
+	.byte	0xc
+	.byte	0x1d
+	.byte	0x0
+	.byte	0x9
+	.byte	0x40
+	.byte	0x1f
+	.align	2
+$LECIE1:
+	.4byte	$LEFDE3-$LSFDE3
+$LSFDE3:
+	.4byte	$LSFDE3-__FRAME_BEGIN__1
+	.4byte	$LFB2
+	.4byte	$LFE2-$LFB2
+	.align	2
+$LEFDE3:
+	.4byte	0x0
+	.align	0
+
+	.section .gnu.linkonce.d.il__Fi,"a",@progbits
+	.align	2
+	.globl	_GLOBAL_$F$2force_link_once.c@@@@@@
+_GLOBAL_$F$2force_link_once.c@@@@@@:
+__FRAME_BEGIN__2:
+	.4byte	$LECIE2-$LSCIE2
+$LSCIE2:
+	.4byte	0x0
+	.byte	0x1
+	.byte	0x0
+	.byte	0x1
+	.byte	0x78
+	.byte	0x40
+	.byte	0xc
+	.byte	0x1d
+	.byte	0x0
+	.byte	0x9
+	.byte	0x40
+	.byte	0x1f
+	.align	2
+$LECIE2:
+	.4byte	$LEFDE7-$LSFDE7
+$LSFDE7:
+	.4byte	$LSFDE7-__FRAME_BEGIN__2
+	.4byte	$LFB4
+	.4byte	$LFE4-$LFB4
+	.align	2
+$LEFDE7:
+	.4byte	0x0
+	.align	0
+
+	.section .gnu.linkonce.d.__tft1V1Zi,"a",@progbits
+	.align	2
+	.globl	_GLOBAL_$F$3force_link_once.c@@@@@@
+_GLOBAL_$F$3force_link_once.c@@@@@@:
+__FRAME_BEGIN__3:
+	.4byte	$LECIE3-$LSCIE3
+$LSCIE3:
+	.4byte	0x0
+	.byte	0x1
+	.byte	0x0
+	.byte	0x1
+	.byte	0x78
+	.byte	0x40
+	.byte	0xc
+	.byte	0x1d
+	.byte	0x0
+	.byte	0x9
+	.byte	0x40
+	.byte	0x1f
+	.align	2
+$LECIE3:
+	.4byte	$LEFDE9-$LSFDE9
+$LSFDE9:
+	.4byte	$LSFDE9-__FRAME_BEGIN__3
+	.4byte	$LFB5
+	.4byte	$LFE5-$LFB5
+	.byte	0x4
+	.4byte	$LCFI4-$LFB5
+	.byte	0xe
+	.byte	0x20
+	.byte	0x4
+	.4byte	$LCFI5-$LCFI4
+	.byte	0x90
+	.byte	0x2
+	.byte	0x4
+	.4byte	$LCFI6-$LCFI5
+	.byte	0x5
+	.byte	0x40
+	.byte	0x4
+	.align	2
+$LEFDE9:
+	.4byte	0x0
+	.align	0
+
+	.section .gnu.linkonce.d.get__t1V1Zi,"a",@progbits
+	.align	2
+	.globl	_GLOBAL_$F$4force_link_once.c@@@@@@
+_GLOBAL_$F$4force_link_once.c@@@@@@:
+__FRAME_BEGIN__4:
+	.4byte	$LECIE4-$LSCIE4
+$LSCIE4:
+	.4byte	0x0
+	.byte	0x1
+	.byte	0x0
+	.byte	0x1
+	.byte	0x78
+	.byte	0x40
+	.byte	0xc
+	.byte	0x1d
+	.byte	0x0
+	.byte	0x9
+	.byte	0x40
+	.byte	0x1f
+	.align	2
+$LECIE4:
+	.4byte	$LEFDE11-$LSFDE11
+$LSFDE11:
+	.4byte	$LSFDE11-__FRAME_BEGIN__4
+	.4byte	$LFB6
+	.4byte	$LFE6-$LFB6
+	.align	2
+$LEFDE11:
+	.4byte	0x0
+	.align	0
+
+	.section .gnu.linkonce.d._$_t1V1Zi,"a",@progbits
+	.align	2
+	.globl	_GLOBAL_$F$5force_link_once.c@@@@@@
+_GLOBAL_$F$5force_link_once.c@@@@@@:
+__FRAME_BEGIN__5:
+	.4byte	$LECIE5-$LSCIE5
+$LSCIE5:
+	.4byte	0x0
+	.byte	0x1
+	.byte	0x0
+	.byte	0x1
+	.byte	0x78
+	.byte	0x40
+	.byte	0xc
+	.byte	0x1d
+	.byte	0x0
+	.byte	0x9
+	.byte	0x40
+	.byte	0x1f
+	.align	2
+$LECIE5:
+	.4byte	$LEFDE13-$LSFDE13
+$LSFDE13:
+	.4byte	$LSFDE13-__FRAME_BEGIN__5
+	.4byte	$LFB7
+	.4byte	$LFE7-$LFB7
+	.byte	0x4
+	.4byte	$LCFI7-$LFB7
+	.byte	0xe
+	.byte	0x10
+	.byte	0x4
+	.4byte	$LCFI8-$LCFI7
+	.byte	0x5
+	.byte	0x40
+	.byte	0x2
+	.align	2
+$LEFDE13:
+	.4byte	0x0
+	.align	0

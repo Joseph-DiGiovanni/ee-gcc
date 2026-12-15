@@ -1,0 +1,4 @@
+inline-static-data.c: In function `int * f2()':
+inline-static-data.c:7: warning: sorry: semantics of inline function static data `int y' are wrong (you'll wind up with multiple copies)
+inline-static-data.c:7: warning:   you can work around this by removing the initializer
+exit 0

@@ -59,10 +59,10 @@ f:
 	.mask	0xc0030000,-16
 	.fmask	0x00000000,0
 	subu	$sp,$sp,112
-	sq $31,96($sp)
-	sq $fp,80($sp)
-	sq $17,64($sp)
-	sq $16,48($sp)
+	sq $16,96($sp)
+	sq $17,80($sp)
+	sq $fp,64($sp)
+	sd	$31,48($sp)
 	move	$fp,$sp
 $LM2:
 	.stabn 68,0,16,$LM2
@@ -139,10 +139,10 @@ $LM15:
 	.stabn 68,0,32,$LM15
 $L2:
 	move	$sp,$fp
-	lq $31,96($sp)
-	lq $fp,80($sp)
-	lq $17,64($sp)
-	lq $16,48($sp)
+	lq $16,96($sp)
+	lq $17,80($sp)
+	lq $fp,64($sp)
+	ld	$31,48($sp)
 	addu	$sp,$sp,112
 	j	$31
 	.end	f

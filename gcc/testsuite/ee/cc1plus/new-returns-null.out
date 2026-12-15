@@ -1,0 +1,1353 @@
+	.file	1 "new-returns-null.c"
+gcc2_compiled.:
+__gnu_compiled_cplusplus:
+	.text
+	.align	3
+	.globl	__1D
+$LFB1:
+	.ent	__1D
+__1D:
+	.frame	$fp,48,$31		# vars= 0, regs= 6/0, args= 0, extra= 0
+	.mask	0xc0010000,-16
+	.fmask	0x00000000,0
+	subu	$sp,$sp,48
+$LCFI0:
+	sq $16,32($sp)
+$LCFI1:
+	sq $fp,16($sp)
+$LCFI2:
+	sd	$31,0($sp)
+$LCFI3:
+	move	$fp,$sp
+$LCFI4:
+	move	$16,$4
+	beq	$16,$0,$L3
+$L3:
+	li	$2,7			# 0x7
+	sw	$2,0($16)
+	li	$4,2			# 0x2
+	jal	g__Fi
+$L4:
+	move	$2,$16
+	b	$L2
+$L2:
+	move	$sp,$fp
+	lq $16,32($sp)
+	lq $fp,16($sp)
+	ld	$31,0($sp)
+	addu	$sp,$sp,48
+	j	$31
+	.end	__1D
+$LFE1:
+	.align	3
+	.globl	mk__Fv
+$LFB2:
+	.ent	mk__Fv
+mk__Fv:
+	.frame	$fp,80,$31		# vars= 0, regs= 10/0, args= 0, extra= 0
+	.mask	0xc0070000,-16
+	.fmask	0x00000000,0
+	subu	$sp,$sp,80
+$LCFI5:
+	sq $16,64($sp)
+$LCFI6:
+	sq $17,48($sp)
+$LCFI7:
+	sq $18,32($sp)
+$LCFI8:
+	sq $fp,16($sp)
+$LCFI9:
+	sd	$31,0($sp)
+$LCFI10:
+	move	$fp,$sp
+$LCFI11:
+	li	$4,12			# 0xc
+	jal	__builtin_new
+	move	$16,$2
+	li	$17,1			# 0x1
+$LEHB12:
+	move	$4,$16
+	jal	__1C
+	move	$18,$2
+	move	$17,$0
+$LEHB15:
+	beq	$17,$0,$L18
+	move	$4,$16
+	jal	__builtin_delete
+	b	$L18
+	.p2align 2
+$L17:
+$L18:
+$LEHE15:
+	move	$2,$18
+	b	$L11
+$LEHE12:
+	b	$L14
+	.p2align 2
+$L13:
+	jal	__throw
+	.p2align 2
+$L14:
+	b	$L21
+$LEHB22:
+	.p2align 2
+$L12:
+	beq	$17,$0,$L20
+	move	$4,$16
+	jal	__builtin_delete
+	b	$L20
+	.p2align 2
+$L19:
+$L20:
+	b	$L13
+	.p2align 2
+$L15:
+	b	$L13
+$LEHE22:
+	b	$L22
+	.p2align 2
+$L23:
+	jal	__throw
+	.p2align 2
+$L24:
+$L22:
+	jal	terminate__Fv
+	.p2align 2
+$L21:
+$L11:
+	move	$sp,$fp
+	lq $16,64($sp)
+	lq $17,48($sp)
+	lq $18,32($sp)
+	lq $fp,16($sp)
+	ld	$31,0($sp)
+	addu	$sp,$sp,80
+	j	$31
+	.end	mk__Fv
+$LFE2:
+	.align	3
+	.globl	__1M
+$LFB3:
+	.ent	__1M
+__1M:
+	.frame	$fp,48,$31		# vars= 0, regs= 6/0, args= 0, extra= 0
+	.mask	0xc0010000,-16
+	.fmask	0x00000000,0
+	subu	$sp,$sp,48
+$LCFI12:
+	sq $16,32($sp)
+$LCFI13:
+	sq $fp,16($sp)
+$LCFI14:
+	sd	$31,0($sp)
+$LCFI15:
+	move	$fp,$sp
+$LCFI16:
+	move	$16,$4
+	addu	$2,$16,4
+	move	$4,$2
+	jal	__2V1
+	addu	$2,$16,12
+	move	$4,$2
+	jal	__2V2
+	beq	$16,$0,$L29
+	la	$2,_vt$1M$2V2
+	sw	$2,16($16)
+	la	$2,_vt$1M
+	sw	$2,8($16)
+$L29:
+	li	$4,4			# 0x4
+	jal	g__Fi
+$L30:
+	move	$2,$16
+	b	$L25
+$L25:
+	move	$sp,$fp
+	lq $16,32($sp)
+	lq $fp,16($sp)
+	ld	$31,0($sp)
+	addu	$sp,$sp,48
+	j	$31
+	.end	__1M
+$LFE3:
+	.align	3
+	.globl	__2VMi
+$LFB4:
+	.ent	__2VMi
+__2VMi:
+	.frame	$fp,112,$31		# vars= 48, regs= 8/0, args= 0, extra= 0
+	.mask	0xc0030000,-16
+	.fmask	0x00000000,0
+	subu	$sp,$sp,112
+$LCFI17:
+	sq $16,96($sp)
+$LCFI18:
+	sq $17,80($sp)
+$LCFI19:
+	sq $fp,64($sp)
+$LCFI20:
+	sd	$31,48($sp)
+$LCFI21:
+	move	$fp,$sp
+$LCFI22:
+	move	$16,$4
+	sw	$5,0($fp)
+	lw	$2,0($fp)
+	beq	$2,$0,$L32
+	addu	$2,$16,12
+	sw	$2,4($16)
+	addu	$2,$16,20
+	sw	$2,0($16)
+$L32:
+	lw	$2,0($fp)
+	beq	$2,$0,$L33
+	lw	$4,4($16)
+	jal	__2V1
+$L33:
+	lw	$2,0($fp)
+	beq	$2,$0,$L34
+	lw	$4,0($16)
+	jal	__2V2
+$L34:
+	beq	$16,$0,$L35
+	lw	$2,4($16)
+	la	$3,_vt$2VM$2V1
+	sw	$3,4($2)
+$L35:
+	beq	$16,$0,$L36
+	lw	$2,0($16)
+	la	$3,_vt$2VM$2V2
+	sw	$3,4($2)
+$L36:
+	lw	$2,0($fp)
+	bne	$2,$0,$L37
+	addu	$2,$fp,16
+	la	$3,_vt$2VM$2V1
+	la	$2,_vt$2VM$2V1
+	ld	$3,0($2)
+	sd	$3,16($fp)
+	ld	$3,8($2)
+	sd	$3,24($fp)
+	ld	$2,16($2)
+	sd	$2,32($fp)
+	lw	$2,4($16)
+	addu	$3,$fp,16
+	sw	$3,4($2)
+	lw	$3,4($16)
+	addu	$2,$3,-12
+	subu	$17,$16,$2
+	lhu	$2,_vt$2VM$2V1+8
+	move	$3,$17
+	addu	$2,$2,$3
+	sh	$2,24($fp)
+$L37:
+	beq	$16,$0,$L38
+$L38:
+	li	$4,4			# 0x4
+	jal	g__Fi
+$L39:
+	move	$2,$16
+	b	$L31
+$L31:
+	move	$sp,$fp
+	lq $16,96($sp)
+	lq $17,80($sp)
+	lq $fp,64($sp)
+	ld	$31,48($sp)
+	addu	$sp,$sp,112
+	j	$31
+	.end	__2VMi
+$LFE4:
+	.align	3
+	.globl	_$_2VM
+$LFB5:
+	.ent	_$_2VM
+_$_2VM:
+	.frame	$fp,112,$31		# vars= 48, regs= 8/0, args= 0, extra= 0
+	.mask	0xc0030000,-16
+	.fmask	0x00000000,0
+	subu	$sp,$sp,112
+$LCFI23:
+	sq $16,96($sp)
+$LCFI24:
+	sq $17,80($sp)
+$LCFI25:
+	sq $fp,64($sp)
+$LCFI26:
+	sd	$31,48($sp)
+$LCFI27:
+	move	$fp,$sp
+$LCFI28:
+	move	$16,$4
+	sw	$5,0($fp)
+	beq	$16,$0,$L44
+	lw	$2,4($16)
+	la	$3,_vt$2VM$2V1
+	sw	$3,4($2)
+$L44:
+	beq	$16,$0,$L45
+	lw	$2,0($16)
+	la	$3,_vt$2VM$2V2
+	sw	$3,4($2)
+$L45:
+	lw	$2,0($fp)
+	bne	$2,$0,$L46
+	addu	$2,$fp,16
+	la	$3,_vt$2VM$2V1
+	la	$2,_vt$2VM$2V1
+	ld	$3,0($2)
+	sd	$3,16($fp)
+	ld	$3,8($2)
+	sd	$3,24($fp)
+	ld	$2,16($2)
+	sd	$2,32($fp)
+	lw	$2,4($16)
+	addu	$3,$fp,16
+	sw	$3,4($2)
+	lw	$3,4($16)
+	addu	$2,$3,-12
+	subu	$17,$16,$2
+	lhu	$2,_vt$2VM$2V1+8
+	move	$3,$17
+	addu	$2,$2,$3
+	sh	$2,24($fp)
+$L46:
+	li	$4,6			# 0x6
+	jal	g__Fi
+$L41:
+	lw	$3,0($fp)
+	andi	$2,$3,0x2
+	beq	$2,$0,$L42
+$L42:
+	lw	$3,0($fp)
+	andi	$2,$3,0x1
+	beq	$2,$0,$L43
+	move	$4,$16
+	jal	__builtin_delete
+$L43:
+$L40:
+	move	$sp,$fp
+	lq $16,96($sp)
+	lq $17,80($sp)
+	lq $fp,64($sp)
+	ld	$31,48($sp)
+	addu	$sp,$sp,112
+	j	$31
+	.end	_$_2VM
+$LFE5:
+	.align	3
+	.globl	__1Ki
+$LFB6:
+	.ent	__1Ki
+__1Ki:
+	.frame	$fp,64,$31		# vars= 16, regs= 6/0, args= 0, extra= 0
+	.mask	0xc0010000,-16
+	.fmask	0x00000000,0
+	subu	$sp,$sp,64
+$LCFI29:
+	sq $16,48($sp)
+$LCFI30:
+	sq $fp,32($sp)
+$LCFI31:
+	sd	$31,16($sp)
+$LCFI32:
+	move	$fp,$sp
+$LCFI33:
+	move	$16,$4
+	sw	$5,0($fp)
+	lw	$2,0($fp)
+	beq	$2,$0,$L48
+	addu	$2,$16,8
+	sw	$2,0($16)
+$L48:
+	lw	$2,0($fp)
+	beq	$2,$0,$L49
+	lw	$4,0($16)
+	jal	__1N
+$L49:
+	beq	$16,$0,$L52
+$L52:
+	beq	$16,$0,$L53
+$L53:
+	li	$4,5			# 0x5
+	jal	g__Fi
+$L54:
+	move	$2,$16
+	b	$L47
+$L47:
+	move	$sp,$fp
+	lq $16,48($sp)
+	lq $fp,32($sp)
+	ld	$31,16($sp)
+	addu	$sp,$sp,64
+	j	$31
+	.end	__1Ki
+$LFE6:
+	.align	3
+	.globl	main
+$LFB7:
+	.ent	main
+main:
+	.frame	$fp,80,$31		# vars= 16, regs= 8/0, args= 0, extra= 0
+	.mask	0xc0030000,-16
+	.fmask	0x00000000,0
+	subu	$sp,$sp,80
+$LCFI34:
+	sq $16,64($sp)
+$LCFI35:
+	sq $17,48($sp)
+$LCFI36:
+	sq $fp,32($sp)
+$LCFI37:
+	sd	$31,16($sp)
+$LCFI38:
+	move	$fp,$sp
+$LCFI39:
+	jal	__main
+$LEHB66:
+	li	$4,1			# 0x1
+	jal	__builtin_new
+	move	$16,$2
+	li	$17,1			# 0x1
+$LEHB68:
+	move	$4,$16
+	jal	__1T
+	move	$17,$0
+$LEHE68:
+	b	$L70
+	.p2align 2
+$L69:
+	jal	__throw
+	.p2align 2
+$L70:
+	beq	$17,$0,$L72
+	move	$4,$16
+	jal	__builtin_delete
+	b	$L72
+	.p2align 2
+$L71:
+$L72:
+$LEHE66:
+	b	$L74
+	.p2align 2
+$L67:
+	jal	__throw
+	.p2align 2
+$L73:
+$L74:
+	move	$2,$0
+	b	$L65
+	b	$L82
+$LEHB83:
+	.p2align 2
+$L68:
+	beq	$17,$0,$L76
+	move	$4,$16
+	jal	__builtin_delete
+	b	$L76
+	.p2align 2
+$L75:
+$L76:
+	b	$L69
+$LEHB77:
+	.p2align 2
+$L66:
+	jal	__start_cp_handler
+	sw	$2,0($fp)
+$LEHB79:
+$LEHE79:
+	b	$L81
+	.p2align 2
+$L80:
+	jal	__throw
+	.p2align 2
+$L81:
+	lw	$4,0($fp)
+	jal	__cp_pop_exception
+	b	$L74
+$LEHE77:
+	b	$L67
+	.p2align 2
+$L79:
+	lw	$4,0($fp)
+	jal	__cp_pop_exception
+	b	$L80
+	.p2align 2
+$L77:
+	b	$L67
+$LEHE83:
+	b	$L83
+	.p2align 2
+$L84:
+	jal	__throw
+	.p2align 2
+$L85:
+$L83:
+	jal	terminate__Fv
+	.p2align 2
+$L82:
+$L65:
+	move	$sp,$fp
+	lq $16,64($sp)
+	lq $17,48($sp)
+	lq $fp,32($sp)
+	ld	$31,16($sp)
+	addu	$sp,$sp,80
+	j	$31
+	.end	main
+$LFE7:
+	.section .gnu.linkonce.t.__2V1,"ax",@progbits
+	.align	3
+	.weak	__2V1
+$LFB8:
+	.ent	__2V1
+__2V1:
+	.frame	$fp,16,$31		# vars= 0, regs= 2/0, args= 0, extra= 0
+	.mask	0x40000000,-16
+	.fmask	0x00000000,0
+	subu	$sp,$sp,16
+$LCFI40:
+	sq $fp,0($sp)
+$LCFI41:
+	move	$fp,$sp
+$LCFI42:
+	move	$3,$4
+	beq	$3,$0,$L8
+	la	$2,_vt$2V1
+	sw	$2,4($3)
+$L7:
+$L8:
+	move	$2,$3
+	b	$L6
+$L6:
+	move	$sp,$fp
+	lq $fp,0($sp)
+	addu	$sp,$sp,16
+	j	$31
+	.end	__2V1
+$LFE8:
+	.section .gnu.linkonce.t.__2V2,"ax",@progbits
+	.align	3
+	.weak	__2V2
+$LFB9:
+	.ent	__2V2
+__2V2:
+	.frame	$fp,16,$31		# vars= 0, regs= 2/0, args= 0, extra= 0
+	.mask	0x40000000,-16
+	.fmask	0x00000000,0
+	subu	$sp,$sp,16
+$LCFI43:
+	sq $fp,0($sp)
+$LCFI44:
+	move	$fp,$sp
+$LCFI45:
+	move	$3,$4
+	beq	$3,$0,$L28
+	la	$2,_vt$2V2
+	sw	$2,4($3)
+$L27:
+$L28:
+	move	$2,$3
+	b	$L26
+$L26:
+	move	$sp,$fp
+	lq $fp,0($sp)
+	addu	$sp,$sp,16
+	j	$31
+	.end	__2V2
+$LFE9:
+	.section .gnu.linkonce.t.__1N,"ax",@progbits
+	.align	3
+	.weak	__1N
+$LFB10:
+	.ent	__1N
+__1N:
+	.frame	$fp,16,$31		# vars= 0, regs= 2/0, args= 0, extra= 0
+	.mask	0x40000000,-16
+	.fmask	0x00000000,0
+	subu	$sp,$sp,16
+$LCFI46:
+	sq $fp,0($sp)
+$LCFI47:
+	move	$fp,$sp
+$LCFI48:
+	move	$3,$4
+$L51:
+	move	$2,$3
+	b	$L50
+$L50:
+	move	$sp,$fp
+	lq $fp,0($sp)
+	addu	$sp,$sp,16
+	j	$31
+	.end	__1N
+$LFE10:
+	.section .gnu.linkonce.t.__1C,"ax",@progbits
+	.align	3
+	.weak	__1C
+$LFB11:
+	.ent	__1C
+__1C:
+	.frame	$fp,48,$31		# vars= 0, regs= 6/0, args= 0, extra= 0
+	.mask	0xc0010000,-16
+	.fmask	0x00000000,0
+	subu	$sp,$sp,48
+$LCFI49:
+	sq $16,32($sp)
+$LCFI50:
+	sq $fp,16($sp)
+$LCFI51:
+	sd	$31,0($sp)
+$LCFI52:
+	move	$fp,$sp
+$LCFI53:
+	move	$16,$4
+	move	$4,$16
+	jal	__2V1
+	beq	$16,$0,$L9
+	la	$2,_vt$1C
+	sw	$2,4($16)
+$L9:
+	li	$2,5			# 0x5
+	sw	$2,8($16)
+	li	$4,1			# 0x1
+	jal	g__Fi
+$L10:
+	move	$2,$16
+	b	$L5
+$L5:
+	move	$sp,$fp
+	lq $16,32($sp)
+	lq $fp,16($sp)
+	ld	$31,0($sp)
+	addu	$sp,$sp,48
+	j	$31
+	.end	__1C
+$LFE11:
+	.section .gnu.linkonce.t.__1T,"ax",@progbits
+	.align	3
+	.weak	__1T
+$LFB12:
+	.ent	__1T
+__1T:
+	.frame	$fp,64,$31		# vars= 0, regs= 8/0, args= 0, extra= 0
+	.mask	0xc0030000,-16
+	.fmask	0x00000000,0
+	subu	$sp,$sp,64
+$LCFI54:
+	sq $16,48($sp)
+$LCFI55:
+	sq $17,32($sp)
+$LCFI56:
+	sq $fp,16($sp)
+$LCFI57:
+	sd	$31,0($sp)
+$LCFI58:
+	move	$fp,$sp
+$LCFI59:
+	move	$16,$4
+	beq	$16,$0,$L56
+$L56:
+	li	$4,4			# 0x4
+	jal	__eh_alloc
+	move	$17,$2
+$LEHB57:
+	li	$2,1			# 0x1
+	sw	$2,0($17)
+$LEHE57:
+	b	$L59
+	.p2align 2
+$L58:
+	jal	__throw
+	.p2align 2
+$L59:
+	jal	__tfi
+	move	$4,$17
+	move	$5,$2
+	move	$6,$0
+	jal	__cp_push_exception
+	jal	__throw
+	.p2align 2
+$L60:
+	move	$2,$16
+	b	$L55
+	b	$L61
+$LEHB62:
+	.p2align 2
+$L57:
+	jal	terminate__Fv
+$LEHE62:
+	b	$L62
+	.p2align 2
+$L63:
+	jal	__throw
+	.p2align 2
+$L64:
+$L62:
+	jal	terminate__Fv
+	.p2align 2
+$L61:
+$L55:
+	move	$sp,$fp
+	lq $16,48($sp)
+	lq $17,32($sp)
+	lq $fp,16($sp)
+	ld	$31,0($sp)
+	addu	$sp,$sp,64
+	j	$31
+	.end	__1T
+$LFE12:
+	.weak	_vt$1C
+	.section .gnu.linkonce.d._vt$1C,"aw",@progbits
+	.align	3
+	.type	 _vt$1C,@object
+	.size	 _vt$1C,24
+_vt$1C:
+	.half	0
+	.half	0
+	.word	__tf1C
+	.half	0
+	.half	0
+	.word	h1__2V1
+	.space	8
+
+	.comm	__ti1C,12,8
+	.sdata
+	.align	3
+$LC0:
+	.ascii	"1C\000"
+	.section .gnu.linkonce.t.__tf1C,"ax",@progbits
+	.align	3
+	.weak	__tf1C
+$LFB13:
+	.ent	__tf1C
+__tf1C:
+	.frame	$fp,32,$31		# vars= 0, regs= 4/0, args= 0, extra= 0
+	.mask	0xc0000000,-16
+	.fmask	0x00000000,0
+	subu	$sp,$sp,32
+$LCFI60:
+	sq $fp,16($sp)
+$LCFI61:
+	sd	$31,0($sp)
+$LCFI62:
+	move	$fp,$sp
+$LCFI63:
+	lw	$2,__ti1C
+	bne	$2,$0,$L87
+	jal	__tf2V1
+	la	$4,__ti1C
+	la	$5,$LC0
+	la	$6,__ti2V1
+	jal	__rtti_si
+$L87:
+	la	$2,__ti1C
+	b	$L86
+	.p2align 2
+$L86:
+	move	$sp,$fp
+	lq $fp,16($sp)
+	ld	$31,0($sp)
+	addu	$sp,$sp,32
+	j	$31
+	.end	__tf1C
+$LFE13:
+	.section .gcc_except_table,"aw",@progbits
+	.align	2
+__EXCEPTION_TABLE__:
+	.word	$LEHB12
+	.word	$LEHE12
+	.word	$L12
+
+	.word	$LEHB15
+	.word	$LEHE15
+	.word	$L15
+
+	.word	$LEHB22
+	.word	$LEHE22
+	.word	$L22
+
+	.word	$LEHB66
+	.word	$LEHE66
+	.word	$L66
+
+	.word	$LEHB68
+	.word	$LEHE68
+	.word	$L68
+
+	.word	$LEHB83
+	.word	$LEHE83
+	.word	$L83
+
+	.word	$LEHB77
+	.word	$LEHE77
+	.word	$L77
+
+	.word	$LEHB79
+	.word	$LEHE79
+	.word	$L79
+
+	.word	$LEHB57
+	.word	$LEHE57
+	.word	$L57
+
+	.word	$LEHB62
+	.word	$LEHE62
+	.word	$L62
+
+$LRTH1:
+	.word	-1
+	.word	-1
+
+
+	.data
+	.align	2
+	.globl	_GLOBAL_$F$0new_returns_null.c@@@@@@
+_GLOBAL_$F$0new_returns_null.c@@@@@@:
+__FRAME_BEGIN__0:
+	.4byte	$LECIE0-$LSCIE0
+$LSCIE0:
+	.4byte	0x0
+	.byte	0x1
+	.ascii	"eh\000"
+
+	.4byte	__EXCEPTION_TABLE__
+	.byte	0x1
+	.byte	0x78
+	.byte	0x40
+	.byte	0xc
+	.byte	0x1d
+	.byte	0x0
+	.byte	0x9
+	.byte	0x40
+	.byte	0x1f
+	.align	2
+$LECIE0:
+	.4byte	$LEFDE1-$LSFDE1
+$LSFDE1:
+	.4byte	$LSFDE1-__FRAME_BEGIN__0
+	.4byte	$LFB1
+	.4byte	$LFE1-$LFB1
+	.byte	0x4
+	.4byte	$LCFI0-$LFB1
+	.byte	0xe
+	.byte	0x30
+	.byte	0x4
+	.4byte	$LCFI1-$LCFI0
+	.byte	0x90
+	.byte	0x2
+	.byte	0x4
+	.4byte	$LCFI2-$LCFI1
+	.byte	0x9e
+	.byte	0x4
+	.byte	0x4
+	.4byte	$LCFI3-$LCFI2
+	.byte	0x5
+	.byte	0x40
+	.byte	0x6
+	.byte	0x4
+	.4byte	$LCFI4-$LCFI3
+	.byte	0xc
+	.byte	0x1e
+	.byte	0x30
+	.align	2
+$LEFDE1:
+	.4byte	$LEFDE3-$LSFDE3
+$LSFDE3:
+	.4byte	$LSFDE3-__FRAME_BEGIN__0
+	.4byte	$LFB2
+	.4byte	$LFE2-$LFB2
+	.byte	0x4
+	.4byte	$LCFI5-$LFB2
+	.byte	0xe
+	.byte	0x50
+	.byte	0x4
+	.4byte	$LCFI6-$LCFI5
+	.byte	0x90
+	.byte	0x2
+	.byte	0x4
+	.4byte	$LCFI7-$LCFI6
+	.byte	0x91
+	.byte	0x4
+	.byte	0x4
+	.4byte	$LCFI8-$LCFI7
+	.byte	0x92
+	.byte	0x6
+	.byte	0x4
+	.4byte	$LCFI9-$LCFI8
+	.byte	0x9e
+	.byte	0x8
+	.byte	0x4
+	.4byte	$LCFI10-$LCFI9
+	.byte	0x5
+	.byte	0x40
+	.byte	0xa
+	.byte	0x4
+	.4byte	$LCFI11-$LCFI10
+	.byte	0xc
+	.byte	0x1e
+	.byte	0x50
+	.align	2
+$LEFDE3:
+	.4byte	$LEFDE5-$LSFDE5
+$LSFDE5:
+	.4byte	$LSFDE5-__FRAME_BEGIN__0
+	.4byte	$LFB3
+	.4byte	$LFE3-$LFB3
+	.byte	0x4
+	.4byte	$LCFI12-$LFB3
+	.byte	0xe
+	.byte	0x30
+	.byte	0x4
+	.4byte	$LCFI13-$LCFI12
+	.byte	0x90
+	.byte	0x2
+	.byte	0x4
+	.4byte	$LCFI14-$LCFI13
+	.byte	0x9e
+	.byte	0x4
+	.byte	0x4
+	.4byte	$LCFI15-$LCFI14
+	.byte	0x5
+	.byte	0x40
+	.byte	0x6
+	.byte	0x4
+	.4byte	$LCFI16-$LCFI15
+	.byte	0xc
+	.byte	0x1e
+	.byte	0x30
+	.align	2
+$LEFDE5:
+	.4byte	$LEFDE7-$LSFDE7
+$LSFDE7:
+	.4byte	$LSFDE7-__FRAME_BEGIN__0
+	.4byte	$LFB4
+	.4byte	$LFE4-$LFB4
+	.byte	0x4
+	.4byte	$LCFI17-$LFB4
+	.byte	0xe
+	.byte	0x70
+	.byte	0x4
+	.4byte	$LCFI18-$LCFI17
+	.byte	0x90
+	.byte	0x2
+	.byte	0x4
+	.4byte	$LCFI19-$LCFI18
+	.byte	0x91
+	.byte	0x4
+	.byte	0x4
+	.4byte	$LCFI20-$LCFI19
+	.byte	0x9e
+	.byte	0x6
+	.byte	0x4
+	.4byte	$LCFI21-$LCFI20
+	.byte	0x5
+	.byte	0x40
+	.byte	0x8
+	.byte	0x4
+	.4byte	$LCFI22-$LCFI21
+	.byte	0xc
+	.byte	0x1e
+	.byte	0x70
+	.align	2
+$LEFDE7:
+	.4byte	$LEFDE9-$LSFDE9
+$LSFDE9:
+	.4byte	$LSFDE9-__FRAME_BEGIN__0
+	.4byte	$LFB5
+	.4byte	$LFE5-$LFB5
+	.byte	0x4
+	.4byte	$LCFI23-$LFB5
+	.byte	0xe
+	.byte	0x70
+	.byte	0x4
+	.4byte	$LCFI24-$LCFI23
+	.byte	0x90
+	.byte	0x2
+	.byte	0x4
+	.4byte	$LCFI25-$LCFI24
+	.byte	0x91
+	.byte	0x4
+	.byte	0x4
+	.4byte	$LCFI26-$LCFI25
+	.byte	0x9e
+	.byte	0x6
+	.byte	0x4
+	.4byte	$LCFI27-$LCFI26
+	.byte	0x5
+	.byte	0x40
+	.byte	0x8
+	.byte	0x4
+	.4byte	$LCFI28-$LCFI27
+	.byte	0xc
+	.byte	0x1e
+	.byte	0x70
+	.align	2
+$LEFDE9:
+	.4byte	$LEFDE11-$LSFDE11
+$LSFDE11:
+	.4byte	$LSFDE11-__FRAME_BEGIN__0
+	.4byte	$LFB6
+	.4byte	$LFE6-$LFB6
+	.byte	0x4
+	.4byte	$LCFI29-$LFB6
+	.byte	0xe
+	.byte	0x40
+	.byte	0x4
+	.4byte	$LCFI30-$LCFI29
+	.byte	0x90
+	.byte	0x2
+	.byte	0x4
+	.4byte	$LCFI31-$LCFI30
+	.byte	0x9e
+	.byte	0x4
+	.byte	0x4
+	.4byte	$LCFI32-$LCFI31
+	.byte	0x5
+	.byte	0x40
+	.byte	0x6
+	.byte	0x4
+	.4byte	$LCFI33-$LCFI32
+	.byte	0xc
+	.byte	0x1e
+	.byte	0x40
+	.align	2
+$LEFDE11:
+	.4byte	$LEFDE13-$LSFDE13
+$LSFDE13:
+	.4byte	$LSFDE13-__FRAME_BEGIN__0
+	.4byte	$LFB7
+	.4byte	$LFE7-$LFB7
+	.byte	0x4
+	.4byte	$LCFI34-$LFB7
+	.byte	0xe
+	.byte	0x50
+	.byte	0x4
+	.4byte	$LCFI35-$LCFI34
+	.byte	0x90
+	.byte	0x2
+	.byte	0x4
+	.4byte	$LCFI36-$LCFI35
+	.byte	0x91
+	.byte	0x4
+	.byte	0x4
+	.4byte	$LCFI37-$LCFI36
+	.byte	0x9e
+	.byte	0x6
+	.byte	0x4
+	.4byte	$LCFI38-$LCFI37
+	.byte	0x5
+	.byte	0x40
+	.byte	0x8
+	.byte	0x4
+	.4byte	$LCFI39-$LCFI38
+	.byte	0xc
+	.byte	0x1e
+	.byte	0x50
+	.align	2
+$LEFDE13:
+	.4byte	0x0
+	.align	0
+
+	.section .gnu.linkonce.d.__2V1,"a",@progbits
+	.align	2
+	.globl	_GLOBAL_$F$1new_returns_null.c@@@@@@
+_GLOBAL_$F$1new_returns_null.c@@@@@@:
+__FRAME_BEGIN__1:
+	.4byte	$LECIE1-$LSCIE1
+$LSCIE1:
+	.4byte	0x0
+	.byte	0x1
+	.ascii	"eh\000"
+
+	.4byte	__EXCEPTION_TABLE__
+	.byte	0x1
+	.byte	0x78
+	.byte	0x40
+	.byte	0xc
+	.byte	0x1d
+	.byte	0x0
+	.byte	0x9
+	.byte	0x40
+	.byte	0x1f
+	.align	2
+$LECIE1:
+	.4byte	$LEFDE15-$LSFDE15
+$LSFDE15:
+	.4byte	$LSFDE15-__FRAME_BEGIN__1
+	.4byte	$LFB8
+	.4byte	$LFE8-$LFB8
+	.byte	0x4
+	.4byte	$LCFI40-$LFB8
+	.byte	0xe
+	.byte	0x10
+	.byte	0x4
+	.4byte	$LCFI41-$LCFI40
+	.byte	0x9e
+	.byte	0x2
+	.byte	0x4
+	.4byte	$LCFI42-$LCFI41
+	.byte	0xc
+	.byte	0x1e
+	.byte	0x10
+	.align	2
+$LEFDE15:
+	.4byte	0x0
+	.align	0
+
+	.section .gnu.linkonce.d.__2V2,"a",@progbits
+	.align	2
+	.globl	_GLOBAL_$F$2new_returns_null.c@@@@@@
+_GLOBAL_$F$2new_returns_null.c@@@@@@:
+__FRAME_BEGIN__2:
+	.4byte	$LECIE2-$LSCIE2
+$LSCIE2:
+	.4byte	0x0
+	.byte	0x1
+	.ascii	"eh\000"
+
+	.4byte	__EXCEPTION_TABLE__
+	.byte	0x1
+	.byte	0x78
+	.byte	0x40
+	.byte	0xc
+	.byte	0x1d
+	.byte	0x0
+	.byte	0x9
+	.byte	0x40
+	.byte	0x1f
+	.align	2
+$LECIE2:
+	.4byte	$LEFDE17-$LSFDE17
+$LSFDE17:
+	.4byte	$LSFDE17-__FRAME_BEGIN__2
+	.4byte	$LFB9
+	.4byte	$LFE9-$LFB9
+	.byte	0x4
+	.4byte	$LCFI43-$LFB9
+	.byte	0xe
+	.byte	0x10
+	.byte	0x4
+	.4byte	$LCFI44-$LCFI43
+	.byte	0x9e
+	.byte	0x2
+	.byte	0x4
+	.4byte	$LCFI45-$LCFI44
+	.byte	0xc
+	.byte	0x1e
+	.byte	0x10
+	.align	2
+$LEFDE17:
+	.4byte	0x0
+	.align	0
+
+	.section .gnu.linkonce.d.__1N,"a",@progbits
+	.align	2
+	.globl	_GLOBAL_$F$3new_returns_null.c@@@@@@
+_GLOBAL_$F$3new_returns_null.c@@@@@@:
+__FRAME_BEGIN__3:
+	.4byte	$LECIE3-$LSCIE3
+$LSCIE3:
+	.4byte	0x0
+	.byte	0x1
+	.ascii	"eh\000"
+
+	.4byte	__EXCEPTION_TABLE__
+	.byte	0x1
+	.byte	0x78
+	.byte	0x40
+	.byte	0xc
+	.byte	0x1d
+	.byte	0x0
+	.byte	0x9
+	.byte	0x40
+	.byte	0x1f
+	.align	2
+$LECIE3:
+	.4byte	$LEFDE19-$LSFDE19
+$LSFDE19:
+	.4byte	$LSFDE19-__FRAME_BEGIN__3
+	.4byte	$LFB10
+	.4byte	$LFE10-$LFB10
+	.byte	0x4
+	.4byte	$LCFI46-$LFB10
+	.byte	0xe
+	.byte	0x10
+	.byte	0x4
+	.4byte	$LCFI47-$LCFI46
+	.byte	0x9e
+	.byte	0x2
+	.byte	0x4
+	.4byte	$LCFI48-$LCFI47
+	.byte	0xc
+	.byte	0x1e
+	.byte	0x10
+	.align	2
+$LEFDE19:
+	.4byte	0x0
+	.align	0
+
+	.section .gnu.linkonce.d.__1C,"a",@progbits
+	.align	2
+	.globl	_GLOBAL_$F$4new_returns_null.c@@@@@@
+_GLOBAL_$F$4new_returns_null.c@@@@@@:
+__FRAME_BEGIN__4:
+	.4byte	$LECIE4-$LSCIE4
+$LSCIE4:
+	.4byte	0x0
+	.byte	0x1
+	.ascii	"eh\000"
+
+	.4byte	__EXCEPTION_TABLE__
+	.byte	0x1
+	.byte	0x78
+	.byte	0x40
+	.byte	0xc
+	.byte	0x1d
+	.byte	0x0
+	.byte	0x9
+	.byte	0x40
+	.byte	0x1f
+	.align	2
+$LECIE4:
+	.4byte	$LEFDE21-$LSFDE21
+$LSFDE21:
+	.4byte	$LSFDE21-__FRAME_BEGIN__4
+	.4byte	$LFB11
+	.4byte	$LFE11-$LFB11
+	.byte	0x4
+	.4byte	$LCFI49-$LFB11
+	.byte	0xe
+	.byte	0x30
+	.byte	0x4
+	.4byte	$LCFI50-$LCFI49
+	.byte	0x90
+	.byte	0x2
+	.byte	0x4
+	.4byte	$LCFI51-$LCFI50
+	.byte	0x9e
+	.byte	0x4
+	.byte	0x4
+	.4byte	$LCFI52-$LCFI51
+	.byte	0x5
+	.byte	0x40
+	.byte	0x6
+	.byte	0x4
+	.4byte	$LCFI53-$LCFI52
+	.byte	0xc
+	.byte	0x1e
+	.byte	0x30
+	.align	2
+$LEFDE21:
+	.4byte	0x0
+	.align	0
+
+	.section .gnu.linkonce.d.__1T,"a",@progbits
+	.align	2
+	.globl	_GLOBAL_$F$5new_returns_null.c@@@@@@
+_GLOBAL_$F$5new_returns_null.c@@@@@@:
+__FRAME_BEGIN__5:
+	.4byte	$LECIE5-$LSCIE5
+$LSCIE5:
+	.4byte	0x0
+	.byte	0x1
+	.ascii	"eh\000"
+
+	.4byte	__EXCEPTION_TABLE__
+	.byte	0x1
+	.byte	0x78
+	.byte	0x40
+	.byte	0xc
+	.byte	0x1d
+	.byte	0x0
+	.byte	0x9
+	.byte	0x40
+	.byte	0x1f
+	.align	2
+$LECIE5:
+	.4byte	$LEFDE23-$LSFDE23
+$LSFDE23:
+	.4byte	$LSFDE23-__FRAME_BEGIN__5
+	.4byte	$LFB12
+	.4byte	$LFE12-$LFB12
+	.byte	0x4
+	.4byte	$LCFI54-$LFB12
+	.byte	0xe
+	.byte	0x40
+	.byte	0x4
+	.4byte	$LCFI55-$LCFI54
+	.byte	0x90
+	.byte	0x2
+	.byte	0x4
+	.4byte	$LCFI56-$LCFI55
+	.byte	0x91
+	.byte	0x4
+	.byte	0x4
+	.4byte	$LCFI57-$LCFI56
+	.byte	0x9e
+	.byte	0x6
+	.byte	0x4
+	.4byte	$LCFI58-$LCFI57
+	.byte	0x5
+	.byte	0x40
+	.byte	0x8
+	.byte	0x4
+	.4byte	$LCFI59-$LCFI58
+	.byte	0xc
+	.byte	0x1e
+	.byte	0x40
+	.align	2
+$LEFDE23:
+	.4byte	0x0
+	.align	0
+
+	.section .gnu.linkonce.d.__tf1C,"a",@progbits
+	.align	2
+	.globl	_GLOBAL_$F$6new_returns_null.c@@@@@@
+_GLOBAL_$F$6new_returns_null.c@@@@@@:
+__FRAME_BEGIN__6:
+	.4byte	$LECIE6-$LSCIE6
+$LSCIE6:
+	.4byte	0x0
+	.byte	0x1
+	.ascii	"eh\000"
+
+	.4byte	__EXCEPTION_TABLE__
+	.byte	0x1
+	.byte	0x78
+	.byte	0x40
+	.byte	0xc
+	.byte	0x1d
+	.byte	0x0
+	.byte	0x9
+	.byte	0x40
+	.byte	0x1f
+	.align	2
+$LECIE6:
+	.4byte	$LEFDE25-$LSFDE25
+$LSFDE25:
+	.4byte	$LSFDE25-__FRAME_BEGIN__6
+	.4byte	$LFB13
+	.4byte	$LFE13-$LFB13
+	.byte	0x4
+	.4byte	$LCFI60-$LFB13
+	.byte	0xe
+	.byte	0x20
+	.byte	0x4
+	.4byte	$LCFI61-$LCFI60
+	.byte	0x9e
+	.byte	0x2
+	.byte	0x4
+	.4byte	$LCFI62-$LCFI61
+	.byte	0x5
+	.byte	0x40
+	.byte	0x4
+	.byte	0x4
+	.4byte	$LCFI63-$LCFI62
+	.byte	0xc
+	.byte	0x1e
+	.byte	0x20
+	.align	2
+$LEFDE25:
+	.4byte	0x0
+	.align	0

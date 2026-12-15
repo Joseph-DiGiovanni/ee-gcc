@@ -1,6 +1,6 @@
 # 1 "builtins-trad.c"
 
-a __STDC__ b __STDC_VERSION__ c __GNUC__ d __GNUC_MINOR__ e __cplusplus f __SIZE_TYPE__ g __PTRDIFF_TYPE__ h int i  j  k "2.95.3 SN BUILD v2.05 for Sony Playstation 2" l __mips m __OPTIMIZE__ n "builtins-trad.c" o 0 p __STRICT_ANSI__ q 1 r __GNUG__ s __LANGUAGE_C t __R5900__ u __EXCEPTIONS v __CHAR_UNSIGNED__ w 2 x "builtins-trad.c" y __ELF__ z __mips_eabi
+a __STDC__ b __STDC_VERSION__ c __GNUC__ d __GNUC_MINOR__ e __cplusplus f __SIZE_TYPE__ g __PTRDIFF_TYPE__ h int i  j  k "2.95.3 SN BUILD v2.12 for Sony Playstation 2" l __mips m __OPTIMIZE__ n "builtins-trad.c" o 0 p __STRICT_ANSI__ q 1 r __GNUG__ s __LANGUAGE_C t __R5900__ u __EXCEPTIONS v __CHAR_UNSIGNED__ w 2 x "builtins-trad.c" y __ELF__ z __mips_eabi
 
 
 

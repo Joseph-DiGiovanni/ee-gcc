@@ -1,0 +1,11 @@
+mmi-builtins.c:3: initialization to `int' from `__int128_t (*)(__int128_t, __int128_t)' lacks a cast
+mmi-builtins.c:4: initialization to `int' from `__int128_t (*)(__int128_t)' lacks a cast
+mmi-builtins.c:5: initialization to `int' from `__int128_t (*)()' lacks a cast
+mmi-builtins.c:6: initialization to `int' from `{anonymous} (*)()' lacks a cast
+mmi-builtins.c:7: initialization to `int' from `{anonymous} (*)({anonymous}, {anonymous})' lacks a cast
+mmi-builtins.c:8: initialization to `int' from `int (*)(void *)' lacks a cast
+mmi-builtins.c:9: initialization to `int' from `void (*)(void *, int)' lacks a cast
+mmi-builtins.c: In function `TI h(long long int)':
+<internal>:11: too many arguments to function `__int128_t __builtin_paddw(__int128_t, __int128_t)'
+mmi-builtins.c:11: at this point in file
+exit 33

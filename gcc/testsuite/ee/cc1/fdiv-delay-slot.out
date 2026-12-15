@@ -1,0 +1,265 @@
+	.file	1 "fdiv-delay-slot.c"
+gcc2_compiled.:
+__gnu_compiled_c:
+	.text
+	.align	3
+	.globl	a
+	.ent	a
+a:
+	.frame	$sp,16,$31		# vars= 0, regs= 2/0, args= 0, extra= 0
+	.mask	0x80000000,-16
+	.fmask	0x00000000,0
+	div.s	$f12,$f12,$f13
+	subu	$sp,$sp,16
+	sd	$31,0($sp)
+	jal	g
+	ld	$31,0($sp)
+	#nop
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	addu	$sp,$sp,16
+	.set	macro
+	.set	reorder
+
+	.end	a
+	.align	3
+	.globl	b
+	.ent	b
+b:
+	.frame	$sp,16,$31		# vars= 0, regs= 2/0, args= 0, extra= 0
+	.mask	0x80000000,-16
+	.fmask	0x00000000,0
+	subu	$sp,$sp,16
+	sd	$31,0($sp)
+	.set	noreorder
+	.set	nomacro
+	jal	g
+	mul.s	$f12,$f12,$f13
+	.set	macro
+	.set	reorder
+
+	ld	$31,0($sp)
+	#nop
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	addu	$sp,$sp,16
+	.set	macro
+	.set	reorder
+
+	.end	b
+	.align	3
+	.globl	c
+	.ent	c
+c:
+	.frame	$sp,16,$31		# vars= 0, regs= 2/0, args= 0, extra= 0
+	.mask	0x80000000,-16
+	.fmask	0x00000000,0
+	subu	$sp,$sp,16
+	sd	$31,0($sp)
+	.set	noreorder
+	.set	nomacro
+	jal	g
+	add.s	$f12,$f12,$f13
+	.set	macro
+	.set	reorder
+
+	ld	$31,0($sp)
+	#nop
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	addu	$sp,$sp,16
+	.set	macro
+	.set	reorder
+
+	.end	c
+	.align	3
+	.globl	d
+	.ent	d
+d:
+	.frame	$sp,16,$31		# vars= 0, regs= 2/0, args= 0, extra= 0
+	.mask	0x80000000,-16
+	.fmask	0x00000000,0
+	sqrt.s	$f12,$f12
+	subu	$sp,$sp,16
+	sd	$31,0($sp)
+	jal	g
+	ld	$31,0($sp)
+	#nop
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	addu	$sp,$sp,16
+	.set	macro
+	.set	reorder
+
+	.end	d
+	.align	3
+	.globl	e
+	.ent	e
+e:
+	.frame	$sp,16,$31		# vars= 0, regs= 2/0, args= 0, extra= 0
+	.mask	0x80000000,-16
+	.fmask	0x00000000,0
+	subu	$sp,$sp,16
+	sd	$31,0($sp)
+	.set	noreorder
+	.set	nomacro
+	jal	g
+	neg.s	$f12,$f12
+	.set	macro
+	.set	reorder
+
+	ld	$31,0($sp)
+	#nop
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	addu	$sp,$sp,16
+	.set	macro
+	.set	reorder
+
+	.end	e
+	.align	3
+	.globl	f
+	.ent	f
+f:
+	.frame	$sp,16,$31		# vars= 0, regs= 2/0, args= 0, extra= 0
+	.mask	0x80000000,-16
+	.fmask	0x00000000,0
+	subu	$sp,$sp,16
+	sd	$31,0($sp)
+	.set	noreorder
+	.set	nomacro
+	jal	g
+	abs.s	$f12,$f12
+	.set	macro
+	.set	reorder
+
+	ld	$31,0($sp)
+	#nop
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	addu	$sp,$sp,16
+	.set	macro
+	.set	reorder
+
+	.end	f
+	.align	3
+	.globl	h
+	.ent	h
+h:
+	.frame	$sp,16,$31		# vars= 0, regs= 2/0, args= 0, extra= 0
+	.mask	0x80000000,-16
+	.fmask	0x00000000,0
+	cvt.w.s $f0,$f12
+	mfc1	$4,$f0
+	subu	$sp,$sp,16
+	sd	$31,0($sp)
+	jal	gi
+	ld	$31,0($sp)
+	#nop
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	addu	$sp,$sp,16
+	.set	macro
+	.set	reorder
+
+	.end	h
+	.align	3
+	.globl	i
+	.ent	i
+i:
+	.frame	$sp,16,$31		# vars= 0, regs= 2/0, args= 0, extra= 0
+	.mask	0x80000000,-16
+	.fmask	0x00000000,0
+	mtc1	$4,$f12
+	cvt.s.w	$f12,$f12
+	subu	$sp,$sp,16
+	sd	$31,0($sp)
+	jal	g
+	ld	$31,0($sp)
+	#nop
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	addu	$sp,$sp,16
+	.set	macro
+	.set	reorder
+
+	.end	i
+	.align	3
+	.globl	j
+	.ent	j
+j:
+	.frame	$sp,0,$31		# vars= 0, regs= 0/0, args= 0, extra= 0
+	.mask	0x00000000,0
+	.fmask	0x00000000,0
+	div.s	$f0,$f12,$f13
+	j	$31
+	.end	j
+	.align	3
+	.globl	k
+	.ent	k
+k:
+	.frame	$sp,0,$31		# vars= 0, regs= 0/0, args= 0, extra= 0
+	.mask	0x00000000,0
+	.fmask	0x00000000,0
+	li.s	$f0,1.00000000000000000000e0
+	#nop
+	rsqrt.s	$f0,$f0,$f12
+	j	$31
+	.end	k
+	.align	3
+	.globl	k2
+	.ent	k2
+k2:
+	.frame	$sp,0,$31		# vars= 0, regs= 0/0, args= 0, extra= 0
+	.mask	0x00000000,0
+	.fmask	0x00000000,0
+	rsqrt.s	$f0,$f13,$f12
+	j	$31
+	.end	k2
+	.align	3
+	.globl	k3
+	.ent	k3
+k3:
+	.frame	$sp,0,$31		# vars= 0, regs= 0/0, args= 0, extra= 0
+	.mask	0x00000000,0
+	.fmask	0x00000000,0
+	li.s	$f0,2.00000000000000000000e0
+	#nop
+	rsqrt.s	$f0,$f0,$f12
+	j	$31
+	.end	k3
+	.align	3
+	.globl	n
+	.ent	n
+n:
+	.frame	$sp,16,$31		# vars= 0, regs= 2/0, args= 0, extra= 0
+	.mask	0x80000000,-16
+	.fmask	0x00000000,0
+	mul.s	$f12,$f12,$f13
+	subu	$sp,$sp,16
+	sd	$31,0($sp)
+	.set	noreorder
+	.set	nomacro
+	jal	g
+	add.s	$f12,$f12,$f14
+	.set	macro
+	.set	reorder
+
+	ld	$31,0($sp)
+	#nop
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	addu	$sp,$sp,16
+	.set	macro
+	.set	reorder
+
+	.end	n

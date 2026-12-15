@@ -1,0 +1,120 @@
+	.file	1 "mmi-builtins.c"
+gcc2_compiled.:
+__gnu_compiled_cplusplus:
+	.globl	a
+	.data
+	.align	2
+	.type	 a,@object
+	.size	 a,4
+a:
+	.word	__builtin_paddw
+	.globl	b
+	.align	2
+	.type	 b,@object
+	.size	 b,4
+b:
+	.word	__builtin_pabsw
+	.globl	c
+	.align	2
+	.type	 c,@object
+	.size	 c,4
+c:
+	.word	__builtin_pmfhi
+	.globl	d
+	.align	2
+	.type	 d,@object
+	.size	 d,4
+d:
+	.word	__builtin_mfhi
+	.globl	e
+	.align	2
+	.type	 e,@object
+	.size	 e,4
+e:
+	.word	__builtin_madd
+	.globl	f
+	.align	2
+	.type	 f,@object
+	.size	 f,4
+f:
+	.word	__builtin_getunaligned
+	.globl	g
+	.align	2
+	.type	 g,@object
+	.size	 g,4
+g:
+	.word	__builtin_setunaligned
+	.text
+	.align	3
+	.globl	h__Fx
+$LFB1:
+	.ent	h__Fx
+h__Fx:
+	.frame	$sp,0,$31		# vars= 0, regs= 0/0, args= 0, extra= 0
+	.mask	0x00000000,0
+	.fmask	0x00000000,0
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	paddw	$2,$4,$4
+	.set	macro
+	.set	reorder
+
+	.end	h__Fx
+$LFE1:
+	.align	3
+	.globl	k__Fx
+$LFB2:
+	.ent	k__Fx
+k__Fx:
+	.frame	$sp,0,$31		# vars= 0, regs= 0/0, args= 0, extra= 0
+	.mask	0x00000000,0
+	.fmask	0x00000000,0
+	paddw	$2,$4,$4
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	pcpyld	$2,$2,$2
+	.set	macro
+	.set	reorder
+
+	.end	k__Fx
+$LFE2:
+
+	.data
+	.align	2
+	.globl	_GLOBAL_$F$0mmi_builtins.c@@@@@@
+_GLOBAL_$F$0mmi_builtins.c@@@@@@:
+__FRAME_BEGIN__0:
+	.4byte	$LECIE0-$LSCIE0
+$LSCIE0:
+	.4byte	0x0
+	.byte	0x1
+	.byte	0x0
+	.byte	0x1
+	.byte	0x78
+	.byte	0x40
+	.byte	0xc
+	.byte	0x1d
+	.byte	0x0
+	.byte	0x9
+	.byte	0x40
+	.byte	0x1f
+	.align	2
+$LECIE0:
+	.4byte	$LEFDE1-$LSFDE1
+$LSFDE1:
+	.4byte	$LSFDE1-__FRAME_BEGIN__0
+	.4byte	$LFB1
+	.4byte	$LFE1-$LFB1
+	.align	2
+$LEFDE1:
+	.4byte	$LEFDE3-$LSFDE3
+$LSFDE3:
+	.4byte	$LSFDE3-__FRAME_BEGIN__0
+	.4byte	$LFB2
+	.4byte	$LFE2-$LFB2
+	.align	2
+$LEFDE3:
+	.4byte	0x0
+	.align	0

@@ -1,0 +1,222 @@
+	.file	1 "bss-dynamic-init-g8.c"
+gcc2_compiled.:
+__gnu_compiled_cplusplus:
+	.globl	gx
+	.sdata
+	.align	2
+	.type	 gx,@object
+	.size	 gx,4
+gx:
+	.word	0
+	.align	2
+	.type	 sy,@object
+	.size	 sy,4
+sy:
+	.word	0
+	.globl	gz
+	.data
+	.align	3
+	.type	 gz,@object
+	.size	 gz,40
+gz:
+	.word	0
+	.space	36
+	.globl	gi
+	.sdata
+	.align	2
+	.type	 gi,@object
+	.size	 gi,4
+gi:
+	.word	1
+	.align	2
+	.type	 lz.3,@object
+	.size	 lz.3,4
+lz.3:
+	.word	0
+	.section	.sbss
+	.size	 lu.4,4
+lu.4:
+	.align	2
+	.space	4
+	.previous
+	.section	.sbss
+	.size	 la.5,1
+la.5:
+	.align	3
+	.space	1
+	.previous
+	.section	.sbss
+	.size	 _$tmp_0.6,4
+_$tmp_0.6:
+	.align	2
+	.space	4
+	.previous
+	.text
+	.align	3
+	.globl	use__Fv
+	.text
+	.ent	use__Fv
+use__Fv:
+	.frame	$sp,16,$31		# vars= 0, regs= 2/0, args= 0, extra= 0
+	.mask	0x80000000,-16
+	.fmask	0x00000000,0
+	subu	$sp,$sp,16
+	lw	$2,_$tmp_0.6
+	#nop
+	.set	noreorder
+	.set	nomacro
+	bne	$2,$0,$L3
+	sd	$31,0($sp)
+	.set	macro
+	.set	reorder
+
+	la	$4,la.5
+	jal	__1A
+	li	$3,1			# 0x1
+	sw	$3,_$tmp_0.6
+$L3:
+	lw	$4,su
+	la	$3,sy
+	lw	$2,sd
+	sll	$4,$4,2
+	lw	$5,lz.3
+	addu	$4,$4,$3
+	sll	$2,$2,2
+	lw	$3,lu.4
+	addu	$2,$2,$4
+	sll	$5,$5,2
+	ld	$31,0($sp)
+	addu	$2,$2,$5
+	sll	$3,$3,2
+	addu	$2,$2,$3
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	addu	$sp,$sp,16
+	.set	macro
+	.set	reorder
+
+	.end	use__Fv
+	.globl	gd
+	.section	.sbss
+	.align	2
+	.type	 gd,@object
+	.size	 gd,4
+gd:
+	.space	4
+	.previous
+	.section	.sbss
+	.size	 sd,4
+sd:
+	.align	2
+	.space	4
+	.previous
+	.globl	ga
+	.section	.sbss
+	.align	3
+	.type	 ga,@object
+	.size	 ga,1
+ga:
+	.space	1
+	.previous
+	.section	.sbss
+	.size	 sa,1
+sa:
+	.align	3
+	.space	1
+	.previous
+	.align	3
+	.text
+	.ent	__static_initialization_and_destruction_0
+__static_initialization_and_destruction_0:
+	.frame	$sp,16,$31		# vars= 0, regs= 2/0, args= 0, extra= 0
+	.mask	0x80000000,-16
+	.fmask	0x00000000,0
+	subu	$sp,$sp,16
+	li	$2,65535			# 0xffff
+	.set	noreorder
+	.set	nomacro
+	bne	$5,$2,$L9
+	sd	$31,0($sp)
+	.set	macro
+	.set	reorder
+
+	.set	noreorder
+	.set	nomacro
+	beq	$4,$0,$L10
+	ld	$31,0($sp)
+	.set	macro
+	.set	reorder
+
+	#nop
+	jal	f__Fv
+	.set	noreorder
+	.set	nomacro
+	jal	f__Fv
+	sw	$2,gd
+	.set	macro
+	.set	reorder
+
+	la	$4,ga
+	.set	noreorder
+	.set	nomacro
+	jal	__1A
+	sw	$2,sd
+	.set	macro
+	.set	reorder
+
+	la	$4,sa
+	jal	__1A
+$L9:
+	ld	$31,0($sp)
+$L10:
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	addu	$sp,$sp,16
+	.set	macro
+	.set	reorder
+
+	.end	__static_initialization_and_destruction_0
+	.globl	gu
+	.section	.sbss
+	.align	2
+	.type	 gu,@object
+	.size	 gu,4
+gu:
+	.space	4
+	.previous
+	.section	.sbss
+	.size	 su,4
+su:
+	.align	2
+	.space	4
+	.previous
+	.align	3
+	.globl	_GLOBAL_$I$bss_dynamic_init_g8.c@@@@@@
+	.text
+	.ent	_GLOBAL_$I$bss_dynamic_init_g8.c@@@@@@
+_GLOBAL_$I$bss_dynamic_init_g8.c@@@@@@:
+	.frame	$sp,16,$31		# vars= 0, regs= 2/0, args= 0, extra= 0
+	.mask	0x80000000,-16
+	.fmask	0x00000000,0
+	subu	$sp,$sp,16
+	li	$4,1			# 0x1
+	sd	$31,0($sp)
+	.set	noreorder
+	.set	nomacro
+	jal	__static_initialization_and_destruction_0
+	li	$5,65535			# 0xffff
+	.set	macro
+	.set	reorder
+
+	ld	$31,0($sp)
+	#nop
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	addu	$sp,$sp,16
+	.set	macro
+	.set	reorder
+
+	.end	_GLOBAL_$I$bss_dynamic_init_g8.c@@@@@@

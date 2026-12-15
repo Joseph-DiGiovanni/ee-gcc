@@ -10,9 +10,9 @@ f1__FPx:
 	.mask	0x80010000,-16
 	.fmask	0x00000000,0
 	subu	$sp,$sp,48
-	sq $16,16($sp)
+	sq $16,32($sp)
 	move	$16,$4
-	sq $31,32($sp)
+	sd	$31,16($sp)
  #APP
 	vsub.xyzw vf1, vf0, vf0
  #NO_APP
@@ -28,10 +28,10 @@ f1__FPx:
 	vadd.xyzw vf1, vf2, vf2
  #NO_APP
 	qmfc2 $2, vf2
-	lq $31,32($sp)
+	ld	$31,16($sp)
 	sqc2 vf1,16($16)
 	sq $2,0($16)
-	lq $16,16($sp)
+	lq $16,32($sp)
 	.set	noreorder
 	.set	nomacro
 	j	$31
@@ -48,7 +48,7 @@ f3__FPx:
 	.mask	0x80000000,-16
 	.fmask	0x00000000,0
 	subu	$sp,$sp,32
-	sq $31,16($sp)
+	sd	$31,16($sp)
  #APP
 	vsub.xyzw vf1, vf0, vf0
  #NO_APP
@@ -67,7 +67,8 @@ f3__FPx:
  #APP
 	sq $2, 0($4)
  #NO_APP
-	lq $31,16($sp)
+	ld	$31,16($sp)
+	#nop
 	.set	noreorder
 	.set	nomacro
 	j	$31
@@ -84,7 +85,7 @@ f4__FPx:
 	.mask	0x80000000,-16
 	.fmask	0x00000000,0
 	subu	$sp,$sp,32
-	sq $31,16($sp)
+	sd	$31,16($sp)
  #APP
 	vsub.xyzw vf1, vf0, vf0
  #NO_APP
@@ -103,7 +104,8 @@ f4__FPx:
  #APP
 	qmfc2 $0, vf1
  #NO_APP
-	lq $31,16($sp)
+	ld	$31,16($sp)
+	#nop
 	.set	noreorder
 	.set	nomacro
 	j	$31
@@ -120,7 +122,7 @@ f5__FPx:
 	.mask	0x80000000,-16
 	.fmask	0x00000000,0
 	subu	$sp,$sp,32
-	sq $31,16($sp)
+	sd	$31,16($sp)
  #APP
 	vsub.xyzw vf1, vf0, vf0
  #NO_APP
@@ -139,7 +141,8 @@ f5__FPx:
  #APP
 	qmfc2 $0, vf1
  #NO_APP
-	lq $31,16($sp)
+	ld	$31,16($sp)
+	#nop
 	.set	noreorder
 	.set	nomacro
 	j	$31
@@ -156,7 +159,7 @@ f6__FPx:
 	.mask	0x80000000,-16
 	.fmask	0x00000000,0
 	subu	$sp,$sp,32
-	sq $31,16($sp)
+	sd	$31,16($sp)
  #APP
 	vsub.xyzw vf1, vf0, vf0
  #NO_APP
@@ -175,7 +178,8 @@ f6__FPx:
  #APP
 	sq $8, 0($4)
  #NO_APP
-	lq $31,16($sp)
+	ld	$31,16($sp)
+	#nop
 	.set	noreorder
 	.set	nomacro
 	j	$31

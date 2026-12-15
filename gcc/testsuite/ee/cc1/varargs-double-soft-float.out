@@ -10,9 +10,9 @@ f:
 	.mask	0x80000000,-144
 	.fmask	0x00000000,0
 	subu	$sp,$sp,144
-	sq $31,0($sp)
+	sd	$31,0($sp)
 	jal	__builtin_saveregs
-	lq $31,0($sp)
+	ld	$31,0($sp)
 	move	$2,$4
 	sd	$5,88($sp)
 	sd	$6,96($sp)
@@ -37,7 +37,7 @@ g:
 	.mask	0x80000000,-16
 	.fmask	0x00000000,0
 	subu	$sp,$sp,16
-	sq $31,0($sp)
+	sd	$31,0($sp)
 	.set	noreorder
 	.set	nomacro
 	jal	dpadd
@@ -45,7 +45,8 @@ g:
 	.set	macro
 	.set	reorder
 
-	lq $31,0($sp)
+	ld	$31,0($sp)
+	#nop
 	.set	noreorder
 	.set	nomacro
 	j	$31

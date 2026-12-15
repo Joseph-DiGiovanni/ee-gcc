@@ -90,42 +90,6 @@ st2:
 
 	.end	st2
 	.align	3
-	.globl	dd
-	.ent	dd
-dd:
-	.frame	$sp,48,$31		# vars= 0, regs= 12/0, args= 0, extra= 0
-	.mask	0x80030000,-16
-	.fmask	0x00000000,0
-	subu	$sp,$sp,48
-	sq $17,16($sp)
-	sq $16,0($sp)
-	lw	$4,56($sp)
-	lw	$16,48($sp)
-	lw	$17,52($sp)
-	sq $31,32($sp)
-	jal	litodp
-	move	$4,$16
-	move	$6,$2
-	move	$5,$17
-	.set	noreorder
-	.set	nomacro
-	jal	dpadd
-	move	$7,$3
-	.set	macro
-	.set	reorder
-
-	lq $31,32($sp)
-	lq $17,16($sp)
-	lq $16,0($sp)
-	.set	noreorder
-	.set	nomacro
-	j	$31
-	addu	$sp,$sp,48
-	.set	macro
-	.set	reorder
-
-	.end	dd
-	.align	3
 	.globl	ff
 	.ent	ff
 ff:

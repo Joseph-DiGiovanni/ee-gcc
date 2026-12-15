@@ -1,0 +1,98 @@
+	.file	1 "mmi-builtins-O0.c"
+gcc2_compiled.:
+__gnu_compiled_c:
+	.text
+	.align	3
+	.globl	f1
+	.ent	f1
+f1:
+	.frame	$fp,32,$31		# vars= 16, regs= 2/0, args= 0, extra= 0
+	.mask	0x40000000,-16
+	.fmask	0x00000000,0
+	subu	$sp,$sp,32	 # 31	subsi3_internal	[length = 1]
+	sq $fp,16($sp)	 # 33	movti_internal/8	[length = 1]
+	move	$fp,$sp	 # 35	movsi_internal2/1	[length = 1]
+	sw	$4,0($fp)	 # 4	movsi_internal2/7	[length = 1]
+	lw	$2,0($fp)	 # 10	movsi_internal2/5	[length = 1]
+	lw	$4,0($fp)	 # 12	movsi_internal2/5	[length = 1]
+	addu	$3,$4,16	 # 14	addsi3_internal	[length = 1]
+	lq $2,0($2)	 # 16	movti_internal/6	[length = 1]
+	lq $4,0($3)	 # 18	movti_internal/6	[length = 1]
+	paddw	$3,$2,$4	 # 19	b_paddwti3	[length = 1]
+	por $2,$0,$3	 # 21	movti_internal/1	[length = 1]
+	b	$L2	 # 23	jump	[length = 1]
+	.p2align 2
+$L2:
+	move	$sp,$fp	 # 40	movsi_internal2/1	[length = 1]
+	lq $fp,16($sp)	 # 42	movti_internal/6	[length = 1]
+	addu	$sp,$sp,32	 # 45	addsi3_internal	[length = 1]
+	j	$31	 # 46	return_internal	[length = 1]
+	.end	f1
+	.align	3
+	.globl	f2
+	.ent	f2
+f2:
+	.frame	$fp,32,$31		# vars= 16, regs= 2/0, args= 0, extra= 0
+	.mask	0x40000000,-16
+	.fmask	0x00000000,0
+	subu	$sp,$sp,32	 # 27	subsi3_internal	[length = 1]
+	sq $fp,16($sp)	 # 29	movti_internal/8	[length = 1]
+	move	$fp,$sp	 # 31	movsi_internal2/1	[length = 1]
+	sq $4,0($fp)	 # 4	movti_internal/8	[length = 1]
+	la	$2,g	 # 10	movsi_internal2/4	[length = 2]
+	lq $3,0($fp)	 # 12	movti_internal/6	[length = 1]
+	lq $2,0($2)	 # 14	movti_internal/6	[length = 1]
+	pminw	$3,$3,$2	 # 15	b_pminwti3	[length = 1]
+	por $2,$0,$3	 # 17	movti_internal/1	[length = 1]
+	b	$L3	 # 19	jump	[length = 1]
+	.p2align 2
+$L3:
+	move	$sp,$fp	 # 36	movsi_internal2/1	[length = 1]
+	lq $fp,16($sp)	 # 38	movti_internal/6	[length = 1]
+	addu	$sp,$sp,32	 # 41	addsi3_internal	[length = 1]
+	j	$31	 # 42	return_internal	[length = 1]
+	.end	f2
+	.align	3
+	.globl	f3
+	.ent	f3
+f3:
+	.frame	$fp,32,$31		# vars= 16, regs= 2/0, args= 0, extra= 0
+	.mask	0x40000000,-16
+	.fmask	0x00000000,0
+	subu	$sp,$sp,32	 # 18	subsi3_internal	[length = 1]
+	sq $fp,16($sp)	 # 20	movti_internal/8	[length = 1]
+	move	$fp,$sp	 # 22	movsi_internal2/1	[length = 1]
+	sq $4,0($fp)	 # 4	movti_internal/8	[length = 1]
+	lq $2,0($fp)	 # 10	movti_internal/6	[length = 1]
+	pmthi	$2	 # 11	b_pmthiti2	[length = 1]
+$L4:
+	move	$sp,$fp	 # 27	movsi_internal2/1	[length = 1]
+	lq $fp,16($sp)	 # 29	movti_internal/6	[length = 1]
+	addu	$sp,$sp,32	 # 32	addsi3_internal	[length = 1]
+	j	$31	 # 33	return_internal	[length = 1]
+	.end	f3
+	.align	3
+	.globl	f4
+	.ent	f4
+f4:
+	.frame	$fp,48,$31		# vars= 32, regs= 2/0, args= 0, extra= 0
+	.mask	0x40000000,-16
+	.fmask	0x00000000,0
+	subu	$sp,$sp,48	 # 26	subsi3_internal	[length = 1]
+	sq $fp,32($sp)	 # 28	movti_internal/8	[length = 1]
+	move	$fp,$sp	 # 30	movsi_internal2/1	[length = 1]
+	sq $4,0($fp)	 # 4	movti_internal/8	[length = 1]
+	lq $2,0($fp)	 # 10	movti_internal/6	[length = 1]
+	pmtlo	$2	 # 11	b_pmtloti2	[length = 1]
+	lq $3,16($fp)	 # 13	movti_internal/6	[length = 1]
+	por $2,$0,$3	 # 15	movti_internal/1	[length = 1]
+	b	$L5	 # 17	jump	[length = 1]
+	.p2align 2
+$L5:
+	move	$sp,$fp	 # 35	movsi_internal2/1	[length = 1]
+	lq $fp,32($sp)	 # 37	movti_internal/6	[length = 1]
+	addu	$sp,$sp,48	 # 40	addsi3_internal	[length = 1]
+	j	$31	 # 41	return_internal	[length = 1]
+	.end	f4
+
+	.comm	g,16,16

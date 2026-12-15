@@ -1,0 +1,179 @@
+	.file	1 "one-only-name.c"
+gcc2_compiled.:
+__gnu_compiled_cplusplus:
+	.text
+	.align	3
+$LFB1:
+	.ent	sf__Fi
+sf__Fi:
+	.frame	$sp,16,$31		# vars= 0, regs= 2/0, args= 0, extra= 0
+	.mask	0x80000000,-16
+	.fmask	0x00000000,0
+	subu	$sp,$sp,16
+$LCFI0:
+	sd	$31,0($sp)
+$LCFI1:
+	jal	tf__H1Zi_X01_X01
+	ld	$31,0($sp)
+	#nop
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	addu	$sp,$sp,16
+	.set	macro
+	.set	reorder
+
+	.end	sf__Fi
+$LFE1:
+	.globl	p
+	.data
+	.align	2
+	.type	 p,@object
+	.size	 p,4
+p:
+	.word	sf__Fi
+	.section .gnu.linkonce.t.tf__H1Zi_X01_X01,"ax",@progbits
+	.align	3
+	.weak	tf__H1Zi_X01_X01
+$LFB2:
+	.ent	tf__H1Zi_X01_X01
+tf__H1Zi_X01_X01:
+	.frame	$sp,32,$31		# vars= 0, regs= 4/0, args= 0, extra= 0
+	.mask	0x80010000,-16
+	.fmask	0x00000000,0
+	subu	$sp,$sp,32
+$LCFI2:
+	move	$2,$4
+	sq $16,16($sp)
+$LCFI3:
+	.set	noreorder
+	.set	nomacro
+	bne	$2,$0,$L5
+	sd	$31,0($sp)
+$LCFI4:
+	.set	macro
+	.set	reorder
+
+	.set	noreorder
+	.set	nomacro
+	jal	__eh_alloc
+	li	$4,4			# 0x4
+	.set	macro
+	.set	reorder
+
+	move	$16,$2
+	.set	noreorder
+	.set	nomacro
+	jal	__tfi
+	sw	$0,0($16)
+	.set	macro
+	.set	reorder
+
+	move	$5,$2
+	move	$6,$0
+	.set	noreorder
+	.set	nomacro
+	jal	__cp_push_exception
+	move	$4,$16
+	.set	macro
+	.set	reorder
+
+	jal	__throw
+	.p2align 2
+$L5:
+	lq $16,16($sp)
+	ld	$31,0($sp)
+	#nop
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	addu	$sp,$sp,32
+	.set	macro
+	.set	reorder
+
+	.end	tf__H1Zi_X01_X01
+$LFE2:
+
+	.data
+	.align	2
+	.globl	_GLOBAL_$F$0one_only_name.c@@@@@@
+_GLOBAL_$F$0one_only_name.c@@@@@@:
+__FRAME_BEGIN__0:
+	.4byte	$LECIE0-$LSCIE0
+$LSCIE0:
+	.4byte	0x0
+	.byte	0x1
+	.byte	0x0
+	.byte	0x1
+	.byte	0x78
+	.byte	0x40
+	.byte	0xc
+	.byte	0x1d
+	.byte	0x0
+	.byte	0x9
+	.byte	0x40
+	.byte	0x1f
+	.align	2
+$LECIE0:
+	.4byte	$LEFDE1-$LSFDE1
+$LSFDE1:
+	.4byte	$LSFDE1-__FRAME_BEGIN__0
+	.4byte	$LFB1
+	.4byte	$LFE1-$LFB1
+	.byte	0x4
+	.4byte	$LCFI0-$LFB1
+	.byte	0xe
+	.byte	0x10
+	.byte	0x4
+	.4byte	$LCFI1-$LCFI0
+	.byte	0x5
+	.byte	0x40
+	.byte	0x2
+	.align	2
+$LEFDE1:
+	.4byte	0x0
+	.align	0
+
+	.section .gnu.linkonce.d.tf__H1Zi_X01_X01,"a",@progbits
+	.align	2
+	.globl	_GLOBAL_$F$1one_only_name.c@@@@@@
+_GLOBAL_$F$1one_only_name.c@@@@@@:
+__FRAME_BEGIN__1:
+	.4byte	$LECIE1-$LSCIE1
+$LSCIE1:
+	.4byte	0x0
+	.byte	0x1
+	.byte	0x0
+	.byte	0x1
+	.byte	0x78
+	.byte	0x40
+	.byte	0xc
+	.byte	0x1d
+	.byte	0x0
+	.byte	0x9
+	.byte	0x40
+	.byte	0x1f
+	.align	2
+$LECIE1:
+	.4byte	$LEFDE3-$LSFDE3
+$LSFDE3:
+	.4byte	$LSFDE3-__FRAME_BEGIN__1
+	.4byte	$LFB2
+	.4byte	$LFE2-$LFB2
+	.byte	0x4
+	.4byte	$LCFI2-$LFB2
+	.byte	0xe
+	.byte	0x20
+	.byte	0x4
+	.4byte	$LCFI3-$LCFI2
+	.byte	0x90
+	.byte	0x2
+	.byte	0x4
+	.4byte	$LCFI4-$LCFI3
+	.byte	0x5
+	.byte	0x40
+	.byte	0x4
+	.align	2
+$LEFDE3:
+	.4byte	0x0
+	.align	0

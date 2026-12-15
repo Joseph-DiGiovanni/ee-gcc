@@ -1,0 +1,5 @@
+	.file	1 "pragma-crlf.c"
+gcc2_compiled.:
+__gnu_compiled_c:
+
+	.comm	before,4,4

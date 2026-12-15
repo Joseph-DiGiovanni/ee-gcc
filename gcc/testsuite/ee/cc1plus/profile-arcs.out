@@ -1,11 +1,8 @@
 	.file	1 "profile-arcs.c"
 gcc2_compiled.:
 __gnu_compiled_cplusplus:
-	.section	.bss
-calls.3:
-	.align	2
-	.space	4
-	.previous
+
+	.comm	_8sq__Fi.0$calls,4,4
 	.text
 	.align	3
 	.globl	use__Fi
@@ -18,19 +15,20 @@ use__Fi:
 	subu	$sp,$sp,64
 $LCFI0:
 	lui	$3,%hi($LPBX2) # high
-	sq $31,48($sp)
+	sq $16,48($sp)
 $LCFI1:
 	addiu	$3,$3,%lo($LPBX2) # low
-	sq $18,32($sp)
+	sq $17,32($sp)
 $LCFI2:
-	sq $17,16($sp)
-$LCFI3:
-	move	$18,$4
-	sq $16,0($sp)
-$LCFI4:
 	lui	$16,%hi(sq__Fi) # high
-	ld	$2,0($3)
+	sq $18,16($sp)
+$LCFI3:
 	addiu	$16,$16,%lo(sq__Fi) # low
+	sd	$31,0($sp)
+$LCFI4:
+	move	$18,$4
+	ld	$2,0($3)
+	#nop
 	daddu	$2,$2,1
 	.set	noreorder
 	.set	nomacro
@@ -74,11 +72,11 @@ $LCFI4:
 	addu	$17,$17,$16
 	ld	$3,0($4)
 	addu	$2,$17,$2
-	lq $31,48($sp)
+	lq $16,48($sp)
 	daddu	$3,$3,1
-	lq $18,32($sp)
-	lq $17,16($sp)
-	lq $16,0($sp)
+	lq $17,32($sp)
+	lq $18,16($sp)
+	ld	$31,0($sp)
 	sd	$3,0($4)
 	.set	noreorder
 	.set	nomacro
@@ -163,6 +161,7 @@ $L8:
 
 	.end	loop__Fi
 $LFE2:
+	.section .gnu.linkonce.t.twice__H1Zi_X01_X01,"ax",@progbits
 	.align	3
 	.weak	twice__H1Zi_X01_X01
 $LFB3:
@@ -188,6 +187,7 @@ twice__H1Zi_X01_X01:
 
 	.end	twice__H1Zi_X01_X01
 $LFE3:
+	.section .gnu.linkonce.t.twice__H1Zf_X01_X01,"ax",@progbits
 	.align	3
 	.weak	twice__H1Zf_X01_X01
 $LFB4:
@@ -233,6 +233,7 @@ $L18:
 
 	.end	twice__H1Zf_X01_X01
 $LFE4:
+	.section .gnu.linkonce.t.sq__Fi,"ax",@progbits
 	.align	3
 	.weak	sq__Fi
 $LFB5:
@@ -241,15 +242,15 @@ sq__Fi:
 	.frame	$sp,0,$31		# vars= 0, regs= 0/0, args= 0, extra= 0
 	.mask	0x00000000,0
 	.fmask	0x00000000,0
-	lui	$7,%hi(calls.3) # high
+	lui	$7,%hi(_8sq__Fi.0$calls) # high
 	lui	$6,%hi($LPBX2+88) # high
-	lw	$3,%lo(calls.3)($7)
+	lw	$3,%lo(_8sq__Fi.0$calls)($7)
 	addiu	$6,$6,%lo($LPBX2+88) # low
 	ld	$5,0($6)
 	mult	$2,$4,$4
 	addu	$3,$3,1
 	daddu	$5,$5,1
-	sw	$3,%lo(calls.3)($7)
+	sw	$3,%lo(_8sq__Fi.0$calls)($7)
 	.set	noreorder
 	.set	nomacro
 	j	$31
@@ -259,18 +260,19 @@ sq__Fi:
 
 	.end	sq__Fi
 $LFE5:
+	.text
 	.align	3
-	.globl	_GLOBAL_$I$use__FiGCOV
+	.globl	_GLOBAL_$I$profile_arcs.c@@@@@@GCOV
 $LFB6:
-	.ent	_GLOBAL_$I$use__FiGCOV
-_GLOBAL_$I$use__FiGCOV:
+	.ent	_GLOBAL_$I$profile_arcs.c@@@@@@GCOV
+_GLOBAL_$I$profile_arcs.c@@@@@@GCOV:
 	.frame	$sp,16,$31		# vars= 0, regs= 2/0, args= 0, extra= 0
 	.mask	0x80000000,-16
 	.fmask	0x00000000,0
 	subu	$sp,$sp,16
 $LCFI5:
 	lui	$5,%hi($LPBX2+96) # high
-	sq $31,0($sp)
+	sd	$31,0($sp)
 $LCFI6:
 	addiu	$5,$5,%lo($LPBX2+96) # low
 	lui	$6,%hi($LPBX2+104) # high
@@ -290,7 +292,8 @@ $LCFI6:
 	.set	macro
 	.set	reorder
 
-	lq $31,0($sp)
+	ld	$31,0($sp)
+	#nop
 	.set	noreorder
 	.set	nomacro
 	j	$31
@@ -298,14 +301,89 @@ $LCFI6:
 	.set	macro
 	.set	reorder
 
-	.end	_GLOBAL_$I$use__FiGCOV
+	.end	_GLOBAL_$I$profile_arcs.c@@@@@@GCOV
 $LFE6:
 
 	.data
 	.align	2
-	.globl	_GLOBAL_$F$use__Fi
-_GLOBAL_$F$use__Fi:
-__FRAME_BEGIN__:
+	.globl	_GLOBAL_$F$0profile_arcs.c@@@@@@
+_GLOBAL_$F$0profile_arcs.c@@@@@@:
+__FRAME_BEGIN__0:
+	.4byte	$LECIE0-$LSCIE0
+$LSCIE0:
+	.4byte	0x0
+	.byte	0x1
+	.byte	0x0
+	.byte	0x1
+	.byte	0x78
+	.byte	0x40
+	.byte	0xc
+	.byte	0x1d
+	.byte	0x0
+	.byte	0x9
+	.byte	0x40
+	.byte	0x1f
+	.align	2
+$LECIE0:
+	.4byte	$LEFDE1-$LSFDE1
+$LSFDE1:
+	.4byte	$LSFDE1-__FRAME_BEGIN__0
+	.4byte	$LFB1
+	.4byte	$LFE1-$LFB1
+	.byte	0x4
+	.4byte	$LCFI0-$LFB1
+	.byte	0xe
+	.byte	0x40
+	.byte	0x4
+	.4byte	$LCFI1-$LCFI0
+	.byte	0x90
+	.byte	0x2
+	.byte	0x4
+	.4byte	$LCFI2-$LCFI1
+	.byte	0x91
+	.byte	0x4
+	.byte	0x4
+	.4byte	$LCFI3-$LCFI2
+	.byte	0x92
+	.byte	0x6
+	.byte	0x4
+	.4byte	$LCFI4-$LCFI3
+	.byte	0x5
+	.byte	0x40
+	.byte	0x8
+	.align	2
+$LEFDE1:
+	.4byte	$LEFDE3-$LSFDE3
+$LSFDE3:
+	.4byte	$LSFDE3-__FRAME_BEGIN__0
+	.4byte	$LFB2
+	.4byte	$LFE2-$LFB2
+	.align	2
+$LEFDE3:
+	.4byte	$LEFDE11-$LSFDE11
+$LSFDE11:
+	.4byte	$LSFDE11-__FRAME_BEGIN__0
+	.4byte	$LFB6
+	.4byte	$LFE6-$LFB6
+	.byte	0x4
+	.4byte	$LCFI5-$LFB6
+	.byte	0xe
+	.byte	0x10
+	.byte	0x4
+	.4byte	$LCFI6-$LCFI5
+	.byte	0x5
+	.byte	0x40
+	.byte	0x2
+	.align	2
+$LEFDE11:
+	.4byte	0x0
+	.align	0
+
+	.section .gnu.linkonce.d.twice__H1Zi_X01_X01,"a",@progbits
+	.align	2
+	.globl	_GLOBAL_$F$1profile_arcs.c@@@@@@
+_GLOBAL_$F$1profile_arcs.c@@@@@@:
+__FRAME_BEGIN__1:
 	.4byte	$LECIE1-$LSCIE1
 $LSCIE1:
 	.4byte	0x0
@@ -322,80 +400,78 @@ $LSCIE1:
 	.byte	0x1f
 	.align	2
 $LECIE1:
-	.4byte	$LEFDE1-$LSFDE1
-$LSFDE1:
-	.4byte	$LSFDE1-__FRAME_BEGIN__
-	.4byte	$LFB1
-	.4byte	$LFE1-$LFB1
-	.byte	0x4
-	.4byte	$LCFI0-$LFB1
-	.byte	0xe
-	.byte	0x40
-	.byte	0x4
-	.4byte	$LCFI1-$LCFI0
-	.byte	0x5
-	.byte	0x40
-	.byte	0x2
-	.byte	0x4
-	.4byte	$LCFI2-$LCFI1
-	.byte	0x92
-	.byte	0x4
-	.byte	0x4
-	.4byte	$LCFI3-$LCFI2
-	.byte	0x91
-	.byte	0x6
-	.byte	0x4
-	.4byte	$LCFI4-$LCFI3
-	.byte	0x90
-	.byte	0x8
-	.align	2
-$LEFDE1:
-	.4byte	$LEFDE3-$LSFDE3
-$LSFDE3:
-	.4byte	$LSFDE3-__FRAME_BEGIN__
-	.4byte	$LFB2
-	.4byte	$LFE2-$LFB2
-	.align	2
-$LEFDE3:
 	.4byte	$LEFDE5-$LSFDE5
 $LSFDE5:
-	.4byte	$LSFDE5-__FRAME_BEGIN__
+	.4byte	$LSFDE5-__FRAME_BEGIN__1
 	.4byte	$LFB3
 	.4byte	$LFE3-$LFB3
 	.align	2
 $LEFDE5:
+	.4byte	0x0
+	.align	0
+
+	.section .gnu.linkonce.d.twice__H1Zf_X01_X01,"a",@progbits
+	.align	2
+	.globl	_GLOBAL_$F$2profile_arcs.c@@@@@@
+_GLOBAL_$F$2profile_arcs.c@@@@@@:
+__FRAME_BEGIN__2:
+	.4byte	$LECIE2-$LSCIE2
+$LSCIE2:
+	.4byte	0x0
+	.byte	0x1
+	.byte	0x0
+	.byte	0x1
+	.byte	0x78
+	.byte	0x40
+	.byte	0xc
+	.byte	0x1d
+	.byte	0x0
+	.byte	0x9
+	.byte	0x40
+	.byte	0x1f
+	.align	2
+$LECIE2:
 	.4byte	$LEFDE7-$LSFDE7
 $LSFDE7:
-	.4byte	$LSFDE7-__FRAME_BEGIN__
+	.4byte	$LSFDE7-__FRAME_BEGIN__2
 	.4byte	$LFB4
 	.4byte	$LFE4-$LFB4
 	.align	2
 $LEFDE7:
+	.4byte	0x0
+	.align	0
+
+	.section .gnu.linkonce.d.sq__Fi,"a",@progbits
+	.align	2
+	.globl	_GLOBAL_$F$3profile_arcs.c@@@@@@
+_GLOBAL_$F$3profile_arcs.c@@@@@@:
+__FRAME_BEGIN__3:
+	.4byte	$LECIE3-$LSCIE3
+$LSCIE3:
+	.4byte	0x0
+	.byte	0x1
+	.byte	0x0
+	.byte	0x1
+	.byte	0x78
+	.byte	0x40
+	.byte	0xc
+	.byte	0x1d
+	.byte	0x0
+	.byte	0x9
+	.byte	0x40
+	.byte	0x1f
+	.align	2
+$LECIE3:
 	.4byte	$LEFDE9-$LSFDE9
 $LSFDE9:
-	.4byte	$LSFDE9-__FRAME_BEGIN__
+	.4byte	$LSFDE9-__FRAME_BEGIN__3
 	.4byte	$LFB5
 	.4byte	$LFE5-$LFB5
 	.align	2
 $LEFDE9:
-	.4byte	$LEFDE11-$LSFDE11
-$LSFDE11:
-	.4byte	$LSFDE11-__FRAME_BEGIN__
-	.4byte	$LFB6
-	.4byte	$LFE6-$LFB6
-	.byte	0x4
-	.4byte	$LCFI5-$LFB6
-	.byte	0xe
-	.byte	0x10
-	.byte	0x4
-	.4byte	$LCFI6-$LCFI5
-	.byte	0x5
-	.byte	0x40
-	.byte	0x2
-	.align	2
-$LEFDE11:
 	.4byte	0x0
 	.align	0
+	.data
 	.align	4
 $LPBX0:
 	.dword	0x0
@@ -412,6 +488,7 @@ $LPBX0:
 $LPBX1:
 	.ascii	"DIR/profile-arcs.da\000"
 	.section	.bss
+	.size	 $LPBX2,112
 $LPBX2:
 	.align	4
 	.space	112

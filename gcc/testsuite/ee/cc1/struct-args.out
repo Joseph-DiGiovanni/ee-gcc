@@ -11,7 +11,7 @@ c1:
 	.fmask	0x00000000,0
 	subu	$sp,$sp,16
 	move	$5,$4
-	sq $31,0($sp)
+	sd	$31,0($sp)
 	li	$6,2			# 0x2
 	.set	noreorder
 	.set	nomacro
@@ -20,7 +20,8 @@ c1:
 	.set	macro
 	.set	reorder
 
-	lq $31,0($sp)
+	ld	$31,0($sp)
+	#nop
 	.set	noreorder
 	.set	nomacro
 	j	$31
@@ -38,7 +39,7 @@ c2:
 	.fmask	0x00000000,0
 	subu	$sp,$sp,16
 	li	$6,2			# 0x2
-	sq $31,0($sp)
+	sd	$31,0($sp)
 	uld	$5,0($4)
 	.set	noreorder
 	.set	nomacro
@@ -47,7 +48,8 @@ c2:
 	.set	macro
 	.set	reorder
 
-	lq $31,0($sp)
+	ld	$31,0($sp)
+	#nop
 	.set	noreorder
 	.set	nomacro
 	j	$31
@@ -65,7 +67,7 @@ c3:
 	.fmask	0x00000000,0
 	subu	$sp,$sp,16
 	move	$5,$4
-	sq $31,0($sp)
+	sd	$31,0($sp)
 	li	$6,2			# 0x2
 	.set	noreorder
 	.set	nomacro
@@ -74,7 +76,8 @@ c3:
 	.set	macro
 	.set	reorder
 
-	lq $31,0($sp)
+	ld	$31,0($sp)
+	#nop
 	.set	noreorder
 	.set	nomacro
 	j	$31
@@ -92,7 +95,7 @@ c4:
 	.fmask	0x00000000,0
 	subu	$sp,$sp,16
 	move	$5,$4
-	sq $31,0($sp)
+	sd	$31,0($sp)
 	li	$6,2			# 0x2
 	.set	noreorder
 	.set	nomacro
@@ -101,7 +104,8 @@ c4:
 	.set	macro
 	.set	reorder
 
-	lq $31,0($sp)
+	ld	$31,0($sp)
+	#nop
 	.set	noreorder
 	.set	nomacro
 	j	$31
@@ -119,7 +123,7 @@ c5:
 	.fmask	0x00000000,0
 	subu	$sp,$sp,16
 	li	$6,2			# 0x2
-	sq $31,0($sp)
+	sd	$31,0($sp)
 	lq $5,0($4)
 	.set	noreorder
 	.set	nomacro
@@ -128,7 +132,8 @@ c5:
 	.set	macro
 	.set	reorder
 
-	lq $31,0($sp)
+	ld	$31,0($sp)
+	#nop
 	.set	noreorder
 	.set	nomacro
 	j	$31
@@ -146,7 +151,7 @@ c6:
 	.fmask	0x00000000,0
 	subu	$sp,$sp,16
 	move	$5,$4
-	sq $31,0($sp)
+	sd	$31,0($sp)
 	li	$6,2			# 0x2
 	.set	noreorder
 	.set	nomacro
@@ -155,7 +160,8 @@ c6:
 	.set	macro
 	.set	reorder
 
-	lq $31,0($sp)
+	ld	$31,0($sp)
+	#nop
 	.set	noreorder
 	.set	nomacro
 	j	$31

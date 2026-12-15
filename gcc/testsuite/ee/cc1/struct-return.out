@@ -11,8 +11,8 @@ rv:
 	.fmask	0x00000000,0
 	subu	$sp,$sp,32
 	li	$6,16			# 0x10
-	sq $16,0($sp)
-	sq $31,16($sp)
+	sq $16,16($sp)
+	sd	$31,0($sp)
 	.set	noreorder
 	.set	nomacro
 	jal	memcpy
@@ -21,8 +21,8 @@ rv:
 	.set	reorder
 
 	move	$2,$16
-	lq $31,16($sp)
-	lq $16,0($sp)
+	ld	$31,0($sp)
+	lq $16,16($sp)
 	.set	noreorder
 	.set	nomacro
 	j	$31
@@ -63,8 +63,8 @@ ri3:
 	.fmask	0x00000000,0
 	subu	$sp,$sp,32
 	li	$6,12			# 0xc
-	sq $16,0($sp)
-	sq $31,16($sp)
+	sq $16,16($sp)
+	sd	$31,0($sp)
 	.set	noreorder
 	.set	nomacro
 	jal	memcpy
@@ -73,8 +73,8 @@ ri3:
 	.set	reorder
 
 	move	$2,$16
-	lq $31,16($sp)
-	lq $16,0($sp)
+	ld	$31,0($sp)
+	lq $16,16($sp)
 	.set	noreorder
 	.set	nomacro
 	j	$31
@@ -92,8 +92,8 @@ ri4:
 	.fmask	0x00000000,0
 	subu	$sp,$sp,32
 	li	$6,16			# 0x10
-	sq $16,0($sp)
-	sq $31,16($sp)
+	sq $16,16($sp)
+	sd	$31,0($sp)
 	.set	noreorder
 	.set	nomacro
 	jal	memcpy
@@ -102,8 +102,8 @@ ri4:
 	.set	reorder
 
 	move	$2,$16
-	lq $31,16($sp)
-	lq $16,0($sp)
+	ld	$31,0($sp)
+	lq $16,16($sp)
 	.set	noreorder
 	.set	nomacro
 	j	$31
@@ -121,8 +121,8 @@ rl2:
 	.fmask	0x00000000,0
 	subu	$sp,$sp,32
 	li	$6,16			# 0x10
-	sq $16,0($sp)
-	sq $31,16($sp)
+	sq $16,16($sp)
+	sd	$31,0($sp)
 	.set	noreorder
 	.set	nomacro
 	jal	memcpy
@@ -131,8 +131,8 @@ rl2:
 	.set	reorder
 
 	move	$2,$16
-	lq $31,16($sp)
-	lq $16,0($sp)
+	ld	$31,0($sp)
+	lq $16,16($sp)
 	.set	noreorder
 	.set	nomacro
 	j	$31
@@ -216,8 +216,8 @@ ri5:
 	.fmask	0x00000000,0
 	subu	$sp,$sp,32
 	li	$6,20			# 0x14
-	sq $16,0($sp)
-	sq $31,16($sp)
+	sq $16,16($sp)
+	sd	$31,0($sp)
 	.set	noreorder
 	.set	nomacro
 	jal	memcpy
@@ -226,8 +226,8 @@ ri5:
 	.set	reorder
 
 	move	$2,$16
-	lq $31,16($sp)
-	lq $16,0($sp)
+	ld	$31,0($sp)
+	lq $16,16($sp)
 	.set	noreorder
 	.set	nomacro
 	j	$31

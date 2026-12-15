@@ -32,14 +32,15 @@ $Ltext0:
  .stabs "__vtbl_ptr_type:t24=s8__delta:8,0,16;__index:8,16,16;__pfn:25=*22,32,32;__delta2:8,32,16;;",128,0,0,0
  .stabs "int_array:t26=27=ar1;0;19;1",128,0,5,0
  .stabs "cia:t28=29=ar1;0;2;1",128,0,7,0
-	.globl	ia1
-	.data
  .stabs "ia1:G26",32,0,6,0
+	.globl	ia1
+	.section	.bss
 	.align	3
 	.type	 ia1,@object
 	.size	 ia1,80
 ia1:
 	.space	80
+	.previous
 	.rdata
  .stabs "x:S29",38,0,8,x
 	.align	3
@@ -52,11 +53,11 @@ x:
 
 	.data
 	.align	2
-	.globl	_GLOBAL_$F$ia1
-_GLOBAL_$F$ia1:
-__FRAME_BEGIN__:
-	.4byte	$LECIE1-$LSCIE1
-$LSCIE1:
+	.globl	_GLOBAL_$F$0array_typedef_stabs.c@@@@@@
+_GLOBAL_$F$0array_typedef_stabs.c@@@@@@:
+__FRAME_BEGIN__0:
+	.4byte	$LECIE0-$LSCIE0
+$LSCIE0:
 	.4byte	0x0
 	.byte	0x1
 	.byte	0x0
@@ -70,6 +71,6 @@ $LSCIE1:
 	.byte	0x40
 	.byte	0x1f
 	.align	2
-$LECIE1:
+$LECIE0:
 	.4byte	0x0
 	.align	0

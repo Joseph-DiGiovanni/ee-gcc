@@ -1,0 +1,71 @@
+	.file	1 "opt-stack-ra.c"
+gcc2_compiled.:
+__gnu_compiled_c:
+	.text
+	.align	3
+	.globl	a
+	.ent	a
+a:
+	.frame	$sp,16,$31		# vars= 0, regs= 2/0, args= 0, extra= 0
+	.mask	0x80000000,-16
+	.fmask	0x00000000,0
+	subu	$sp,$sp,16
+	move	$2,$4
+	sq $31,0($sp)
+ #APP
+ #NO_APP
+	lq $31,0($sp)
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	addu	$sp,$sp,16
+	.set	macro
+	.set	reorder
+
+	.end	a
+	.align	3
+	.globl	b
+	.ent	b
+b:
+	.frame	$sp,48,$31		# vars= 0, regs= 6/0, args= 0, extra= 0
+	.mask	0x80030000,-16
+	.fmask	0x00000000,0
+	subu	$sp,$sp,48
+	move	$2,$4
+	sq $16,0($sp)
+	sq $17,16($sp)
+	sq $31,32($sp)
+ #APP
+ #NO_APP
+	lq $16,0($sp)
+	lq $17,16($sp)
+	lq $31,32($sp)
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	addu	$sp,$sp,48
+	.set	macro
+	.set	reorder
+
+	.end	b
+	.align	3
+	.globl	k
+	.ent	k
+k:
+	.frame	$sp,16,$31		# vars= 0, regs= 2/0, args= 0, extra= 0
+	.mask	0x80000000,-16
+	.fmask	0x00000000,0
+	subu	$sp,$sp,16
+	sq $31,0($sp)
+ #APP
+ #NO_APP
+	jal	g
+	lq $31,0($sp)
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	addu	$sp,$sp,16
+	.set	macro
+	.set	reorder
+
+	.end	k

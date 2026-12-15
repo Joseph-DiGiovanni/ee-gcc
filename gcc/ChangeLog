@@ -1,5 +1,42 @@
 2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* testsuite/ee/cc1/abicalls-regs.c, testsuite/ee/cc1/abslineno.c,
+	testsuite/ee/cc1/builtins-id-clash.c,
+	testsuite/ee/cc1/fdiv-delay-slot.c,
+	testsuite/ee/cc1/gp32-opt-stack.c,
+	testsuite/ee/cc1/insufficient-init.c,
+	testsuite/ee/cc1/missing-enum-case-on.c,
+	testsuite/ee/cc1/missing-enum-case.c,
+	testsuite/ee/cc1/mmi-builtins-O0.c, testsuite/ee/cc1/mmi-builtins.c,
+	testsuite/ee/cc1/opt-stack-O0.c, testsuite/ee/cc1/opt-stack-mult.c,
+	testsuite/ee/cc1/opt-stack-ra.c, testsuite/ee/cc1/opt-stack.c,
+	testsuite/ee/cc1/pragma-crlf.c, testsuite/ee/cc1/prologue-note-O0.c,
+	testsuite/ee/cc1/prologue-note.c, testsuite/ee/cc1/save-order.c,
+	testsuite/ee/cc1/static-dtors-option.c,
+	testsuite/ee/cc1/unaligned-builtins.c,
+	testsuite/ee/cc1/unaligned-unspec.c,
+	testsuite/ee/cc1plus/abslineno.c,
+	testsuite/ee/cc1plus/bss-dynamic-init-g8.c,
+	testsuite/ee/cc1plus/bss-dynamic-init.c,
+	testsuite/ee/cc1plus/force-link-once.c,
+	testsuite/ee/cc1plus/inline-static-data.c,
+	testsuite/ee/cc1plus/missing-enum-case.c,
+	testsuite/ee/cc1plus/mmi-builtins.c,
+	testsuite/ee/cc1plus/new-returns-null-O2.c,
+	testsuite/ee/cc1plus/new-returns-null.c,
+	testsuite/ee/cc1plus/no-inline-debugging.c,
+	testsuite/ee/cc1plus/no-static-dtors-O0.c,
+	testsuite/ee/cc1plus/no-static-dtors.c,
+	testsuite/ee/cc1plus/one-only-g.c,
+	testsuite/ee/cc1plus/one-only-g1.c,
+	testsuite/ee/cc1plus/one-only-name.c,
+	testsuite/ee/cc1plus/one-only.c, testsuite/ee/cpp/pragma-once.c,
+	testsuite/ee/cpp/va-args-cxx.c: New tests, with their expected
+	results.
+	* testsuite/ee/*/*.out, testsuite/ee/*/*.log: Update.
+
+2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* version.c (version_string): 2.95.3 SN BUILD 1.36 for Playstation2.
 	* cccp.c (cpp_version_string): 2.95.3 SN BUILD v2.12 for Sony
 	Playstation 2.

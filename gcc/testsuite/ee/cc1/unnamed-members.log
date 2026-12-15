@@ -1,3 +1,5 @@
+unnamed-members.c:0: warning: carriage return in source file
+unnamed-members.c:0: warning: (we only warn about the first carriage return)
 unnamed-members.c:4: warning: ANSI C Doesn't Support unnamed structs/unions
 unnamed-members.c:5: warning: ANSI C Doesn't Support unnamed structs/unions
 unnamed-members.c:6: warning: ANSI C Doesn't Support unnamed structs/unions

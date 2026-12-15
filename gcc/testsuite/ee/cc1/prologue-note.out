@@ -1,0 +1,789 @@
+	.file	1 "prologue-note.c"
+gcc2_compiled.:
+__gnu_compiled_c:
+	.text
+	.align	3
+	.globl	a
+	.ent	a
+a:
+	.frame	$sp,16,$31		# vars= 0, regs= 2/0, args= 0, extra= 0
+	.mask	0x80000000,-16
+	.fmask	0x00000000,0
+	subu	$sp,$sp,16	 # 22	subsi3_internal	[length = 1]
+	sd	$31,0($sp)	 # 24	movdi_internal2/7	[length = 1]
+	jal	g	 # 12	call_internal1	[length = 1]
+	ld	$31,0($sp)	 # 28	movdi_internal2/5	[length = 1]
+	#nop
+	.set	noreorder
+	.set	nomacro
+	j	$31	 # 32	return_internal	[length = 1]
+	addu	$sp,$sp,16	 # 31	addsi3_internal	[length = 1]
+	.set	macro
+	.set	reorder
+
+	.end	a
+	.align	3
+	.globl	b
+	.ent	b
+b:
+	.frame	$sp,0,$31		# vars= 0, regs= 0/0, args= 0, extra= 0
+	.mask	0x00000000,0
+	.fmask	0x00000000,0
+	.set	noreorder
+	.set	nomacro
+	j	$31	 # 27	return	[length = 1]
+	addu	$2,$4,1	 # 12	addsi3_internal	[length = 1]
+	.set	macro
+	.set	reorder
+
+	.end	b
+	.align	3
+	.globl	c
+	.ent	c
+c:
+	.frame	$sp,32,$31		# vars= 0, regs= 4/0, args= 0, extra= 0
+	.mask	0x80010000,-16
+	.fmask	0x00000000,0
+	subu	$sp,$sp,32	 # 39	subsi3_internal	[length = 1]
+	sq $16,16($sp)	 # 41	movti_internal/8	[length = 1]
+	mult	$16,$4,$5	 # 12	mulsi3_mult3_r5900/1	[length = 1]
+	slt	$2,$16,5	 # 14	slt_si	[length = 1]
+	.set	noreorder
+	.set	nomacro
+	bne	$2,$0,$L5	 # 15	branch_zero	[length = 1]
+	sd	$31,0($sp)	 # 43	movdi_internal2/7	[length = 1]
+	.set	macro
+	.set	reorder
+
+	.set	noreorder
+	.set	nomacro
+	jal	g	 # 19	call_internal1	[length = 1]
+	move	$4,$16	 # 17	movsi_internal2/1	[length = 1]
+	.set	macro
+	.set	reorder
+
+$L5:
+	move	$2,$16	 # 22	movsi_internal2/1	[length = 1]
+	ld	$31,0($sp)	 # 49	movdi_internal2/5	[length = 1]
+	lq $16,16($sp)	 # 47	movti_internal/6	[length = 1]
+	.set	noreorder
+	.set	nomacro
+	j	$31	 # 53	return_internal	[length = 1]
+	addu	$sp,$sp,32	 # 52	addsi3_internal	[length = 1]
+	.set	macro
+	.set	reorder
+
+	.end	c
+
+=== flow2
+
+;; Function a
+
+117 registers.
+
+1 basic blocks.
+
+Basic block 0: first insn 16, last 12.
+Predecessors:  ENTRY (fallthru)
+Successors:  EXIT (fallthru)
+Registers live at start: 4 29
+Registers live at end: 29
+
+(note 2 0 4 "" NOTE_INSN_DELETED)
+
+(note 4 2 5 "" NOTE_INSN_DELETED)
+
+(note 5 4 6 "" NOTE_INSN_FUNCTION_BEG)
+
+(note 6 5 8 "" NOTE_INSN_DELETED)
+
+(note 8 6 10 "" NOTE_INSN_DELETED)
+
+(note 10 8 16 "" NOTE_INSN_DELETED)
+
+;; Start of basic block 0, registers live: 4 [$4] 29 [$sp]
+(note 16 10 20 [bb 0] NOTE_INSN_BASIC_BLOCK)
+
+(note 20 16 22 "" NOTE_INSN_DELETED)
+
+(insn/f 22 20 24 (set (reg:SI 29 sp)
+        (minus:SI (reg:SI 29 sp)
+            (const_int 16 [0x10]))) -1 (nil)
+    (nil))
+
+(insn/f 24 22 25 (set (mem/u:DI (plus:SI (reg:SI 29 sp)
+                (const_int 0 [0x0])) 0)
+        (reg:DI 31 ra)) -1 (nil)
+    (nil))
+
+(note 25 24 12 "" NOTE_INSN_PROLOGUE_END)
+
+(call_insn 12 25 33 (parallel[ 
+            (call (mem:SI (symbol_ref:SI ("g")) 0)
+                (const_int 0 [0x0]))
+            (clobber (reg:SI 31 ra))
+        ] ) 480 {call_internal1} (insn_list 10 (nil))
+    (expr_list:REG_DEAD (reg:SI 4 a0)
+        (expr_list:REG_UNUSED (reg:SI 31 ra)
+            (nil)))
+    (expr_list (use (reg:SI 4 a0))
+        (nil)))
+
+(note 33 12 28 "" NOTE_INSN_EPILOGUE_BEG)
+
+(insn 28 33 29 (set (reg:DI 31 ra)
+        (mem/u:DI (plus:SI (reg:SI 29 sp)
+                (const_int 0 [0x0])) 0)) -1 (nil)
+    (nil))
+
+(insn 29 28 31 (unspec_volatile[ 
+            (const_int 0 [0x0])
+        ]  0) -1 (nil)
+    (nil))
+
+(insn 31 29 32 (set (reg:SI 29 sp)
+        (plus:SI (reg:SI 29 sp)
+            (const_int 16 [0x10]))) -1 (nil)
+    (nil))
+
+(jump_insn 32 31 26 (parallel[ 
+            (use (reg:SI 31 ra))
+            (return)
+        ] ) -1 (nil)
+    (nil))
+;; End of basic block 0
+
+(barrier 26 32 18)
+
+(note 18 26 19 "" NOTE_INSN_DELETED)
+
+(note 19 18 0 "" NOTE_INSN_DELETED)
+
+
+;; Function b
+
+118 registers.
+
+1 basic blocks.
+
+Basic block 0: first insn 19, last 13.
+Predecessors:  ENTRY (fallthru)
+Successors:  EXIT (fallthru)
+Registers live at start: 4 29
+Registers live at end: 29
+
+(note 2 0 4 "" NOTE_INSN_DELETED)
+
+(note 4 2 5 "" NOTE_INSN_DELETED)
+
+(note 5 4 6 "" NOTE_INSN_FUNCTION_BEG)
+
+(note 6 5 8 "" NOTE_INSN_DELETED)
+
+(note 8 6 10 "" NOTE_INSN_DELETED)
+
+(note 10 8 19 "" NOTE_INSN_DELETED)
+
+;; Start of basic block 0, registers live: 4 [$4] 29 [$sp]
+(note 19 10 23 [bb 0] NOTE_INSN_BASIC_BLOCK)
+
+(note 23 19 24 "" NOTE_INSN_DELETED)
+
+(note 24 23 12 "" NOTE_INSN_PROLOGUE_END)
+
+(insn 12 24 28 (set (reg/i:SI 2 v0)
+        (plus:SI (reg:SI 4 a0)
+            (const_int 1 [0x1]))) 3 {addsi3_internal} (nil)
+    (expr_list:REG_DEAD (reg:SI 4 a0)
+        (nil)))
+
+(note 28 12 13 "" NOTE_INSN_EPILOGUE_BEG)
+
+(insn 13 28 27 (use (reg/i:SI 2 v0)) -1 (insn_list 12 (insn_list 12 (nil)))
+    (expr_list:REG_DEAD (reg/i:SI 2 v0)
+        (nil)))
+
+(jump_insn 27 13 25 (return) -1 (nil)
+    (nil))
+;; End of basic block 0
+
+(barrier 25 27 21)
+
+(note 21 25 22 "" NOTE_INSN_DELETED)
+
+(note 22 21 0 "" NOTE_INSN_DELETED)
+
+
+;; Function c
+
+124 registers.
+
+Register 118 used 4 times across 7 insns; user var; crosses 1 call; 4 bytes; GR_REGS or none.
+
+Register 119 used 1 times across 1 insns in block 0; 4 bytes; pref HILO01_REG, else HILO01_AND_GR_REGS.
+
+Register 120 used 1 times across 1 insns in block 0; 4 bytes; pref LO01_REG, else LO01_AND_GR_REGS.
+
+Register 121 used 1 times across 1 insns in block 0; 4 bytes; pref HI01_REG, else HI01_AND_GR_REGS.
+
+Register 122 used 2 times across 2 insns in block 0; 4 bytes; GR_REGS or none.
+
+3 basic blocks.
+
+Basic block 0: first insn 31, last 15.
+Predecessors:  ENTRY (fallthru)
+Successors:  1 (fallthru) 2 (crit)
+Registers live at start: 4 5 29
+Registers live at end: 16 29
+
+Basic block 1: first insn 32, last 30.
+Predecessors:  0 (fallthru)
+Successors:  2 (fallthru)
+Registers live at start: 16 29
+Registers live at end: 16 29
+
+Basic block 2: first insn 20, last 23.
+Predecessors:  1 (fallthru) 0 (crit)
+Successors:  EXIT (fallthru)
+Registers live at start: 16 29
+Registers live at end: 29
+
+(note 2 0 4 "" NOTE_INSN_DELETED)
+
+(note 4 2 6 "" NOTE_INSN_DELETED)
+
+(note 6 4 7 "" NOTE_INSN_DELETED)
+
+(note 7 6 8 "" NOTE_INSN_FUNCTION_BEG)
+
+(note 8 7 10 "" NOTE_INSN_DELETED)
+
+(note 10 8 31 0 NOTE_INSN_BLOCK_BEG)
+
+;; Start of basic block 0, registers live: 4 [$4] 5 [$5] 29 [$sp]
+(note 31 10 37 [bb 0] NOTE_INSN_BASIC_BLOCK)
+
+(note 37 31 39 "" NOTE_INSN_DELETED)
+
+(insn/f 39 37 41 (set (reg:SI 29 sp)
+        (minus:SI (reg:SI 29 sp)
+            (const_int 32 [0x20]))) -1 (nil)
+    (nil))
+
+(insn/f 41 39 43 (set (mem/u:TI (plus:SI (reg:SI 29 sp)
+                (const_int 16 [0x10])) 0)
+        (reg:TI 16 s0)) -1 (nil)
+    (nil))
+
+(insn/f 43 41 44 (set (mem/u:DI (plus:SI (reg:SI 29 sp)
+                (const_int 0 [0x0])) 0)
+        (reg:DI 31 ra)) -1 (nil)
+    (nil))
+
+(note 44 43 12 "" NOTE_INSN_PROLOGUE_END)
+
+(insn 12 44 14 (parallel[ 
+            (set (reg/v:SI 16 s0)
+                (mult:SI (reg:SI 4 a0)
+                    (reg:SI 5 a1)))
+            (clobber (reg:SI 64 hi))
+            (clobber (reg:SI 65 lo))
+            (clobber (reg:SI 66 accum))
+        ] ) 55 {mulsi3_mult3_r5900} (nil)
+    (expr_list:REG_DEAD (reg:SI 4 a0)
+        (expr_list:REG_DEAD (reg:SI 5 a1)
+            (expr_list:REG_UNUSED (reg:SI 64 hi)
+                (expr_list:REG_UNUSED (reg:SI 65 lo)
+                    (expr_list:REG_UNUSED (reg:SI 66 accum)
+                        (nil)))))))
+
+(insn 14 12 15 (set (reg:SI 2 v0)
+        (lt:SI (reg/v:SI 16 s0)
+            (const_int 5 [0x5]))) 403 {slt_si} (insn_list 12 (insn_list 12 (nil)))
+    (nil))
+
+(jump_insn 15 14 32 (set (pc)
+        (if_then_else (eq:SI (reg:SI 2 v0)
+                (const_int 0 [0x0]))
+            (pc)
+            (label_ref 20))) 360 {branch_zero} (insn_list 14 (insn_list:REG_DEP_ANTI 12 (insn_list 14 (nil))))
+    (expr_list:REG_DEAD (reg:SI 2 v0)
+        (nil)))
+;; End of basic block 0
+
+;; Start of basic block 1, registers live: 16 [$16] 29 [$sp]
+(note 32 15 17 [bb 1] NOTE_INSN_BASIC_BLOCK)
+
+(insn 17 32 19 (set (reg:SI 4 a0)
+        (reg/v:SI 16 s0)) 253 {movsi_internal2} (nil)
+    (nil))
+
+(call_insn 19 17 30 (parallel[ 
+            (call (mem:SI (symbol_ref:SI ("g")) 0)
+                (const_int 0 [0x0]))
+            (clobber (reg:SI 31 ra))
+        ] ) 480 {call_internal1} (insn_list 17 (insn_list 17 (nil)))
+    (expr_list:REG_DEAD (reg:SI 4 a0)
+        (expr_list:REG_UNUSED (reg:SI 31 ra)
+            (nil)))
+    (expr_list (use (reg:SI 4 a0))
+        (nil)))
+
+(insn 30 19 20 (use (const_int 0 [0x0])) -1 (insn_list:REG_DEP_ANTI 19 (nil))
+    (nil))
+;; End of basic block 1
+
+;; Start of basic block 2, registers live: 16 [$16] 29 [$sp]
+(code_label 20 30 33 5 "" [num uses: 1])
+
+(note 33 20 22 [bb 2] NOTE_INSN_BASIC_BLOCK)
+
+(insn 22 33 54 (set (reg/i:SI 2 v0)
+        (reg/v:SI 16 s0)) 253 {movsi_internal2} (nil)
+    (expr_list:REG_DEAD (reg/v:SI 16 s0)
+        (nil)))
+
+(note 54 22 47 "" NOTE_INSN_EPILOGUE_BEG)
+
+(insn 47 54 49 (set (reg:TI 16 s0)
+        (mem/u:TI (plus:SI (reg:SI 29 sp)
+                (const_int 16 [0x10])) 0)) -1 (nil)
+    (nil))
+
+(insn 49 47 50 (set (reg:DI 31 ra)
+        (mem/u:DI (plus:SI (reg:SI 29 sp)
+                (const_int 0 [0x0])) 0)) -1 (nil)
+    (nil))
+
+(insn 50 49 52 (unspec_volatile[ 
+            (const_int 0 [0x0])
+        ]  0) -1 (nil)
+    (nil))
+
+(insn 52 50 23 (set (reg:SI 29 sp)
+        (plus:SI (reg:SI 29 sp)
+            (const_int 32 [0x20]))) -1 (nil)
+    (nil))
+
+(insn 23 52 53 (use (reg/i:SI 2 v0)) -1 (insn_list 22 (insn_list 22 (nil)))
+    (expr_list:REG_DEAD (reg/i:SI 2 v0)
+        (nil)))
+
+(jump_insn 53 23 45 (parallel[ 
+            (use (reg:SI 31 ra))
+            (return)
+        ] ) -1 (nil)
+    (nil))
+;; End of basic block 2
+
+(barrier 45 53 35)
+
+(note 35 45 26 "" NOTE_INSN_DELETED)
+
+(note 26 35 36 0 NOTE_INSN_BLOCK_END)
+
+(note 36 26 0 "" NOTE_INSN_DELETED)
+
+
+=== sched2
+
+;; Function a
+
+;;   ======================================================
+;;   -- basic block 0 from 16 to 32 -- after reload
+;;   ======================================================
+
+
+;;	Ready list (t =  1):    22
+
+;;	Ready list (t =  2):    24
+
+;;	Ready list (t =  3):    12
+
+;;	Ready list (t =  4):    28
+
+;;	Ready list (t =  6):    29
+
+;;	Ready list (t =  7):    31
+
+;;	Ready list (t =  8):    32
+;;	Ready list (final):  
+
+;;   ==================== scheduling visualization for block 0  
+;;   clock     memory                             alu                                alu                                no-unit 
+;;   =====     ==============================     ==============================     ==============================     ======= 
+;;   1         ------------------------------     22   $sp=$sp-0x10                  ------------------------------   
+;;   2         24   [$sp+0x0]=$31                 ------------------------------     ------------------------------   
+;;   3         ------------------------------     12   call [`g']                    ------------------------------   
+;;   4         28   $31=[$sp+0x0]                 ------------------------------     ------------------------------   
+;;       .
+;;   6         ------------------------------     ------------------------------     ------------------------------     29      
+;;   7         ------------------------------     31   $sp=$sp+0x10                  ------------------------------   
+;;   8         ------------------------------     32   {use $31;return;}             ------------------------------   
+
+;;   total time = 8
+;;   new basic block head = 16
+;;   new basic block end = 32
+
+
+
+(note 2 0 4 "" NOTE_INSN_DELETED)
+
+(note 4 2 5 "" NOTE_INSN_DELETED)
+
+(note 5 4 6 "" NOTE_INSN_FUNCTION_BEG)
+
+(note 6 5 8 "" NOTE_INSN_DELETED)
+
+(note 8 6 10 "" NOTE_INSN_DELETED)
+
+(note 10 8 16 "" NOTE_INSN_DELETED)
+
+;; Start of basic block 0, registers live: 4 [$4] 29 [$sp]
+(note 16 10 20 [bb 0] NOTE_INSN_BASIC_BLOCK)
+
+(note 20 16 25 "" NOTE_INSN_DELETED)
+
+(note 25 20 22 "" NOTE_INSN_PROLOGUE_END)
+
+(insn/f:TI 22 25 24 (set (reg:SI 29 sp)
+        (minus:SI (reg:SI 29 sp)
+            (const_int 16 [0x10]))) 27 {subsi3_internal} (nil)
+    (nil))
+
+(insn/f:TI 24 22 12 (set (mem/u:DI (plus:SI (reg:SI 29 sp)
+                (const_int 0 [0x0])) 0)
+        (reg:DI 31 ra)) 244 {movdi_internal2} (insn_list 22 (nil))
+    (nil))
+
+(call_insn:TI 12 24 33 (parallel[ 
+            (call (mem:SI (symbol_ref:SI ("g")) 0)
+                (const_int 0 [0x0]))
+            (clobber (reg:SI 31 ra))
+        ] ) 480 {call_internal1} (insn_list:REG_DEP_ANTI 22 (insn_list:REG_DEP_ANTI 24 (nil)))
+    (expr_list:REG_DEAD (reg:SI 4 a0)
+        (expr_list:REG_UNUSED (reg:SI 31 ra)
+            (nil)))
+    (expr_list (use (reg:SI 4 a0))
+        (nil)))
+
+(note 33 12 28 "" NOTE_INSN_EPILOGUE_BEG)
+
+(insn:TI 28 33 29 (set (reg:DI 31 ra)
+        (mem/u:DI (plus:SI (reg:SI 29 sp)
+                (const_int 0 [0x0])) 0)) 244 {movdi_internal2} (insn_list 22 (insn_list 12 (insn_list:REG_DEP_ANTI 24 (nil))))
+    (nil))
+
+(insn:TI 29 28 31 (unspec_volatile[ 
+            (const_int 0 [0x0])
+        ]  0) 471 {blockage} (insn_list 22 (insn_list:REG_DEP_ANTI 24 (insn_list 28 (insn_list 12 (nil)))))
+    (nil))
+
+(insn:TI 31 29 32 (set (reg:SI 29 sp)
+        (plus:SI (reg:SI 29 sp)
+            (const_int 16 [0x10]))) 3 {addsi3_internal} (insn_list 12 (insn_list 29 (nil)))
+    (nil))
+
+(jump_insn 32 31 26 (parallel[ 
+            (use (reg:SI 31 ra))
+            (return)
+        ] ) 475 {return_internal} (insn_list:REG_DEP_ANTI 22 (insn_list:REG_DEP_ANTI 24 (insn_list:REG_DEP_ANTI 28 (insn_list:REG_DEP_ANTI 31 (insn_list:REG_DEP_ANTI 12 (insn_list 29 (nil)))))))
+    (nil))
+;; End of basic block 0
+
+(barrier 26 32 18)
+
+(note 18 26 19 "" NOTE_INSN_DELETED)
+
+(note 19 18 0 "" NOTE_INSN_DELETED)
+
+
+;; Function b
+
+;;   ======================================================
+;;   -- basic block 0 from 19 to 27 -- after reload
+;;   ======================================================
+
+
+;;	Ready list (t =  1):    12
+
+;;	Ready list (t =  2):    27
+;;	Ready list (final):  
+
+;;   ==================== scheduling visualization for block 0  
+;;   clock     memory                             alu                                alu                                no-unit 
+;;   =====     ==============================     ==============================     ==============================     ======= 
+;;   1         ------------------------------     12   $2=$4+0x1                     ------------------------------   
+;;   2         ------------------------------     27   return                        ------------------------------   
+
+;;   total time = 2
+;;   new basic block head = 19
+;;   new basic block end = 27
+
+
+
+(note 2 0 4 "" NOTE_INSN_DELETED)
+
+(note 4 2 5 "" NOTE_INSN_DELETED)
+
+(note 5 4 6 "" NOTE_INSN_FUNCTION_BEG)
+
+(note 6 5 8 "" NOTE_INSN_DELETED)
+
+(note 8 6 10 "" NOTE_INSN_DELETED)
+
+(note 10 8 19 "" NOTE_INSN_DELETED)
+
+;; Start of basic block 0, registers live: 4 [$4] 29 [$sp]
+(note 19 10 23 [bb 0] NOTE_INSN_BASIC_BLOCK)
+
+(note 23 19 24 "" NOTE_INSN_DELETED)
+
+(note 24 23 12 "" NOTE_INSN_PROLOGUE_END)
+
+(insn:TI 12 24 13 (set (reg/i:SI 2 v0)
+        (plus:SI (reg:SI 4 a0)
+            (const_int 1 [0x1]))) 3 {addsi3_internal} (nil)
+    (expr_list:REG_DEAD (reg:SI 4 a0)
+        (nil)))
+
+(insn 13 12 28 (use (reg/i:SI 2 v0)) -1 (insn_list 12 (insn_list 12 (nil)))
+    (expr_list:REG_DEAD (reg/i:SI 2 v0)
+        (nil)))
+
+(note 28 13 27 "" NOTE_INSN_EPILOGUE_BEG)
+
+(jump_insn/s 27 28 25 (return) 474 {return} (insn_list 12 (nil))
+    (nil))
+;; End of basic block 0
+
+(barrier 25 27 21)
+
+(note 21 25 22 "" NOTE_INSN_DELETED)
+
+(note 22 21 0 "" NOTE_INSN_DELETED)
+
+
+;; Function c
+
+;;   ======================================================
+;;   -- basic block 0 from 31 to 15 -- after reload
+;;   ======================================================
+
+
+;;	Ready list (t =  1):    39
+
+;;	Ready list (t =  2):    43  41
+
+;;	Ready list (t =  3):    43  12
+
+;;	Ready list (t =  7):    14
+
+;;	Ready list (t =  8):    15
+;;	Ready list (final):  
+
+;;   ==================== scheduling visualization for block 0  
+;;   clock     memory                             alu                                alu                                r5900imuldiv                       r5900imuldiv                       no-unit 
+;;   =====     ==============================     ==============================     ==============================     ==============================     ==============================     ======= 
+;;   1         ------------------------------     39   $sp=$sp-0x20                  ------------------------------     ------------------------------     ------------------------------   
+;;   2         41   [$sp+0x10]=$16                ------------------------------     ------------------------------     ------------------------------     ------------------------------   
+;;   3         43   [$sp+0x0]=$31                 ------------------------------     ------------------------------     12   {$16=$4*$5;clobber hi;clo     ------------------------------   
+;;       ...
+;;   7         ------------------------------     14   $2=$16<0x5                    ------------------------------     ------------------------------     ------------------------------   
+;;   8         ------------------------------     15   pc={($2==0x0)?pc:L20}         ------------------------------     ------------------------------     ------------------------------   
+
+;;   total time = 8
+;;   new basic block head = 31
+;;   new basic block end = 15
+
+;;   ======================================================
+;;   -- basic block 1 from 32 to 30 -- after reload
+;;   ======================================================
+
+
+;;	Ready list (t =  1):    17
+
+;;	Ready list (t =  2):    19
+
+;;	Ready list (t =  3):    30
+;;	Ready list (final):  
+
+;;   ==================== scheduling visualization for block 1  
+;;   clock     memory                             alu                                alu                                r5900imuldiv                       r5900imuldiv                       no-unit 
+;;   =====     ==============================     ==============================     ==============================     ==============================     ==============================     ======= 
+;;   1         ------------------------------     17   $4=$16                        ------------------------------     ------------------------------     ------------------------------   
+;;   2         ------------------------------     19   call [`g']                    ------------------------------     ------------------------------     ------------------------------   
+;;   3         ------------------------------     ------------------------------     ------------------------------     ------------------------------     ------------------------------     30      
+
+;;   total time = 3
+;;   new basic block head = 32
+;;   new basic block end = 30
+
+;;   ======================================================
+;;   -- basic block 2 from 20 to 53 -- after reload
+;;   ======================================================
+
+
+;;	Ready list (t =  1):    49  22
+
+;;	Ready list (t =  2):    47
+
+;;	Ready list (t =  4):    50
+
+;;	Ready list (t =  5):    52
+
+;;	Ready list (t =  6):    53
+;;	Ready list (final):  
+
+;;   ==================== scheduling visualization for block 2  
+;;   clock     memory                             alu                                alu                                r5900imuldiv                       r5900imuldiv                       no-unit 
+;;   =====     ==============================     ==============================     ==============================     ==============================     ==============================     ======= 
+;;   1         49   $31=[$sp+0x0]                 22   $2=$16                        ------------------------------     ------------------------------     ------------------------------   
+;;   2         47   $16=[$sp+0x10]                ------------------------------     ------------------------------     ------------------------------     ------------------------------   
+;;       .
+;;   4         ------------------------------     ------------------------------     ------------------------------     ------------------------------     ------------------------------     50      
+;;   5         ------------------------------     52   $sp=$sp+0x20                  ------------------------------     ------------------------------     ------------------------------   
+;;   6         ------------------------------     53   {use $31;return;}             ------------------------------     ------------------------------     ------------------------------   
+
+;;   total time = 6
+;;   new basic block head = 20
+;;   new basic block end = 53
+
+
+
+(note 2 0 4 "" NOTE_INSN_DELETED)
+
+(note 4 2 6 "" NOTE_INSN_DELETED)
+
+(note 6 4 7 "" NOTE_INSN_DELETED)
+
+(note 7 6 8 "" NOTE_INSN_FUNCTION_BEG)
+
+(note 8 7 10 "" NOTE_INSN_DELETED)
+
+(note 10 8 31 0 NOTE_INSN_BLOCK_BEG)
+
+;; Start of basic block 0, registers live: 4 [$4] 5 [$5] 29 [$sp]
+(note 31 10 37 [bb 0] NOTE_INSN_BASIC_BLOCK)
+
+(note 37 31 44 "" NOTE_INSN_DELETED)
+
+(note 44 37 39 "" NOTE_INSN_PROLOGUE_END)
+
+(insn/f:TI 39 44 41 (set (reg:SI 29 sp)
+        (minus:SI (reg:SI 29 sp)
+            (const_int 32 [0x20]))) 27 {subsi3_internal} (nil)
+    (nil))
+
+(insn/f:TI 41 39 12 (set (mem/u:TI (plus:SI (reg:SI 29 sp)
+                (const_int 16 [0x10])) 0)
+        (reg:TI 16 s0)) 238 {movti_internal} (insn_list 39 (nil))
+    (nil))
+
+(insn:TI 12 41 43 (parallel[ 
+            (set (reg/v:SI 16 s0)
+                (mult:SI (reg:SI 4 a0)
+                    (reg:SI 5 a1)))
+            (clobber (reg:SI 64 hi))
+            (clobber (reg:SI 65 lo))
+            (clobber (reg:SI 66 accum))
+        ] ) 55 {mulsi3_mult3_r5900} (insn_list:REG_DEP_ANTI 41 (nil))
+    (expr_list:REG_DEAD (reg:SI 4 a0)
+        (expr_list:REG_DEAD (reg:SI 5 a1)
+            (expr_list:REG_UNUSED (reg:SI 64 hi)
+                (expr_list:REG_UNUSED (reg:SI 65 lo)
+                    (expr_list:REG_UNUSED (reg:SI 66 accum)
+                        (nil)))))))
+
+(insn/f 43 12 14 (set (mem/u:DI (plus:SI (reg:SI 29 sp)
+                (const_int 0 [0x0])) 0)
+        (reg:DI 31 ra)) 244 {movdi_internal2} (insn_list 39 (nil))
+    (nil))
+
+(insn:TI 14 43 15 (set (reg:SI 2 v0)
+        (lt:SI (reg/v:SI 16 s0)
+            (const_int 5 [0x5]))) 403 {slt_si} (insn_list 12 (insn_list 12 (nil)))
+    (nil))
+
+(jump_insn 15 14 32 (set (pc)
+        (if_then_else (eq:SI (reg:SI 2 v0)
+                (const_int 0 [0x0]))
+            (pc)
+            (label_ref 20))) 360 {branch_zero} (insn_list:REG_DEP_ANTI 39 (insn_list:REG_DEP_ANTI 41 (insn_list:REG_DEP_ANTI 43 (insn_list 14 (insn_list:REG_DEP_ANTI 12 (insn_list 14 (nil)))))))
+    (expr_list:REG_DEAD (reg:SI 2 v0)
+        (nil)))
+;; End of basic block 0
+
+;; Start of basic block 1, registers live: 16 [$16] 29 [$sp]
+(note 32 15 17 [bb 1] NOTE_INSN_BASIC_BLOCK)
+
+(insn:TI 17 32 19 (set (reg:SI 4 a0)
+        (reg/v:SI 16 s0)) 253 {movsi_internal2} (nil)
+    (nil))
+
+(call_insn:TI 19 17 30 (parallel[ 
+            (call (mem:SI (symbol_ref:SI ("g")) 0)
+                (const_int 0 [0x0]))
+            (clobber (reg:SI 31 ra))
+        ] ) 480 {call_internal1} (insn_list 17 (insn_list 17 (nil)))
+    (expr_list:REG_DEAD (reg:SI 4 a0)
+        (expr_list:REG_UNUSED (reg:SI 31 ra)
+            (nil)))
+    (expr_list (use (reg:SI 4 a0))
+        (nil)))
+
+(insn 30 19 20 (use (const_int 0 [0x0])) -1 (insn_list:REG_DEP_ANTI 19 (nil))
+    (nil))
+;; End of basic block 1
+
+;; Start of basic block 2, registers live: 16 [$16] 29 [$sp]
+(code_label 20 30 33 5 "" [num uses: 1])
+
+(note 33 20 22 [bb 2] NOTE_INSN_BASIC_BLOCK)
+
+(insn:TI 22 33 54 (set (reg/i:SI 2 v0)
+        (reg/v:SI 16 s0)) 253 {movsi_internal2} (nil)
+    (expr_list:REG_DEAD (reg/v:SI 16 s0)
+        (nil)))
+
+(note 54 22 49 "" NOTE_INSN_EPILOGUE_BEG)
+
+(insn 49 54 47 (set (reg:DI 31 ra)
+        (mem/u:DI (plus:SI (reg:SI 29 sp)
+                (const_int 0 [0x0])) 0)) 244 {movdi_internal2} (nil)
+    (nil))
+
+(insn:TI 47 49 50 (set (reg:TI 16 s0)
+        (mem/u:TI (plus:SI (reg:SI 29 sp)
+                (const_int 16 [0x10])) 0)) 238 {movti_internal} (insn_list:REG_DEP_ANTI 22 (nil))
+    (nil))
+
+(insn:TI 50 47 52 (unspec_volatile[ 
+            (const_int 0 [0x0])
+        ]  0) 471 {blockage} (insn_list 49 (insn_list 47 (insn_list 22 (nil))))
+    (nil))
+
+(insn:TI 52 50 23 (set (reg:SI 29 sp)
+        (plus:SI (reg:SI 29 sp)
+            (const_int 32 [0x20]))) 3 {addsi3_internal} (insn_list 50 (nil))
+    (nil))
+
+(insn 23 52 53 (use (reg/i:SI 2 v0)) -1 (insn_list 50 (insn_list 22 (insn_list 22 (nil))))
+    (expr_list:REG_DEAD (reg/i:SI 2 v0)
+        (nil)))
+
+(jump_insn/s 53 23 45 (parallel[ 
+            (use (reg:SI 31 ra))
+            (return)
+        ] ) 475 {return_internal} (insn_list:REG_DEP_ANTI 47 (insn_list:REG_DEP_ANTI 49 (insn_list:REG_DEP_ANTI 52 (insn_list 22 (insn_list 50 (nil))))))
+    (nil))
+;; End of basic block 2
+
+(barrier 45 53 35)
+
+(note 35 45 26 "" NOTE_INSN_DELETED)
+
+(note 26 35 36 0 NOTE_INSN_BLOCK_END)
+
+(note 36 26 0 "" NOTE_INSN_DELETED)
+

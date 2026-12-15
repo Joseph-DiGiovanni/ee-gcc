@@ -1,0 +1,7 @@
+abslineno.i: In function `h':
+abslineno.i:23: warning: control reaches end of non-void function
+abslineno.i: In function `k':
+abslineno.i:24: warning: unused variable `unused'
+abslineno.i: At top level:
+abslineno.i:9: warning: `unused_in_system_header' defined but not used
+exit 0

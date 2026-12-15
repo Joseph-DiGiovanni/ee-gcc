@@ -12,16 +12,17 @@ f:
 	j	$31
 	.end	f
 	.align	3
-	.globl	_GLOBAL_$I$f
-	.ent	_GLOBAL_$I$f
-_GLOBAL_$I$f:
+	.globl	_GLOBAL_$I$constructor_attr.c@@@@@@
+	.ent	_GLOBAL_$I$constructor_attr.c@@@@@@
+_GLOBAL_$I$constructor_attr.c@@@@@@:
 	.frame	$sp,16,$31		# vars= 0, regs= 2/0, args= 0, extra= 0
 	.mask	0x80000000,-16
 	.fmask	0x00000000,0
 	subu	$sp,$sp,16
-	sq $31,0($sp)
+	sd	$31,0($sp)
 	jal	f
-	lq $31,0($sp)
+	ld	$31,0($sp)
+	#nop
 	.set	noreorder
 	.set	nomacro
 	j	$31
@@ -29,4 +30,4 @@ _GLOBAL_$I$f:
 	.set	macro
 	.set	reorder
 
-	.end	_GLOBAL_$I$f
+	.end	_GLOBAL_$I$constructor_attr.c@@@@@@

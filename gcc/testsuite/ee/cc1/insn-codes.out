@@ -24,13 +24,8 @@ f:
 	.frame	$sp,0,$31		# vars= 0, regs= 0/0, args= 0, extra= 0
 	.mask	0x00000000,0
 	.fmask	0x00000000,0
-	.set	noreorder
-	.set	nomacro
-	j	$31
 	div.s	$f0,$f12,$f13
-	.set	macro
-	.set	reorder
-
+	j	$31
 	.end	f
 	.align	3
 	.globl	g
@@ -75,9 +70,10 @@ k:
 	.mask	0x80000000,-16
 	.fmask	0x00000000,0
 	subu	$sp,$sp,16
-	sq $31,0($sp)
+	sd	$31,0($sp)
 	jal	__muldi3
-	lq $31,0($sp)
+	ld	$31,0($sp)
+	#nop
 	.set	noreorder
 	.set	nomacro
 	j	$31
@@ -104,26 +100,28 @@ k:
 ;; Start of basic block 0, registers live: 4 [$4] 29 [$sp]
 (note 17 8 21 [bb 0] NOTE_INSN_BASIC_BLOCK)
 
-(note 21 17 10 "" NOTE_INSN_PROLOGUE_END)
+(note 21 17 22 "" NOTE_INSN_DELETED)
 
-(insn:TI 10 21 11 (set (reg/i:TI 2 v0)
+(note 22 21 10 "" NOTE_INSN_PROLOGUE_END)
+
+(insn:TI 10 22 11 (set (reg/i:TI 2 v0)
         (reg:TI 4 a0)) 238 {movti_internal} (nil)
     (expr_list:REG_DEAD (reg:TI 4 a0)
         (nil)))
 
-(insn 11 10 25 (use (reg/i:TI 2 v0)) -1 (insn_list 10 (insn_list 10 (nil)))
+(insn 11 10 26 (use (reg/i:TI 2 v0)) -1 (insn_list 10 (insn_list 10 (nil)))
     (expr_list:REG_DEAD (reg/i:TI 2 v0)
         (nil)))
 
-(note 25 11 24 "" NOTE_INSN_EPILOGUE_BEG)
+(note 26 11 25 "" NOTE_INSN_EPILOGUE_BEG)
 
-(jump_insn/s 24 25 22 (return) 474 {return} (insn_list 10 (nil))
+(jump_insn/s 25 26 23 (return) 474 {return} (insn_list 10 (nil))
     (nil))
 ;; End of basic block 0
 
-(barrier 22 24 19)
+(barrier 23 25 19)
 
-(note 19 22 20 "" NOTE_INSN_DELETED)
+(note 19 23 20 "" NOTE_INSN_DELETED)
 
 (note 20 19 0 "" NOTE_INSN_DELETED)
 
@@ -147,28 +145,30 @@ k:
 ;; Start of basic block 0, registers live: 29 [$sp] 44 [$f12] 45 [$f13]
 (note 20 11 24 [bb 0] NOTE_INSN_BASIC_BLOCK)
 
-(note 24 20 13 "" NOTE_INSN_PROLOGUE_END)
+(note 24 20 25 "" NOTE_INSN_DELETED)
 
-(insn:TI 13 24 14 (set (reg/i:SF 32 $f0)
+(note 25 24 13 "" NOTE_INSN_PROLOGUE_END)
+
+(insn:TI 13 25 14 (set (reg/i:SF 32 $f0)
         (div:SF (reg:SF 44 $f12)
             (reg:SF 45 $f13))) 97 {divsf3} (nil)
     (expr_list:REG_DEAD (reg:SF 44 $f12)
         (expr_list:REG_DEAD (reg:SF 45 $f13)
             (nil))))
 
-(insn 14 13 28 (use (reg/i:SF 32 $f0)) -1 (insn_list 13 (insn_list 13 (nil)))
+(insn 14 13 29 (use (reg/i:SF 32 $f0)) -1 (insn_list 13 (insn_list 13 (nil)))
     (expr_list:REG_DEAD (reg/i:SF 32 $f0)
         (nil)))
 
-(note 28 14 27 "" NOTE_INSN_EPILOGUE_BEG)
+(note 29 14 28 "" NOTE_INSN_EPILOGUE_BEG)
 
-(jump_insn/s 27 28 25 (return) 474 {return} (insn_list 13 (nil))
+(jump_insn/s 28 29 26 (return) 474 {return} (insn_list 13 (nil))
     (nil))
 ;; End of basic block 0
 
-(barrier 25 27 22)
+(barrier 26 28 22)
 
-(note 22 25 23 "" NOTE_INSN_DELETED)
+(note 22 26 23 "" NOTE_INSN_DELETED)
 
 (note 23 22 0 "" NOTE_INSN_DELETED)
 
@@ -190,26 +190,28 @@ k:
 ;; Start of basic block 0, registers live: 4 [$4] 29 [$sp]
 (note 18 9 22 [bb 0] NOTE_INSN_BASIC_BLOCK)
 
-(note 22 18 11 "" NOTE_INSN_PROLOGUE_END)
+(note 22 18 23 "" NOTE_INSN_DELETED)
 
-(insn:TI 11 22 12 (set (reg/i:SI 2 v0)
+(note 23 22 11 "" NOTE_INSN_PROLOGUE_END)
+
+(insn:TI 11 23 12 (set (reg/i:SI 2 v0)
         (abs:SI (reg:SI 4 a0))) 132 {abssi2} (nil)
     (expr_list:REG_DEAD (reg:SI 4 a0)
         (nil)))
 
-(insn 12 11 26 (use (reg/i:SI 2 v0)) -1 (insn_list 11 (insn_list 11 (nil)))
+(insn 12 11 27 (use (reg/i:SI 2 v0)) -1 (insn_list 11 (insn_list 11 (nil)))
     (expr_list:REG_DEAD (reg/i:SI 2 v0)
         (nil)))
 
-(note 26 12 25 "" NOTE_INSN_EPILOGUE_BEG)
+(note 27 12 26 "" NOTE_INSN_EPILOGUE_BEG)
 
-(jump_insn/s 25 26 23 (return) 474 {return} (insn_list 11 (nil))
+(jump_insn/s 26 27 24 (return) 474 {return} (insn_list 11 (nil))
     (nil))
 ;; End of basic block 0
 
-(barrier 23 25 20)
+(barrier 24 26 20)
 
-(note 20 23 21 "" NOTE_INSN_DELETED)
+(note 20 24 21 "" NOTE_INSN_DELETED)
 
 (note 21 20 0 "" NOTE_INSN_DELETED)
 
@@ -231,9 +233,11 @@ k:
 ;; Start of basic block 0, registers live: 29 [$sp] 44 [$f12] 45 [$f13]
 (note 32 10 40 [bb 0] NOTE_INSN_BASIC_BLOCK)
 
-(note 40 32 13 "" NOTE_INSN_PROLOGUE_END)
+(note 40 32 41 "" NOTE_INSN_DELETED)
 
-(insn:TI 13 40 12 (set (reg:CC 67 $fcc0)
+(note 41 40 13 "" NOTE_INSN_PROLOGUE_END)
+
+(insn:TI 13 41 12 (set (reg:CC 67 $fcc0)
         (eq:CC (reg:SF 44 $f12)
             (reg:SF 45 $f13))) 445 {seq_sf} (nil)
     (expr_list:REG_DEAD (reg:SF 44 $f12)
@@ -270,19 +274,19 @@ k:
 (insn 19 34 20 (use (reg/i:SI 2 v0)) -1 (nil)
     (nil))
 
-(insn/s 20 19 44 (use (reg/i:SI 2 v0)) -1 (insn_list:REG_DEP_ANTI 43 (insn_list 19 (nil)))
+(insn/s 20 19 45 (use (reg/i:SI 2 v0)) -1 (insn_list:REG_DEP_ANTI 44 (insn_list 19 (nil)))
     (expr_list:REG_DEAD (reg/i:SI 2 v0)
         (nil)))
 
-(note 44 20 43 "" NOTE_INSN_EPILOGUE_BEG)
+(note 45 20 44 "" NOTE_INSN_EPILOGUE_BEG)
 
-(jump_insn/s 43 44 41 (return) 474 {return} (insn_list 19 (nil))
+(jump_insn/s 44 45 42 (return) 474 {return} (insn_list 19 (nil))
     (nil))
 ;; End of basic block 2
 
-(barrier 41 43 38)
+(barrier 42 44 38)
 
-(note 38 41 39 "" NOTE_INSN_DELETED)
+(note 38 42 39 "" NOTE_INSN_DELETED)
 
 (note 39 38 0 "" NOTE_INSN_DELETED)
 
@@ -308,26 +312,28 @@ k:
 (note 14 12 27 "" NOTE_INSN_DELETED)
 
 ;; Start of basic block 0, registers live: 4 [$4] 5 [$5] 29 [$sp]
-(note 27 14 32 [bb 0] NOTE_INSN_BASIC_BLOCK)
+(note 27 14 31 [bb 0] NOTE_INSN_BASIC_BLOCK)
 
-(insn/f:TI 32 27 34 (set (reg:SI 29 sp)
+(note 31 27 36 "" NOTE_INSN_DELETED)
+
+(note 36 31 33 "" NOTE_INSN_PROLOGUE_END)
+
+(insn/f:TI 33 36 35 (set (reg:SI 29 sp)
         (minus:SI (reg:SI 29 sp)
             (const_int 16 [0x10]))) 27 {subsi3_internal} (nil)
     (nil))
 
-(insn/f:TI 34 32 35 (set (mem/u:TI (plus:SI (reg:SI 29 sp)
+(insn/f:TI 35 33 16 (set (mem/u:DI (plus:SI (reg:SI 29 sp)
                 (const_int 0 [0x0])) 0)
-        (reg:TI 31 ra)) 238 {movti_internal} (insn_list 32 (nil))
+        (reg:DI 31 ra)) 244 {movdi_internal2} (insn_list 33 (nil))
     (nil))
 
-(note 35 34 16 "" NOTE_INSN_PROLOGUE_END)
-
-(call_insn/u:TI 16 35 43 (parallel[ 
+(call_insn/u:TI 16 35 44 (parallel[ 
             (set (reg:DI 2 v0)
                 (call (mem:SI (symbol_ref:SI ("__muldi3")) 0)
                     (const_int 0 [0x0])))
             (clobber (reg:SI 31 ra))
-        ] ) 492 {call_value_internal1} (insn_list:REG_DEP_ANTI 32 (insn_list:REG_DEP_ANTI 34 (nil)))
+        ] ) 492 {call_value_internal1} (insn_list:REG_DEP_ANTI 33 (insn_list:REG_DEP_ANTI 35 (nil)))
     (expr_list:REG_DEAD (reg:DI 4 a0)
         (expr_list:REG_DEAD (reg:DI 5 a1)
             (expr_list:REG_UNUSED (reg:SI 31 ra)
@@ -337,40 +343,40 @@ k:
         (expr_list (use (reg:DI 4 a0))
             (nil))))
 
-(note 43 16 38 "" NOTE_INSN_EPILOGUE_BEG)
+(note 44 16 39 "" NOTE_INSN_EPILOGUE_BEG)
 
-(insn:TI 38 43 39 (set (reg:TI 31 ra)
-        (mem/u:TI (plus:SI (reg:SI 29 sp)
-                (const_int 0 [0x0])) 0)) 238 {movti_internal} (insn_list 32 (insn_list 16 (insn_list:REG_DEP_ANTI 34 (nil))))
+(insn:TI 39 44 40 (set (reg:DI 31 ra)
+        (mem/u:DI (plus:SI (reg:SI 29 sp)
+                (const_int 0 [0x0])) 0)) 244 {movdi_internal2} (insn_list 33 (insn_list 16 (insn_list:REG_DEP_ANTI 35 (nil))))
     (nil))
 
-(insn:TI 39 38 41 (unspec_volatile[ 
+(insn:TI 40 39 42 (unspec_volatile[ 
             (const_int 0 [0x0])
-        ]  0) 471 {blockage} (insn_list 32 (insn_list:REG_DEP_ANTI 34 (insn_list 38 (insn_list 16 (nil)))))
+        ]  0) 471 {blockage} (insn_list 33 (insn_list:REG_DEP_ANTI 35 (insn_list 39 (insn_list 16 (nil)))))
     (nil))
 
-(insn:TI 41 39 20 (set (reg:SI 29 sp)
+(insn:TI 42 40 20 (set (reg:SI 29 sp)
         (plus:SI (reg:SI 29 sp)
-            (const_int 16 [0x10]))) 3 {addsi3_internal} (insn_list 16 (insn_list 39 (nil)))
+            (const_int 16 [0x10]))) 3 {addsi3_internal} (insn_list 16 (insn_list 40 (nil)))
     (nil))
 
-(insn 20 41 21 (use (reg/i:DI 2 v0)) -1 (insn_list 39 (insn_list 16 (insn_list 16 (nil))))
+(insn 20 42 21 (use (reg/i:DI 2 v0)) -1 (insn_list 40 (insn_list 16 (insn_list 16 (nil))))
     (nil))
 
-(insn/s 21 20 42 (use (reg/i:DI 2 v0)) -1 (insn_list:REG_DEP_ANTI 42 (insn_list 39 (insn_list 16 (insn_list 20 (nil)))))
+(insn/s 21 20 43 (use (reg/i:DI 2 v0)) -1 (insn_list:REG_DEP_ANTI 43 (insn_list 40 (insn_list 16 (insn_list 20 (nil)))))
     (expr_list:REG_DEAD (reg/i:DI 2 v0)
         (nil)))
 
-(jump_insn/s 42 21 36 (parallel[ 
+(jump_insn/s 43 21 37 (parallel[ 
             (use (reg:SI 31 ra))
             (return)
-        ] ) 475 {return_internal} (insn_list:REG_DEP_ANTI 32 (insn_list:REG_DEP_ANTI 34 (insn_list:REG_DEP_ANTI 38 (insn_list:REG_DEP_ANTI 41 (insn_list 20 (insn_list 16 (insn_list 39 (nil))))))))
+        ] ) 475 {return_internal} (insn_list:REG_DEP_ANTI 33 (insn_list:REG_DEP_ANTI 35 (insn_list:REG_DEP_ANTI 39 (insn_list:REG_DEP_ANTI 42 (insn_list 20 (insn_list 16 (insn_list 40 (nil))))))))
     (nil))
 ;; End of basic block 0
 
-(barrier 36 42 29)
+(barrier 37 43 29)
 
-(note 29 36 30 "" NOTE_INSN_DELETED)
+(note 29 37 30 "" NOTE_INSN_DELETED)
 
 (note 30 29 0 "" NOTE_INSN_DELETED)
 

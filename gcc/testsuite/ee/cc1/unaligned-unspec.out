@@ -1,0 +1,385 @@
+	.file	1 "unaligned-unspec.c"
+gcc2_compiled.:
+__gnu_compiled_c:
+	.text
+	.align	3
+	.globl	gi
+	.ent	gi
+gi:
+	.frame	$sp,0,$31		# vars= 0, regs= 0/0, args= 0, extra= 0
+	.mask	0x00000000,0
+	.fmask	0x00000000,0
+	ulw	$2,1($4)
+	j	$31
+	.end	gi
+	.align	3
+	.globl	si
+	.ent	si
+si:
+	.frame	$sp,0,$31		# vars= 0, regs= 0/0, args= 0, extra= 0
+	.mask	0x00000000,0
+	.fmask	0x00000000,0
+	usw	$5,1($4)
+	j	$31
+	.end	si
+	.align	3
+	.globl	gl
+	.ent	gl
+gl:
+	.frame	$sp,0,$31		# vars= 0, regs= 0/0, args= 0, extra= 0
+	.mask	0x00000000,0
+	.fmask	0x00000000,0
+	uld	$2,5($4)
+	j	$31
+	.end	gl
+	.align	3
+	.globl	sl
+	.ent	sl
+sl:
+	.frame	$sp,0,$31		# vars= 0, regs= 0/0, args= 0, extra= 0
+	.mask	0x00000000,0
+	.fmask	0x00000000,0
+	usd	$5,5($4)
+	j	$31
+	.end	sl
+	.align	3
+	.globl	gt
+	.ent	gt
+gt:
+	.frame	$sp,0,$31		# vars= 0, regs= 0/0, args= 0, extra= 0
+	.mask	0x00000000,0
+	.fmask	0x00000000,0
+	move	$5,$4
+	uld	$3,13($5)
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	por $2,$0,$3
+	.set	macro
+	.set	reorder
+
+	.end	gt
+	.align	3
+	.globl	st
+	.ent	st
+st:
+	.frame	$sp,0,$31		# vars= 0, regs= 0/0, args= 0, extra= 0
+	.mask	0x00000000,0
+	.fmask	0x00000000,0
+	por $2,$0,$5
+	usd	$2,13($4)
+	move	$5,$6
+	usd	$5,21($4)
+	j	$31
+	.end	st
+	.align	3
+	.globl	gd
+	.ent	gd
+gd:
+	.frame	$sp,0,$31		# vars= 0, regs= 0/0, args= 0, extra= 0
+	.mask	0x00000000,0
+	.fmask	0x00000000,0
+	uld	$2,29($4)
+	j	$31
+	.end	gd
+	.align	3
+	.globl	sd
+	.ent	sd
+sd:
+	.frame	$sp,0,$31		# vars= 0, regs= 0/0, args= 0, extra= 0
+	.mask	0x00000000,0
+	.fmask	0x00000000,0
+	usd	$5,29($4)
+	j	$31
+	.end	sd
+
+=== rtl
+
+;; Function gi
+
+(note 2 0 4 "" NOTE_INSN_DELETED)
+
+(insn 4 2 5 (set (reg/v:SI 116)
+        (reg:SI 4 a0)) -1 (nil)
+    (nil))
+
+(note 5 4 6 "" NOTE_INSN_FUNCTION_BEG)
+
+(note 6 5 8 "" NOTE_INSN_DELETED)
+
+(note 8 6 10 "" NOTE_INSN_DELETED)
+
+(insn 10 8 12 (set (reg:SI 117)
+        (unspec:SI[ 
+                (mem/s:BLK (plus:SI (reg/v:SI 116)
+                        (const_int 1 [0x1])) 0)
+            ]  0)) -1 (nil)
+    (nil))
+
+(insn 12 10 13 (set (reg/i:SI 2 v0)
+        (reg:SI 117)) -1 (nil)
+    (nil))
+
+(insn 13 12 14 (use (reg/i:SI 2 v0)) -1 (nil)
+    (nil))
+
+(jump_insn 14 13 15 (set (pc)
+        (label_ref 18)) -1 (nil)
+    (nil))
+
+(barrier 15 14 16)
+
+(note 16 15 18 "" NOTE_INSN_FUNCTION_END)
+
+(code_label 18 16 0 2 "" [num uses: 0])
+
+;; Function si
+
+(note 2 0 4 "" NOTE_INSN_DELETED)
+
+(insn 4 2 6 (set (reg/v:SI 116)
+        (reg:SI 4 a0)) -1 (nil)
+    (nil))
+
+(insn 6 4 7 (set (reg/v:SI 117)
+        (reg:SI 5 a1)) -1 (nil)
+    (nil))
+
+(note 7 6 8 "" NOTE_INSN_FUNCTION_BEG)
+
+(note 8 7 10 "" NOTE_INSN_DELETED)
+
+(note 10 8 12 "" NOTE_INSN_DELETED)
+
+(insn 12 10 13 (set (mem/s:BLK (plus:SI (reg/v:SI 116)
+                (const_int 1 [0x1])) 0)
+        (unspec:BLK[ 
+                (reg/v:SI 117)
+            ]  1)) -1 (nil)
+    (nil))
+
+(note 13 12 15 "" NOTE_INSN_FUNCTION_END)
+
+(code_label 15 13 0 3 "" [num uses: 0])
+
+;; Function gl
+
+(note 2 0 4 "" NOTE_INSN_DELETED)
+
+(insn 4 2 5 (set (reg/v:SI 116)
+        (reg:SI 4 a0)) -1 (nil)
+    (nil))
+
+(note 5 4 6 "" NOTE_INSN_FUNCTION_BEG)
+
+(note 6 5 8 "" NOTE_INSN_DELETED)
+
+(note 8 6 10 "" NOTE_INSN_DELETED)
+
+(insn 10 8 12 (set (reg:DI 117)
+        (unspec:DI[ 
+                (mem/s:BLK (plus:SI (reg/v:SI 116)
+                        (const_int 5 [0x5])) 0)
+            ]  4)) -1 (nil)
+    (nil))
+
+(insn 12 10 13 (set (reg/i:DI 2 v0)
+        (reg:DI 117)) -1 (nil)
+    (nil))
+
+(insn 13 12 14 (use (reg/i:DI 2 v0)) -1 (nil)
+    (nil))
+
+(jump_insn 14 13 15 (set (pc)
+        (label_ref 18)) -1 (nil)
+    (nil))
+
+(barrier 15 14 16)
+
+(note 16 15 18 "" NOTE_INSN_FUNCTION_END)
+
+(code_label 18 16 0 4 "" [num uses: 0])
+
+;; Function sl
+
+(note 2 0 4 "" NOTE_INSN_DELETED)
+
+(insn 4 2 6 (set (reg/v:SI 116)
+        (reg:SI 4 a0)) -1 (nil)
+    (nil))
+
+(insn 6 4 7 (set (reg/v:DI 117)
+        (reg:DI 5 a1)) -1 (nil)
+    (nil))
+
+(note 7 6 8 "" NOTE_INSN_FUNCTION_BEG)
+
+(note 8 7 10 "" NOTE_INSN_DELETED)
+
+(note 10 8 12 "" NOTE_INSN_DELETED)
+
+(insn 12 10 13 (set (mem/s:BLK (plus:SI (reg/v:SI 116)
+                (const_int 5 [0x5])) 0)
+        (unspec:BLK[ 
+                (reg/v:DI 117)
+            ]  5)) -1 (nil)
+    (nil))
+
+(note 13 12 15 "" NOTE_INSN_FUNCTION_END)
+
+(code_label 15 13 0 5 "" [num uses: 0])
+
+;; Function gt
+
+(note 2 0 4 "" NOTE_INSN_DELETED)
+
+(insn 4 2 5 (set (reg/v:SI 116)
+        (reg:SI 4 a0)) -1 (nil)
+    (nil))
+
+(note 5 4 6 "" NOTE_INSN_FUNCTION_BEG)
+
+(note 6 5 8 "" NOTE_INSN_DELETED)
+
+(note 8 6 9 "" NOTE_INSN_DELETED)
+
+(insn 9 8 11 (clobber (reg:TI 117)) -1 (nil)
+    (nil))
+
+(insn 11 9 13 (set (subreg:DI (reg:TI 117) 0)
+        (unspec:DI[ 
+                (mem/s:BLK (plus:SI (reg/v:SI 116)
+                        (const_int 13 [0xd])) 0)
+            ]  4)) -1 (nil)
+    (nil))
+
+(insn 13 11 15 (set (subreg:DI (reg:TI 117) 1)
+        (unspec:DI[ 
+                (mem/s:BLK (plus:SI (reg/v:SI 116)
+                        (const_int 21 [0x15])) 0)
+            ]  4)) -1 (nil)
+    (nil))
+
+(insn 15 13 16 (set (reg/i:TI 2 v0)
+        (reg:TI 117)) -1 (nil)
+    (nil))
+
+(insn 16 15 17 (use (reg/i:TI 2 v0)) -1 (nil)
+    (nil))
+
+(jump_insn 17 16 18 (set (pc)
+        (label_ref 21)) -1 (nil)
+    (nil))
+
+(barrier 18 17 19)
+
+(note 19 18 21 "" NOTE_INSN_FUNCTION_END)
+
+(code_label 21 19 0 6 "" [num uses: 0])
+
+;; Function st
+
+(note 2 0 4 "" NOTE_INSN_DELETED)
+
+(insn 4 2 6 (set (reg/v:SI 116)
+        (reg:SI 4 a0)) -1 (nil)
+    (nil))
+
+(insn 6 4 7 (set (reg/v:TI 117)
+        (reg:TI 5 a1)) -1 (nil)
+    (nil))
+
+(note 7 6 8 "" NOTE_INSN_FUNCTION_BEG)
+
+(note 8 7 10 "" NOTE_INSN_DELETED)
+
+(note 10 8 12 "" NOTE_INSN_DELETED)
+
+(insn 12 10 14 (set (mem/s:BLK (plus:SI (reg/v:SI 116)
+                (const_int 13 [0xd])) 0)
+        (unspec:BLK[ 
+                (subreg:DI (reg/v:TI 117) 0)
+            ]  5)) -1 (nil)
+    (nil))
+
+(insn 14 12 15 (set (mem/s:BLK (plus:SI (reg/v:SI 116)
+                (const_int 21 [0x15])) 0)
+        (unspec:BLK[ 
+                (subreg:DI (reg/v:TI 117) 1)
+            ]  5)) -1 (nil)
+    (nil))
+
+(note 15 14 17 "" NOTE_INSN_FUNCTION_END)
+
+(code_label 17 15 0 7 "" [num uses: 0])
+
+;; Function gd
+
+(note 2 0 4 "" NOTE_INSN_DELETED)
+
+(insn 4 2 5 (set (reg/v:SI 116)
+        (reg:SI 4 a0)) -1 (nil)
+    (nil))
+
+(note 5 4 6 "" NOTE_INSN_FUNCTION_BEG)
+
+(note 6 5 8 "" NOTE_INSN_DELETED)
+
+(note 8 6 10 "" NOTE_INSN_DELETED)
+
+(insn 10 8 12 (set (subreg:DI (reg:DF 117) 0)
+        (unspec:DI[ 
+                (mem/s:BLK (plus:SI (reg/v:SI 116)
+                        (const_int 29 [0x1d])) 0)
+            ]  4)) -1 (nil)
+    (nil))
+
+(insn 12 10 14 (set (reg:DI 118)
+        (subreg:DI (reg:DF 117) 0)) -1 (nil)
+    (nil))
+
+(insn 14 12 15 (set (reg/i:DF 2 v0)
+        (subreg:DF (reg:DI 118) 0)) -1 (nil)
+    (nil))
+
+(insn 15 14 16 (use (reg/i:DF 2 v0)) -1 (nil)
+    (nil))
+
+(jump_insn 16 15 17 (set (pc)
+        (label_ref 20)) -1 (nil)
+    (nil))
+
+(barrier 17 16 18)
+
+(note 18 17 20 "" NOTE_INSN_FUNCTION_END)
+
+(code_label 20 18 0 8 "" [num uses: 0])
+
+;; Function sd
+
+(note 2 0 4 "" NOTE_INSN_DELETED)
+
+(insn 4 2 6 (set (reg/v:SI 116)
+        (reg:SI 4 a0)) -1 (nil)
+    (nil))
+
+(insn 6 4 7 (set (reg/v:DF 117)
+        (reg:DF 5 a1)) -1 (nil)
+    (nil))
+
+(note 7 6 8 "" NOTE_INSN_FUNCTION_BEG)
+
+(note 8 7 10 "" NOTE_INSN_DELETED)
+
+(note 10 8 12 "" NOTE_INSN_DELETED)
+
+(insn 12 10 13 (set (mem/s:BLK (plus:SI (reg/v:SI 116)
+                (const_int 29 [0x1d])) 0)
+        (unspec:BLK[ 
+                (subreg:DI (reg/v:DF 117) 0)
+            ]  5)) -1 (nil)
+    (nil))
+
+(note 13 12 15 "" NOTE_INSN_FUNCTION_END)
+
+(code_label 15 13 0 9 "" [num uses: 0])

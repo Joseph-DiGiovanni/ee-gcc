@@ -1,0 +1,154 @@
+	.file	1 "save-order.c"
+gcc2_compiled.:
+__gnu_compiled_c:
+	.text
+	.align	3
+	.globl	f
+	.ent	f
+f:
+	.frame	$sp,64,$31		# vars= 0, regs= 8/0, args= 0, extra= 0
+	.mask	0x80070000,-16
+	.fmask	0x00000000,0
+	subu	$sp,$sp,64
+	sq $16,48($sp)
+	sq $17,32($sp)
+	sq $18,16($sp)
+	sd	$31,0($sp)
+	move	$17,$5
+	.set	noreorder
+	.set	nomacro
+	jal	g
+	move	$18,$6
+	.set	macro
+	.set	reorder
+
+	move	$16,$2
+	.set	noreorder
+	.set	nomacro
+	jal	g
+	move	$4,$17
+	.set	macro
+	.set	reorder
+
+	move	$17,$2
+	.set	noreorder
+	.set	nomacro
+	jal	g
+	move	$4,$18
+	.set	macro
+	.set	reorder
+
+	move	$18,$2
+	.set	noreorder
+	.set	nomacro
+	jal	g
+	mult	$4,$16,$17
+	.set	macro
+	.set	reorder
+
+	addu	$16,$16,$17
+	addu	$16,$16,$18
+	addu	$2,$16,$2
+	lq $16,48($sp)
+	lq $17,32($sp)
+	lq $18,16($sp)
+	ld	$31,0($sp)
+	#nop
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	addu	$sp,$sp,64
+	.set	macro
+	.set	reorder
+
+	.end	f
+	.align	3
+	.globl	k
+	.ent	k
+k:
+	.frame	$sp,48,$31		# vars= 0, regs= 2/3, args= 0, extra= 0
+	.mask	0x80000000,-48
+	.fmask	0x00700000,-16
+	subu	$sp,$sp,48
+	sd	$31,0($sp)
+	s.s	$f22,32($sp)
+	s.s	$f21,24($sp)
+	s.s	$f20,16($sp)
+	mov.s	$f21,$f13
+	.set	noreorder
+	.set	nomacro
+	jal	h
+	mov.s	$f22,$f14
+	.set	macro
+	.set	reorder
+
+	mov.s	$f20,$f0
+	.set	noreorder
+	.set	nomacro
+	jal	h
+	mov.s	$f12,$f21
+	.set	macro
+	.set	reorder
+
+	mov.s	$f21,$f0
+	.set	noreorder
+	.set	nomacro
+	jal	h
+	mov.s	$f12,$f22
+	.set	macro
+	.set	reorder
+
+	mov.s	$f22,$f0
+	.set	noreorder
+	.set	nomacro
+	jal	h
+	mul.s	$f12,$f20,$f21
+	.set	macro
+	.set	reorder
+
+	add.s	$f20,$f20,$f21
+	add.s	$f20,$f20,$f22
+	add.s	$f0,$f20,$f0
+	ld	$31,0($sp)
+	l.s	$f22,32($sp)
+	l.s	$f21,24($sp)
+	l.s	$f20,16($sp)
+	#nop
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	addu	$sp,$sp,48
+	.set	macro
+	.set	reorder
+
+	.end	k
+	.align	3
+	.globl	m
+	.ent	m
+m:
+	.frame	$sp,64,$31		# vars= 48, regs= 2/0, args= 0, extra= 0
+	.mask	0x80000000,-16
+	.fmask	0x00000000,0
+	subu	$sp,$sp,64
+	sd	$31,48($sp)
+	sll	$4,$4,2
+	addu	$3,$sp,$4
+	li	$2,1			# 0x1
+	sw	$2,0($3)
+	.set	noreorder
+	.set	nomacro
+	jal	g
+	lw	$4,12($sp)
+	.set	macro
+	.set	reorder
+
+	ld	$31,48($sp)
+	#nop
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	addu	$sp,$sp,64
+	.set	macro
+	.set	reorder
+
+	.end	m

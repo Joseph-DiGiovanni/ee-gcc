@@ -1,0 +1,33 @@
+insufficient-init.c:3: warning: insufficient elements in initializer
+insufficient-init.c:3: warning: (near initialization for `a')
+insufficient-init.c:5: warning: missing initializer
+insufficient-init.c:5: warning: (near initialization for `c.y')
+insufficient-init.c:5: warning: insufficient elements in initializer
+insufficient-init.c:5: warning: (near initialization for `c')
+insufficient-init.c:8: warning: insufficient elements in initializer
+insufficient-init.c:8: warning: (near initialization for `f[0]')
+insufficient-init.c:8: warning: insufficient elements in initializer
+insufficient-init.c:8: warning: (near initialization for `f[1]')
+insufficient-init.c: In function `g':
+insufficient-init.c:9: warning: insufficient elements in initializer
+insufficient-init.c:9: warning: (near initialization for `i')
+insufficient-init.c:9: warning: missing initializer
+insufficient-init.c:9: warning: (near initialization for `j.y')
+insufficient-init.c: At top level:
+insufficient-init.c:10: warning: missing initializer
+insufficient-init.c:10: warning: (near initialization for `q1.a')
+insufficient-init.c:10: warning: missing initializer
+insufficient-init.c:10: warning: (near initialization for `q2.a')
+insufficient-init.c:10: warning: insufficient elements in initializer
+insufficient-init.c:10: warning: (near initialization for `q2')
+insufficient-init.c:10: warning: missing initializer
+insufficient-init.c:10: warning: (near initialization for `q3.b')
+insufficient-init.c:11: warning: insufficient elements in initializer
+insufficient-init.c:11: warning: (near initialization for `r2')
+insufficient-init.c:11: warning: insufficient elements in initializer
+insufficient-init.c:11: warning: (near initialization for `r3')
+insufficient-init.c:12: warning: missing initializer
+insufficient-init.c:12: warning: (near initialization for `k.a')
+insufficient-init.c:12: warning: insufficient elements in initializer
+insufficient-init.c:12: warning: (near initialization for `k')
+exit 0

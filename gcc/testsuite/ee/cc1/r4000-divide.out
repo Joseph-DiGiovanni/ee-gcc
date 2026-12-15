@@ -11,9 +11,9 @@ div7:
 	.fmask	0x00000000,0
 	subu	$sp,$sp,32
 	dli	$5,0xffffffff92492493		# -1840700269
-	sq $16,0($sp)
+	sq $16,16($sp)
 	move	$16,$4
-	sq $31,16($sp)
+	sd	$31,0($sp)
 	.set	noreorder
 	.set	nomacro
 	jal	__muldi3
@@ -24,8 +24,8 @@ div7:
 	dsra	$2,$2,32
 	sra	$3,$16,31
 	addu	$2,$2,$16
-	lq $31,16($sp)
-	lq $16,0($sp)
+	ld	$31,0($sp)
+	lq $16,16($sp)
 	sra	$2,$2,2
 	subu	$2,$2,$3
 	.set	noreorder
@@ -76,9 +76,9 @@ mod7:
 	.fmask	0x00000000,0
 	subu	$sp,$sp,32
 	dli	$5,0xffffffff92492493		# -1840700269
-	sq $16,0($sp)
+	sq $16,16($sp)
 	move	$16,$4
-	sq $31,16($sp)
+	sd	$31,0($sp)
 	.set	noreorder
 	.set	nomacro
 	jal	__muldi3
@@ -89,13 +89,13 @@ mod7:
 	dsra	$2,$2,32
 	sra	$4,$16,31
 	addu	$2,$2,$16
-	lq $31,16($sp)
+	ld	$31,0($sp)
 	sra	$2,$2,2
 	subu	$2,$2,$4
 	sll	$3,$2,3
 	subu	$3,$3,$2
 	subu	$2,$16,$3
-	lq $16,0($sp)
+	lq $16,16($sp)
 	.set	noreorder
 	.set	nomacro
 	j	$31

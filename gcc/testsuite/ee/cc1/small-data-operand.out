@@ -120,9 +120,10 @@ g:
 	.fmask	0x00000000,0
 	subu	$sp,$sp,16
 	lw	$4,cp
-	sq $31,0($sp)
+	sd	$31,0($sp)
 	jal	p
-	lq $31,0($sp)
+	ld	$31,0($sp)
+	#nop
 	.set	noreorder
 	.set	nomacro
 	j	$31
@@ -141,7 +142,7 @@ h:
 	.fmask	0x00000000,0
 	subu	$sp,$sp,16
 	sw	$4,count
-	sq $31,0($sp)
+	sd	$31,0($sp)
 	.set	noreorder
 	.set	nomacro
 	jal	p
@@ -149,7 +150,8 @@ h:
 	.set	macro
 	.set	reorder
 
-	lq $31,0($sp)
+	ld	$31,0($sp)
+	#nop
 	.set	noreorder
 	.set	nomacro
 	j	$31
@@ -178,6 +180,7 @@ $L13:
 	j	$31
 	.end	k
 	.section	.sbss
+	.size	 st,4
 st:
 	.align	2
 	.space	4

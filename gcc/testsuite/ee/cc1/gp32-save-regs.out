@@ -6,24 +6,24 @@ __gnu_compiled_c:
 	.globl	mix
 	.ent	mix
 mix:
-	.frame	$sp,96,$31		# vars= 0, regs= 24/0, args= 0, extra= 0
+	.frame	$sp,96,$31		# vars= 0, regs= 12/0, args= 0, extra= 0
 	.mask	0x003f0000,-16
 	.fmask	0x00000000,0
 	subu	$sp,$sp,96
 	move	$2,$5
-	sq $21,80($sp)
+	sq $16,80($sp)
 	addu	$5,$5,-1
-	sq $20,64($sp)
-	sq $19,48($sp)
-	sq $18,32($sp)
-	sq $17,16($sp)
-	sq $16,0($sp)
-	lw	$16,20($4)
+	sq $17,64($sp)
+	sq $18,48($sp)
+	sq $19,32($sp)
+	sq $20,16($sp)
+	sq $21,0($sp)
 	lw	$21,0($4)
 	lw	$20,4($4)
 	lw	$19,8($4)
 	lw	$18,12($4)
 	lw	$17,16($4)
+	lw	$16,20($4)
 	lw	$25,24($4)
 	lw	$24,28($4)
 	lw	$15,32($4)
@@ -92,12 +92,12 @@ $L5:
 	.set	reorder
 
 $L4:
-	lq $21,80($sp)
-	lq $20,64($sp)
-	lq $19,48($sp)
-	lq $18,32($sp)
-	lq $17,16($sp)
-	lq $16,0($sp)
+	lq $16,80($sp)
+	lq $17,64($sp)
+	lq $18,48($sp)
+	lq $19,32($sp)
+	lq $20,16($sp)
+	lq $21,0($sp)
 	.set	noreorder
 	.set	nomacro
 	j	$31

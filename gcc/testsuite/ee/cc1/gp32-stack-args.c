@@ -27,12 +27,6 @@ int st2 (int a, int b, int c, int d, int e, int f, int g, int h,
   return s.c + t;
 }
 
-double dd (int a, int b, int c, int d, int e, int f, int g, int h,
-	   double x, int t)
-{
-  return x + t;
-}
-
 float ff (float a, float b, float c, float d, float e, float f, float g,
 	  float h, float i, float j)
 {

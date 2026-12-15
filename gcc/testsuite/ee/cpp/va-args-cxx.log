@@ -1,0 +1,2 @@
+va-args-cxx.c:4: warning: ANSI C does not allow macro with variable arguments
+exit 0

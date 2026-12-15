@@ -1,0 +1,2 @@
+cc1.exe: Invalid option `-fno-static-dtors'
+exit 33

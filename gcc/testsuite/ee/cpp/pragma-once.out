@@ -1,0 +1,15 @@
+# 1 "pragma-once.c"
+ 
+
+
+#pragma once
+# 1 "pragma-once.c" 1
+ 
+
+
+#pragma once
+
+int x;
+# 5 "pragma-once.c" 2
+
+int x;

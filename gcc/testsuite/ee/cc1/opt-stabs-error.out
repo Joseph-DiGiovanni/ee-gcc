@@ -40,15 +40,15 @@ $LM2:
 	lui	$2,%hi(s) # high
 	subu	$sp,$sp,32
 	lh	$4,%lo(s)($2)
-	sq $31,16($sp)
+	sq $16,16($sp)
+	sd	$31,0($sp)
 	.set	noreorder
 	.set	nomacro
 	jal	litodp
-	sq $16,0($sp)
+	lui	$16,%hi(d) # high
 	.set	macro
 	.set	reorder
 
-	lui	$16,%hi(d) # high
 	ld	$4,%lo(d)($16)
 	.set	noreorder
 	.set	nomacro
@@ -57,8 +57,9 @@ $LM2:
 	.set	macro
 	.set	reorder
 
-	lq $31,16($sp)
-	lq $16,0($sp)
+	lq $16,16($sp)
+	ld	$31,0($sp)
+	#nop
 	.set	noreorder
 	.set	nomacro
 	j	$31

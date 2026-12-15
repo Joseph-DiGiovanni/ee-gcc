@@ -60,20 +60,21 @@ b3__Fi:
 	.end	b3__Fi
 $LFE5:
 	.globl	k
-	.data
+	.section	.bss
 	.align	2
 	.type	 k,@object
 	.size	 k,4
 k:
 	.space	4
+	.previous
 
 	.data
 	.align	2
-	.globl	_GLOBAL_$F$f__Fi
-_GLOBAL_$F$f__Fi:
-__FRAME_BEGIN__:
-	.4byte	$LECIE1-$LSCIE1
-$LSCIE1:
+	.globl	_GLOBAL_$F$0devstudio.c@@@@@@
+_GLOBAL_$F$0devstudio.c@@@@@@:
+__FRAME_BEGIN__0:
+	.4byte	$LECIE0-$LSCIE0
+$LSCIE0:
 	.4byte	0x0
 	.byte	0x1
 	.byte	0x0
@@ -87,38 +88,38 @@ $LSCIE1:
 	.byte	0x40
 	.byte	0x1f
 	.align	2
-$LECIE1:
+$LECIE0:
 	.4byte	$LEFDE1-$LSFDE1
 $LSFDE1:
-	.4byte	$LSFDE1-__FRAME_BEGIN__
+	.4byte	$LSFDE1-__FRAME_BEGIN__0
 	.4byte	$LFB1
 	.4byte	$LFE1-$LFB1
 	.align	2
 $LEFDE1:
 	.4byte	$LEFDE3-$LSFDE3
 $LSFDE3:
-	.4byte	$LSFDE3-__FRAME_BEGIN__
+	.4byte	$LSFDE3-__FRAME_BEGIN__0
 	.4byte	$LFB2
 	.4byte	$LFE2-$LFB2
 	.align	2
 $LEFDE3:
 	.4byte	$LEFDE5-$LSFDE5
 $LSFDE5:
-	.4byte	$LSFDE5-__FRAME_BEGIN__
+	.4byte	$LSFDE5-__FRAME_BEGIN__0
 	.4byte	$LFB3
 	.4byte	$LFE3-$LFB3
 	.align	2
 $LEFDE5:
 	.4byte	$LEFDE7-$LSFDE7
 $LSFDE7:
-	.4byte	$LSFDE7-__FRAME_BEGIN__
+	.4byte	$LSFDE7-__FRAME_BEGIN__0
 	.4byte	$LFB4
 	.4byte	$LFE4-$LFB4
 	.align	2
 $LEFDE7:
 	.4byte	$LEFDE9-$LSFDE9
 $LSFDE9:
-	.4byte	$LSFDE9-__FRAME_BEGIN__
+	.4byte	$LSFDE9-__FRAME_BEGIN__0
 	.4byte	$LFB5
 	.4byte	$LFE5-$LFB5
 	.align	2

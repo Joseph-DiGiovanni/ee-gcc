@@ -1,0 +1,240 @@
+	.file	1 "prologue-note-O0.c"
+gcc2_compiled.:
+__gnu_compiled_c:
+	.text
+	.align	3
+	.globl	a
+	.ent	a
+a:
+	.frame	$fp,48,$31		# vars= 16, regs= 4/0, args= 0, extra= 0
+	.mask	0xc0000000,-16
+	.fmask	0x00000000,0
+	subu	$sp,$sp,48	 # 19	subsi3_internal	[length = 1]
+	sq $fp,32($sp)	 # 21	movti_internal/8	[length = 1]
+	sd	$31,16($sp)	 # 23	movdi_internal2/7	[length = 1]
+	move	$fp,$sp	 # 25	movsi_internal2/1	[length = 1]
+	sw	$4,0($fp)	 # 4	movsi_internal2/7	[length = 1]
+	lw	$4,0($fp)	 # 10	movsi_internal2/5	[length = 1]
+	jal	g	 # 12	call_internal1	[length = 1]
+$L2:
+	move	$sp,$fp	 # 30	movsi_internal2/1	[length = 1]
+	lq $fp,32($sp)	 # 32	movti_internal/6	[length = 1]
+	ld	$31,16($sp)	 # 34	movdi_internal2/5	[length = 1]
+	addu	$sp,$sp,48	 # 37	addsi3_internal	[length = 1]
+	j	$31	 # 38	return_internal	[length = 1]
+	.end	a
+	.align	3
+	.globl	b
+	.ent	b
+b:
+	.frame	$fp,32,$31		# vars= 16, regs= 2/0, args= 0, extra= 0
+	.mask	0x40000000,-16
+	.fmask	0x00000000,0
+	subu	$sp,$sp,32	 # 24	subsi3_internal	[length = 1]
+	sq $fp,16($sp)	 # 26	movti_internal/8	[length = 1]
+	move	$fp,$sp	 # 28	movsi_internal2/1	[length = 1]
+	sw	$4,0($fp)	 # 4	movsi_internal2/7	[length = 1]
+	lw	$2,0($fp)	 # 10	movsi_internal2/5	[length = 1]
+	addu	$3,$2,1	 # 12	addsi3_internal	[length = 1]
+	move	$2,$3	 # 14	movsi_internal2/1	[length = 1]
+	b	$L3	 # 16	jump	[length = 1]
+	.p2align 2
+$L3:
+	move	$sp,$fp	 # 33	movsi_internal2/1	[length = 1]
+	lq $fp,16($sp)	 # 35	movti_internal/6	[length = 1]
+	addu	$sp,$sp,32	 # 38	addsi3_internal	[length = 1]
+	j	$31	 # 39	return_internal	[length = 1]
+	.end	b
+
+=== flow2
+
+;; Function a
+
+(note 2 0 17 "" NOTE_INSN_DELETED)
+
+(note 17 2 19 "" NOTE_INSN_DELETED)
+
+(insn/f 19 17 21 (set (reg:SI 29 sp)
+        (minus:SI (reg:SI 29 sp)
+            (const_int 48 [0x30]))) -1 (nil)
+    (nil))
+
+(insn/f 21 19 23 (set (mem/u:TI (plus:SI (reg:SI 29 sp)
+                (const_int 32 [0x20])) 0)
+        (reg:TI 30 $fp)) -1 (nil)
+    (nil))
+
+(insn/f 23 21 25 (set (mem/u:DI (plus:SI (reg:SI 29 sp)
+                (const_int 16 [0x10])) 0)
+        (reg:DI 31 ra)) -1 (nil)
+    (nil))
+
+(insn/f 25 23 26 (set (reg:SI 30 $fp)
+        (reg:SI 29 sp)) -1 (nil)
+    (nil))
+
+(note 26 25 4 "" NOTE_INSN_PROLOGUE_END)
+
+(insn 4 26 5 (set (mem:SI (reg:SI 30 $fp) 0)
+        (reg:SI 4 a0)) 253 {movsi_internal2} (nil)
+    (nil))
+
+(note 5 4 6 "" NOTE_INSN_FUNCTION_BEG)
+
+(note 6 5 8 "" NOTE_INSN_DELETED)
+
+(note 8 6 10 "" NOTE_INSN_DELETED)
+
+(insn 10 8 12 (set (reg:SI 4 a0)
+        (mem:SI (reg:SI 30 $fp) 0)) 253 {movsi_internal2} (nil)
+    (nil))
+
+(call_insn 12 10 13 (parallel[ 
+            (call (mem:SI (symbol_ref:SI ("g")) 0)
+                (const_int 0 [0x0]))
+            (clobber (reg:SI 31 ra))
+        ] ) 480 {call_internal1} (nil)
+    (nil)
+    (expr_list (use (reg:SI 4 a0))
+        (nil)))
+
+(note 13 12 15 "" NOTE_INSN_FUNCTION_END)
+
+(code_label 15 13 16 2 "" [num uses: 0])
+
+(note 16 15 39 "" NOTE_INSN_DELETED)
+
+(note 39 16 28 "" NOTE_INSN_EPILOGUE_BEG)
+
+(insn 28 39 30 (unspec_volatile[ 
+            (const_int 0 [0x0])
+        ]  0) -1 (nil)
+    (nil))
+
+(insn 30 28 32 (set (reg:SI 29 sp)
+        (reg:SI 30 $fp)) -1 (nil)
+    (nil))
+
+(insn 32 30 34 (set (reg:TI 30 $fp)
+        (mem/u:TI (plus:SI (reg:SI 29 sp)
+                (const_int 32 [0x20])) 0)) -1 (nil)
+    (nil))
+
+(insn 34 32 35 (set (reg:DI 31 ra)
+        (mem/u:DI (plus:SI (reg:SI 29 sp)
+                (const_int 16 [0x10])) 0)) -1 (nil)
+    (nil))
+
+(insn 35 34 37 (unspec_volatile[ 
+            (const_int 0 [0x0])
+        ]  0) -1 (nil)
+    (nil))
+
+(insn 37 35 38 (set (reg:SI 29 sp)
+        (plus:SI (reg:SI 29 sp)
+            (const_int 48 [0x30]))) -1 (nil)
+    (nil))
+
+(jump_insn 38 37 27 (parallel[ 
+            (use (reg:SI 31 ra))
+            (return)
+        ] ) -1 (nil)
+    (nil))
+
+(barrier 27 38 0)
+
+
+;; Function b
+
+(note 2 0 22 "" NOTE_INSN_DELETED)
+
+(note 22 2 24 "" NOTE_INSN_DELETED)
+
+(insn/f 24 22 26 (set (reg:SI 29 sp)
+        (minus:SI (reg:SI 29 sp)
+            (const_int 32 [0x20]))) -1 (nil)
+    (nil))
+
+(insn/f 26 24 28 (set (mem/u:TI (plus:SI (reg:SI 29 sp)
+                (const_int 16 [0x10])) 0)
+        (reg:TI 30 $fp)) -1 (nil)
+    (nil))
+
+(insn/f 28 26 29 (set (reg:SI 30 $fp)
+        (reg:SI 29 sp)) -1 (nil)
+    (nil))
+
+(note 29 28 4 "" NOTE_INSN_PROLOGUE_END)
+
+(insn 4 29 5 (set (mem:SI (reg:SI 30 $fp) 0)
+        (reg:SI 4 a0)) 253 {movsi_internal2} (nil)
+    (nil))
+
+(note 5 4 6 "" NOTE_INSN_FUNCTION_BEG)
+
+(note 6 5 8 "" NOTE_INSN_DELETED)
+
+(note 8 6 10 "" NOTE_INSN_DELETED)
+
+(insn 10 8 12 (set (reg:SI 2 v0)
+        (mem:SI (reg:SI 30 $fp) 0)) 253 {movsi_internal2} (nil)
+    (nil))
+
+(insn 12 10 14 (set (reg:SI 3 v1)
+        (plus:SI (reg:SI 2 v0)
+            (const_int 1 [0x1]))) 3 {addsi3_internal} (nil)
+    (nil))
+
+(insn 14 12 15 (set (reg/i:SI 2 v0)
+        (reg:SI 3 v1)) 253 {movsi_internal2} (nil)
+    (nil))
+
+(insn 15 14 16 (use (reg/i:SI 2 v0)) -1 (nil)
+    (nil))
+
+(jump_insn 16 15 17 (set (pc)
+        (label_ref 20)) 450 {jump} (nil)
+    (nil))
+
+(barrier 17 16 18)
+
+(note 18 17 20 "" NOTE_INSN_FUNCTION_END)
+
+(code_label 20 18 21 3 "" [num uses: 1])
+
+(note 21 20 40 "" NOTE_INSN_DELETED)
+
+(note 40 21 31 "" NOTE_INSN_EPILOGUE_BEG)
+
+(insn 31 40 33 (unspec_volatile[ 
+            (const_int 0 [0x0])
+        ]  0) -1 (nil)
+    (nil))
+
+(insn 33 31 35 (set (reg:SI 29 sp)
+        (reg:SI 30 $fp)) -1 (nil)
+    (nil))
+
+(insn 35 33 36 (set (reg:TI 30 $fp)
+        (mem/u:TI (plus:SI (reg:SI 29 sp)
+                (const_int 16 [0x10])) 0)) -1 (nil)
+    (nil))
+
+(insn 36 35 38 (unspec_volatile[ 
+            (const_int 0 [0x0])
+        ]  0) -1 (nil)
+    (nil))
+
+(insn 38 36 39 (set (reg:SI 29 sp)
+        (plus:SI (reg:SI 29 sp)
+            (const_int 32 [0x20]))) -1 (nil)
+    (nil))
+
+(jump_insn 39 38 30 (parallel[ 
+            (use (reg:SI 31 ra))
+            (return)
+        ] ) -1 (nil)
+    (nil))
+
+(barrier 30 39 0)
+

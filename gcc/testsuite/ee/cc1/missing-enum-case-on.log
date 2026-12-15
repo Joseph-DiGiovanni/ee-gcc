@@ -1,0 +1,5 @@
+missing-enum-case-on.c: In function `f':
+missing-enum-case-on.c:4: warning: enumeration value `c' not handled in switch
+missing-enum-case-on.c: In function `h':
+missing-enum-case-on.c:5: warning: case value `7' not in enumerated type `E'
+exit 0

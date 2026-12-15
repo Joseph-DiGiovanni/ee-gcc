@@ -10,15 +10,15 @@ f__FPxT0:
 	.mask	0x80ff0000,-16
 	.fmask	0x00000000,0
 	subu	$sp,$sp,176
-	sq $31,160($sp)
-	sq $23,144($sp)
-	sq $22,128($sp)
-	sq $21,112($sp)
+	sq $16,160($sp)
+	sq $17,144($sp)
+	sq $18,128($sp)
+	sq $19,112($sp)
 	sq $20,96($sp)
-	sq $19,80($sp)
-	sq $18,64($sp)
-	sq $17,48($sp)
-	sq $16,32($sp)
+	sq $21,80($sp)
+	sq $22,64($sp)
+	sq $23,48($sp)
+	sd	$31,32($sp)
 	lq $4,0($4)
 	sq $4,0($sp)
 	lqc2 vf1,0($5)
@@ -49,15 +49,16 @@ f__FPxT0:
 	.set	macro
 	.set	reorder
 
-	lq $31,160($sp)
-	lq $23,144($sp)
-	lq $22,128($sp)
-	lq $21,112($sp)
+	lq $16,160($sp)
+	lq $17,144($sp)
+	lq $18,128($sp)
+	lq $19,112($sp)
 	lq $20,96($sp)
-	lq $19,80($sp)
-	lq $18,64($sp)
-	lq $17,48($sp)
-	lq $16,32($sp)
+	lq $21,80($sp)
+	lq $22,64($sp)
+	lq $23,48($sp)
+	ld	$31,32($sp)
+	#nop
 	.set	noreorder
 	.set	nomacro
 	j	$31

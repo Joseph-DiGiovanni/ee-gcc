@@ -1,0 +1,133 @@
+	.file	1 "missing-enum-case.c"
+gcc2_compiled.:
+__gnu_compiled_cplusplus:
+	.text
+	.align	3
+	.globl	f__F1E
+	.text
+$LFB1:
+	.ent	f__F1E
+f__F1E:
+	.frame	$sp,0,$31		# vars= 0, regs= 0/0, args= 0, extra= 0
+	.mask	0x00000000,0
+	.fmask	0x00000000,0
+	.set	noreorder
+	.set	nomacro
+	beq	$4,$0,$L10
+	li	$2,1			# 0x1
+	.set	macro
+	.set	reorder
+
+	.set	noreorder
+	.set	nomacro
+	bne	$4,$2,$L10
+	move	$2,$0
+	.set	macro
+	.set	reorder
+
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	li	$2,2			# 0x2
+	.set	macro
+	.set	reorder
+
+	.p2align 2
+$L10:
+	j	$31
+	.end	f__F1E
+$LFE1:
+	.align	3
+	.globl	h__F1E
+	.text
+$LFB2:
+	.ent	h__F1E
+h__F1E:
+	.frame	$sp,0,$31		# vars= 0, regs= 0/0, args= 0, extra= 0
+	.mask	0x00000000,0
+	.fmask	0x00000000,0
+	.set	noreorder
+	.set	nomacro
+	bltz	$4,$L12
+	slt	$2,$4,3
+	.set	macro
+	.set	reorder
+
+	.set	noreorder
+	.set	nomacro
+	bne	$2,$0,$L15
+	li	$2,7			# 0x7
+	.set	macro
+	.set	reorder
+
+	.set	noreorder
+	.set	nomacro
+	beq	$4,$2,$L16
+	move	$2,$0
+	.set	macro
+	.set	reorder
+
+	b	$L21
+	.p2align 2
+$L15:
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	li	$2,1			# 0x1
+	.set	macro
+	.set	reorder
+
+	.p2align 2
+$L16:
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	li	$2,3			# 0x3
+	.set	macro
+	.set	reorder
+
+	.p2align 2
+$L12:
+	move	$2,$0
+$L21:
+	j	$31
+	.end	h__F1E
+$LFE2:
+
+	.data
+	.align	2
+	.globl	_GLOBAL_$F$0missing_enum_case.c@@@@@@
+_GLOBAL_$F$0missing_enum_case.c@@@@@@:
+__FRAME_BEGIN__0:
+	.4byte	$LECIE0-$LSCIE0
+$LSCIE0:
+	.4byte	0x0
+	.byte	0x1
+	.byte	0x0
+	.byte	0x1
+	.byte	0x78
+	.byte	0x40
+	.byte	0xc
+	.byte	0x1d
+	.byte	0x0
+	.byte	0x9
+	.byte	0x40
+	.byte	0x1f
+	.align	2
+$LECIE0:
+	.4byte	$LEFDE1-$LSFDE1
+$LSFDE1:
+	.4byte	$LSFDE1-__FRAME_BEGIN__0
+	.4byte	$LFB1
+	.4byte	$LFE1-$LFB1
+	.align	2
+$LEFDE1:
+	.4byte	$LEFDE3-$LSFDE3
+$LSFDE3:
+	.4byte	$LSFDE3-__FRAME_BEGIN__0
+	.4byte	$LFB2
+	.4byte	$LFE2-$LFB2
+	.align	2
+$LEFDE3:
+	.4byte	0x0
+	.align	0

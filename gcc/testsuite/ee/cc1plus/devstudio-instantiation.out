@@ -12,9 +12,9 @@ main:
 	.fmask	0x00000000,0
 	subu	$sp,$sp,48
 $LCFI0:
-	sq $31,32($sp)
+	sq $fp,32($sp)
 $LCFI1:
-	sq $fp,16($sp)
+	sd	$31,16($sp)
 $LCFI2:
 	move	$fp,$sp
 $LCFI3:
@@ -28,12 +28,13 @@ $LCFI3:
 	.p2align 2
 $L2:
 	move	$sp,$fp
-	lq $31,32($sp)
-	lq $fp,16($sp)
+	lq $fp,32($sp)
+	ld	$31,16($sp)
 	addu	$sp,$sp,48
 	j	$31
 	.end	main
 $LFE1:
+	.section .gnu.linkonce.t.f__H1Zi_X01_v,"ax",@progbits
 	.align	3
 	.weak	f__H1Zi_X01_v
 $LFB2:
@@ -63,9 +64,58 @@ $LFE2:
 
 	.data
 	.align	2
-	.globl	_GLOBAL_$F$main
-_GLOBAL_$F$main:
-__FRAME_BEGIN__:
+	.globl	_GLOBAL_$F$0devstudio_instantiation.c@@@@@@
+_GLOBAL_$F$0devstudio_instantiation.c@@@@@@:
+__FRAME_BEGIN__0:
+	.4byte	$LECIE0-$LSCIE0
+$LSCIE0:
+	.4byte	0x0
+	.byte	0x1
+	.byte	0x0
+	.byte	0x1
+	.byte	0x78
+	.byte	0x40
+	.byte	0xc
+	.byte	0x1d
+	.byte	0x0
+	.byte	0x9
+	.byte	0x40
+	.byte	0x1f
+	.align	2
+$LECIE0:
+	.4byte	$LEFDE1-$LSFDE1
+$LSFDE1:
+	.4byte	$LSFDE1-__FRAME_BEGIN__0
+	.4byte	$LFB1
+	.4byte	$LFE1-$LFB1
+	.byte	0x4
+	.4byte	$LCFI0-$LFB1
+	.byte	0xe
+	.byte	0x30
+	.byte	0x4
+	.4byte	$LCFI1-$LCFI0
+	.byte	0x9e
+	.byte	0x2
+	.byte	0x4
+	.4byte	$LCFI2-$LCFI1
+	.byte	0x5
+	.byte	0x40
+	.byte	0x4
+	.byte	0x4
+	.4byte	$LCFI3-$LCFI2
+	.byte	0xc
+	.byte	0x1e
+	.byte	0x30
+	.align	2
+$LEFDE1:
+	.4byte	0x0
+	.align	0
+
+	.section .gnu.linkonce.d.f__H1Zi_X01_v,"a",@progbits
+	.align	2
+	.globl	_GLOBAL_$F$1devstudio_instantiation.c@@@@@@
+_GLOBAL_$F$1devstudio_instantiation.c@@@@@@:
+__FRAME_BEGIN__1:
 	.4byte	$LECIE1-$LSCIE1
 $LSCIE1:
 	.4byte	0x0
@@ -82,34 +132,9 @@ $LSCIE1:
 	.byte	0x1f
 	.align	2
 $LECIE1:
-	.4byte	$LEFDE1-$LSFDE1
-$LSFDE1:
-	.4byte	$LSFDE1-__FRAME_BEGIN__
-	.4byte	$LFB1
-	.4byte	$LFE1-$LFB1
-	.byte	0x4
-	.4byte	$LCFI0-$LFB1
-	.byte	0xe
-	.byte	0x30
-	.byte	0x4
-	.4byte	$LCFI1-$LCFI0
-	.byte	0x5
-	.byte	0x40
-	.byte	0x2
-	.byte	0x4
-	.4byte	$LCFI2-$LCFI1
-	.byte	0x9e
-	.byte	0x4
-	.byte	0x4
-	.4byte	$LCFI3-$LCFI2
-	.byte	0xc
-	.byte	0x1e
-	.byte	0x30
-	.align	2
-$LEFDE1:
 	.4byte	$LEFDE3-$LSFDE3
 $LSFDE3:
-	.4byte	$LSFDE3-__FRAME_BEGIN__
+	.4byte	$LSFDE3-__FRAME_BEGIN__1
 	.4byte	$LFB2
 	.4byte	$LFE2-$LFB2
 	.byte	0x4
