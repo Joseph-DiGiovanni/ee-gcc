@@ -2598,10 +2598,18 @@
 	(div:SF (match_operand:SF 1 "register_operand" "f")
 		(match_operand:SF 2 "register_operand" "f")))]
   "TARGET_HARD_FLOAT"
-  "div.s\\t%0,%1,%2"
+  "*
+{
+  return (TARGET_FDIV_NOPS
+	  ? \"%(nop\\n\\tnop\\n\\tdiv.s\\t%0,%1,%2%)\"
+	  : \"div.s\\t%0,%1,%2\");
+}"
   [(set_attr "type"	"fdiv")
    (set_attr "mode"	"SF")
-   (set_attr "length"	"1")])
+   (set (attr "length")
+	(if_then_else (ne (symbol_ref "TARGET_FDIV_NOPS") (const_int 0))
+		      (const_int 3)
+		      (const_int 1)))])
 
 (define_insn ""
   [(set (match_operand:DF 0 "register_operand" "=f")
@@ -3224,10 +3232,18 @@
   [(set (match_operand:SF 0 "register_operand" "=f")
 	(sqrt:SF (match_operand:SF 1 "register_operand" "f")))]
   "TARGET_HARD_FLOAT && HAVE_SQRT_P()"
-  "sqrt.s\\t%0,%1"
+  "*
+{
+  return (TARGET_FDIV_NOPS
+	  ? \"%(nop\\n\\tnop\\n\\tsqrt.s\\t%0,%1%)\"
+	  : \"sqrt.s\\t%0,%1\");
+}"
   [(set_attr "type"	"fsqrt")
    (set_attr "mode"	"SF")
-   (set_attr "length"	"1")])
+   (set (attr "length")
+	(if_then_else (ne (symbol_ref "TARGET_FDIV_NOPS") (const_int 0))
+		      (const_int 3)
+		      (const_int 1)))])
 
 (define_insn ""
   [(set (match_operand:DF 0 "register_operand" "=f")
@@ -3257,10 +3273,18 @@
 	(div:SF (match_operand:SF 1 "register_operand" "f")
 		(sqrt:SF (match_operand:SF 2 "register_operand" "f"))))]
   "TARGET_MIPS5900 && TARGET_HARD_FLOAT && flag_fast_math"
-  "rsqrt.s\\t%0,%1,%2"
+  "*
+{
+  return (TARGET_FDIV_NOPS
+	  ? \"%(nop\\n\\tnop\\n\\trsqrt.s\\t%0,%1,%2%)\"
+	  : \"rsqrt.s\\t%0,%1,%2\");
+}"
   [(set_attr "type"	"fsqrt")
    (set_attr "mode"	"SF")
-   (set_attr "length"	"1")])
+   (set (attr "length")
+	(if_then_else (ne (symbol_ref "TARGET_FDIV_NOPS") (const_int 0))
+		      (const_int 3)
+		      (const_int 1)))])
 
 
 ;;

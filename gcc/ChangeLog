@@ -1,5 +1,12 @@
 2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* config/mips/mips.h (TARGET_FDIV_NOPS): New.
+	* config/mips/mips.md (divsf3, sqrtsf2): Put two nops before the
+	instruction with TARGET_FDIV_NOPS.
+	(rsqrt.s pattern): Likewise.
+
+2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* version.c: Bump to 2.9-ee-991111-01.
 	(version_build, version_host_compiler): New.
 	* toplev.c (main): Append version_build to version_string.

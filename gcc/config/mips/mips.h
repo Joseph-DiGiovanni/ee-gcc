@@ -388,6 +388,11 @@ extern void		mips_select_section ();
 /* generate VR5400 insns */
 #define TARGET_MIPS5400         (target_flags & MASK_MIPS5400)
 
+/* Put two nops before each single-precision divide and square root
+   (div.s, sqrt.s, rsqrt.s) of the R5900, in a noreorder block, for
+   compatibility with GNU 2.9-ee-991111-01.  */
+#define TARGET_FDIV_NOPS	TARGET_MIPS5900
+
 					/* Mips vs. GNU assembler */
 #define TARGET_GAS		(target_flags & MASK_GAS)
 #define TARGET_UNIX_ASM		(!TARGET_GAS)
