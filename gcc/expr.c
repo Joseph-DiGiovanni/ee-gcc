@@ -8833,6 +8833,11 @@ expand_builtin (exp, target, subtarget, mode, ignore)
   enum machine_mode value_mode = TYPE_MODE (TREE_TYPE (exp));
   optab builtin_optab;
 
+#ifdef MD_EXPAND_BUILTIN
+  if ((int) DECL_FUNCTION_CODE (fndecl) >= (int) END_BUILTINS)
+    return MD_EXPAND_BUILTIN (exp, target, subtarget, mode, ignore);
+#endif
+
   switch (DECL_FUNCTION_CODE (fndecl))
     {
     case BUILT_IN_ABS:
@@ -9766,6 +9771,52 @@ expand_builtin (exp, target, subtarget, mode, ignore)
 #endif
 	error ("__builtin_trap not supported by this target");
       emit_barrier ();
+      return const0_rtx;
+
+      /* Load or store a word at an address of any alignment.  */
+    case BUILT_IN_GETUNALIGNED:
+      if (arglist == 0)
+	break;
+#ifdef HAVE_getunaligned
+      if (HAVE_getunaligned)
+	{
+	  target = gen_reg_rtx (value_mode);
+	  op0 = expand_expr (TREE_VALUE (arglist), NULL_RTX, VOIDmode, 0);
+	  op0 = protect_from_queue (memory_address (SImode, op0), 0);
+	  if (GET_CODE (op0) != REG)
+	    op0 = force_reg (Pmode, op0);
+	  emit_insn (gen_getunaligned (target, op0));
+	  return target;
+	}
+#endif
+      error ("__builtin_getunaligned not supported by this target");
+      return const0_rtx;
+
+    case BUILT_IN_SETUNALIGNED:
+      if (arglist == 0 || TREE_CHAIN (arglist) == 0)
+	break;
+#ifdef HAVE_setunaligned
+      if (HAVE_setunaligned)
+	{
+	  rtx value;
+
+	  target = gen_reg_rtx (SImode);
+	  value = expand_expr (TREE_VALUE (TREE_CHAIN (arglist)), NULL_RTX,
+			       VOIDmode, 0);
+	  op0 = expand_expr (TREE_VALUE (arglist), NULL_RTX, VOIDmode, 0);
+	  op0 = memory_address (SImode,
+				expand_expr (TREE_VALUE (arglist), NULL_RTX,
+					     VOIDmode, 0));
+	  op0 = protect_from_queue (op0, 0);
+	  if (GET_CODE (op0) != REG)
+	    op0 = force_reg (Pmode, op0);
+	  if (! register_operand (value, SImode))
+	    value = force_reg (SImode, value);
+	  emit_insn (gen_setunaligned (target, op0, value));
+	  return const0_rtx;
+	}
+#endif
+      error ("__builtin_setunaligned not supported by this target");
       return const0_rtx;
 
       /* Various hooks for the DWARF 2 __throw routine.  */

@@ -1,5 +1,28 @@
 2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* tree.h (enum built_in_function): Add BUILT_IN_GETUNALIGNED and
+	BUILT_IN_SETUNALIGNED.  The target's builtins are numbered from
+	END_BUILTINS.
+	* c-decl.c (init_decl_processing): Declare __builtin_getunaligned
+	and __builtin_setunaligned, and once identifier warnings are on
+	the target's builtins (MD_INIT_BUILTINS).
+	* expr.c (expand_builtin): Expand the target's builtins with
+	MD_EXPAND_BUILTIN, and __builtin_getunaligned and
+	__builtin_setunaligned with the getunaligned and setunaligned
+	patterns.
+	* config/mips/ee.h (MD_INIT_BUILTINS, MD_EXPAND_BUILTIN): Define.
+	(mips_builtin_count, mips_builtin_name, mips_builtin_type)
+	(mips_expand_builtin): Declare.
+	* config/mips/mips.c (enum mips_builtin_type, struct mips_builtin)
+	(mips_builtins, mips_builtin_count, mips_builtin_name)
+	(mips_builtin_type, mips_expand_builtin): New.
+	* config/mips/mips.md (b_pabshti2 to b_qfsrvti3, b_div1si3)
+	(b_divu1si3, b_maddsi3, b_madd1si3, b_maddusi3, b_maddu1si3)
+	(b_mfhidi2, b_mflodi2, b_mthidi2, b_mtlodi2, setunaligned)
+	(getunaligned): New patterns.
+
+2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* c-lex.c (init_parse): Open the input in binary mode.
 	Do not include textio.h.
 	* toplev.c (open_dump_file, clean_dump_file, compile_file): Open

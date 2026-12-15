@@ -3552,6 +3552,19 @@ init_decl_processing ()
   builtin_function ("__builtin_trap",
 		    build_function_type (void_type_node, endlink),
 		    BUILT_IN_TRAP, NULL_PTR);
+  builtin_function ("__builtin_getunaligned",
+		    build_function_type (integer_type_node,
+					 tree_cons (NULL_TREE,
+						    ptr_type_node, endlink)),
+		    BUILT_IN_GETUNALIGNED, NULL_PTR);
+  builtin_function ("__builtin_setunaligned",
+		    build_function_type
+		    (void_type_node,
+		     tree_cons (NULL_TREE, ptr_type_node,
+				tree_cons (NULL_TREE,
+					   integer_type_node,
+					   endlink))),
+		    BUILT_IN_SETUNALIGNED, NULL_PTR);
 
   /* In an ANSI C program, it is okay to supply built-in meanings
      for these functions, since applications cannot validly use them
@@ -3623,6 +3636,11 @@ init_decl_processing ()
   declare_function_name ();
 
   start_identifier_warnings ();
+
+#ifdef MD_INIT_BUILTINS
+  /* The target's own builtins.  */
+  MD_INIT_BUILTINS (endlink);
+#endif
 
   /* Prepare to check format strings against argument lists.  */
   init_function_format_info ();

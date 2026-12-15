@@ -6713,6 +6713,24 @@ init_decl_processing ()
   builtin_function ("__builtin_cosl", ldouble_ftype_ldouble, 
 		    BUILT_IN_COS, "cosl");
 
+  builtin_function ("__builtin_getunaligned",
+		    build_function_type (integer_type_node,
+					 tree_cons (NULL_TREE, ptr_type_node,
+						    endlink)),
+		    BUILT_IN_GETUNALIGNED, NULL_PTR);
+  builtin_function ("__builtin_setunaligned",
+		    build_function_type (void_type_node,
+					 tree_cons (NULL_TREE, ptr_type_node,
+						    tree_cons (NULL_TREE,
+							       integer_type_node,
+							       endlink))),
+		    BUILT_IN_SETUNALIGNED, NULL_PTR);
+
+#ifdef MD_INIT_BUILTINS
+  /* The target's own builtins.  */
+  MD_INIT_BUILTINS (endlink);
+#endif
+
   if (!flag_no_builtin)
     {
       builtin_function ("abs", int_ftype_int, BUILT_IN_ABS, NULL_PTR);

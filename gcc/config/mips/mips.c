@@ -8919,3 +8919,247 @@ highpart_shift_operator (x, mode)
 	  || code == ROTATERT
 	  || code == ROTATE);
 }
+
+/* The R5900 multimedia builtins, in the order they are declared.  Each
+   expands to its insn, with the result in a new register and the
+   arguments copied into registers of the insn's operand modes.  */
+
+enum mips_builtin_type
+{
+  MIPS_BUILTIN_TI_V,		/* TImode (void) */
+  MIPS_BUILTIN_TI_TI,		/* TImode (TImode) */
+  MIPS_BUILTIN_TI_TI_HILO,	/* TImode (TImode); the insn only moves
+				   its operand to HI, LO or both */
+  MIPS_BUILTIN_TI_TI_TI,	/* TImode (TImode, TImode) */
+  MIPS_BUILTIN_SI_SI_SI,	/* SImode (SImode, SImode) */
+  MIPS_BUILTIN_DI_V		/* DImode (void) */
+};
+
+struct mips_builtin
+{
+  const char *name;
+  enum insn_code icode;
+  enum mips_builtin_type type;
+};
+
+static struct mips_builtin mips_builtins[] =
+{
+  { "__builtin_pmfhi", CODE_FOR_b_pmfhiti1, MIPS_BUILTIN_TI_V },
+  { "__builtin_pmfhl_lh", CODE_FOR_b_pmfhl_lhti1, MIPS_BUILTIN_TI_V },
+  { "__builtin_pmfhl_lw", CODE_FOR_b_pmfhl_lwti1, MIPS_BUILTIN_TI_V },
+  { "__builtin_pmfhl_sh", CODE_FOR_b_pmfhl_shti1, MIPS_BUILTIN_TI_V },
+  { "__builtin_pmfhl_slw", CODE_FOR_b_pmfhl_slwti1, MIPS_BUILTIN_TI_V },
+  { "__builtin_pmfhl_uw", CODE_FOR_b_pmfhl_uwti1, MIPS_BUILTIN_TI_V },
+  { "__builtin_pmflo", CODE_FOR_b_pmfloti1, MIPS_BUILTIN_TI_V },
+  { "__builtin_pabsh", CODE_FOR_b_pabshti2, MIPS_BUILTIN_TI_TI },
+  { "__builtin_pabsw", CODE_FOR_b_pabswti2, MIPS_BUILTIN_TI_TI },
+  { "__builtin_pcpyh", CODE_FOR_b_pcpyhti2, MIPS_BUILTIN_TI_TI },
+  { "__builtin_pdivbw", CODE_FOR_b_pdivbwti2, MIPS_BUILTIN_TI_TI },
+  { "__builtin_pdivuw", CODE_FOR_b_pdivuwti2, MIPS_BUILTIN_TI_TI },
+  { "__builtin_pdivw", CODE_FOR_b_pdivwti2, MIPS_BUILTIN_TI_TI },
+  { "__builtin_pexch", CODE_FOR_b_pexchti2, MIPS_BUILTIN_TI_TI },
+  { "__builtin_pexcw", CODE_FOR_b_pexcwti2, MIPS_BUILTIN_TI_TI },
+  { "__builtin_pexeh", CODE_FOR_b_pexehti2, MIPS_BUILTIN_TI_TI },
+  { "__builtin_pexew", CODE_FOR_b_pexewti2, MIPS_BUILTIN_TI_TI },
+  { "__builtin_plzcw", CODE_FOR_b_plzcwti2, MIPS_BUILTIN_TI_TI },
+  { "__builtin_pmthi", CODE_FOR_b_pmthiti2, MIPS_BUILTIN_TI_TI_HILO },
+  { "__builtin_pmthl_lw", CODE_FOR_b_pmthl_lwti2, MIPS_BUILTIN_TI_TI_HILO },
+  { "__builtin_pmtlo", CODE_FOR_b_pmtloti2, MIPS_BUILTIN_TI_TI_HILO },
+  { "__builtin_ppac5", CODE_FOR_b_ppac5ti2, MIPS_BUILTIN_TI_TI },
+  { "__builtin_prevh", CODE_FOR_b_prevhti2, MIPS_BUILTIN_TI_TI },
+  { "__builtin_prot3w", CODE_FOR_b_prot3wti2, MIPS_BUILTIN_TI_TI },
+  { "__builtin_paddb", CODE_FOR_b_paddbti3, MIPS_BUILTIN_TI_TI_TI },
+  { "__builtin_paddh", CODE_FOR_b_paddhti3, MIPS_BUILTIN_TI_TI_TI },
+  { "__builtin_paddsb", CODE_FOR_b_paddsbti3, MIPS_BUILTIN_TI_TI_TI },
+  { "__builtin_paddsh", CODE_FOR_b_paddshti3, MIPS_BUILTIN_TI_TI_TI },
+  { "__builtin_paddsw", CODE_FOR_b_paddswti3, MIPS_BUILTIN_TI_TI_TI },
+  { "__builtin_paddub", CODE_FOR_b_paddubti3, MIPS_BUILTIN_TI_TI_TI },
+  { "__builtin_padduh", CODE_FOR_b_padduhti3, MIPS_BUILTIN_TI_TI_TI },
+  { "__builtin_padduw", CODE_FOR_b_padduwti3, MIPS_BUILTIN_TI_TI_TI },
+  { "__builtin_paddw", CODE_FOR_b_paddwti3, MIPS_BUILTIN_TI_TI_TI },
+  { "__builtin_padsbh", CODE_FOR_b_padsbhti3, MIPS_BUILTIN_TI_TI_TI },
+  { "__builtin_pand", CODE_FOR_b_pandti3, MIPS_BUILTIN_TI_TI_TI },
+  { "__builtin_pceqb", CODE_FOR_b_pceqbti3, MIPS_BUILTIN_TI_TI_TI },
+  { "__builtin_pceqh", CODE_FOR_b_pceqhti3, MIPS_BUILTIN_TI_TI_TI },
+  { "__builtin_pceqw", CODE_FOR_b_pceqwti3, MIPS_BUILTIN_TI_TI_TI },
+  { "__builtin_pcgtb", CODE_FOR_b_pcgtbti3, MIPS_BUILTIN_TI_TI_TI },
+  { "__builtin_pcgth", CODE_FOR_b_pcgthti3, MIPS_BUILTIN_TI_TI_TI },
+  { "__builtin_pcgtw", CODE_FOR_b_pcgtwti3, MIPS_BUILTIN_TI_TI_TI },
+  { "__builtin_pcpyld", CODE_FOR_b_pcpyldti3, MIPS_BUILTIN_TI_TI_TI },
+  { "__builtin_pcpyud", CODE_FOR_b_pcpyudti3, MIPS_BUILTIN_TI_TI_TI },
+  { "__builtin_pextlb", CODE_FOR_b_pextlbti3, MIPS_BUILTIN_TI_TI_TI },
+  { "__builtin_pextlh", CODE_FOR_b_pextlhti3, MIPS_BUILTIN_TI_TI_TI },
+  { "__builtin_pextlw", CODE_FOR_b_pextlwti3, MIPS_BUILTIN_TI_TI_TI },
+  { "__builtin_pextub", CODE_FOR_b_pextubti3, MIPS_BUILTIN_TI_TI_TI },
+  { "__builtin_pextuh", CODE_FOR_b_pextuhti3, MIPS_BUILTIN_TI_TI_TI },
+  { "__builtin_pextuw", CODE_FOR_b_pextuwti3, MIPS_BUILTIN_TI_TI_TI },
+  { "__builtin_phmadh", CODE_FOR_b_phmadhti3, MIPS_BUILTIN_TI_TI_TI },
+  { "__builtin_phmsbh", CODE_FOR_b_phmsbhti3, MIPS_BUILTIN_TI_TI_TI },
+  { "__builtin_pinteh", CODE_FOR_b_pintehti3, MIPS_BUILTIN_TI_TI_TI },
+  { "__builtin_pinth", CODE_FOR_b_pinthti3, MIPS_BUILTIN_TI_TI_TI },
+  { "__builtin_pmaddh", CODE_FOR_b_pmaddhti3, MIPS_BUILTIN_TI_TI_TI },
+  { "__builtin_pmadduw", CODE_FOR_b_pmadduwti3, MIPS_BUILTIN_TI_TI_TI },
+  { "__builtin_pmaddw", CODE_FOR_b_pmaddwti3, MIPS_BUILTIN_TI_TI_TI },
+  { "__builtin_pmaxh", CODE_FOR_b_pmaxhti3, MIPS_BUILTIN_TI_TI_TI },
+  { "__builtin_pmaxw", CODE_FOR_b_pmaxwti3, MIPS_BUILTIN_TI_TI_TI },
+  { "__builtin_pminh", CODE_FOR_b_pminhti3, MIPS_BUILTIN_TI_TI_TI },
+  { "__builtin_pminw", CODE_FOR_b_pminwti3, MIPS_BUILTIN_TI_TI_TI },
+  { "__builtin_pmsubh", CODE_FOR_b_pmsubhti3, MIPS_BUILTIN_TI_TI_TI },
+  { "__builtin_pmsubw", CODE_FOR_b_pmsubwti3, MIPS_BUILTIN_TI_TI_TI },
+  { "__builtin_pmulth", CODE_FOR_b_pmulthti3, MIPS_BUILTIN_TI_TI_TI },
+  { "__builtin_pmultuw", CODE_FOR_b_pmultuwti3, MIPS_BUILTIN_TI_TI_TI },
+  { "__builtin_pmultw", CODE_FOR_b_pmultwti3, MIPS_BUILTIN_TI_TI_TI },
+  { "__builtin_pnor", CODE_FOR_b_pnorti3, MIPS_BUILTIN_TI_TI_TI },
+  { "__builtin_por", CODE_FOR_b_porti3, MIPS_BUILTIN_TI_TI_TI },
+  { "__builtin_ppacb", CODE_FOR_b_ppacbti3, MIPS_BUILTIN_TI_TI_TI },
+  { "__builtin_ppach", CODE_FOR_b_ppachti3, MIPS_BUILTIN_TI_TI_TI },
+  { "__builtin_ppacw", CODE_FOR_b_ppacwti3, MIPS_BUILTIN_TI_TI_TI },
+  { "__builtin_psllh", CODE_FOR_b_psllhti3, MIPS_BUILTIN_TI_TI_TI },
+  { "__builtin_psllvw", CODE_FOR_b_psllvwti3, MIPS_BUILTIN_TI_TI_TI },
+  { "__builtin_psllw", CODE_FOR_b_psllwti3, MIPS_BUILTIN_TI_TI_TI },
+  { "__builtin_psrah", CODE_FOR_b_psrahti3, MIPS_BUILTIN_TI_TI_TI },
+  { "__builtin_psravw", CODE_FOR_b_psravwti3, MIPS_BUILTIN_TI_TI_TI },
+  { "__builtin_psraw", CODE_FOR_b_psrawti3, MIPS_BUILTIN_TI_TI_TI },
+  { "__builtin_psrlh", CODE_FOR_b_psrlhti3, MIPS_BUILTIN_TI_TI_TI },
+  { "__builtin_psrlvw", CODE_FOR_b_psrlvwti3, MIPS_BUILTIN_TI_TI_TI },
+  { "__builtin_psrlw", CODE_FOR_b_psrlwti3, MIPS_BUILTIN_TI_TI_TI },
+  { "__builtin_psubb", CODE_FOR_b_psubbti3, MIPS_BUILTIN_TI_TI_TI },
+  { "__builtin_psubh", CODE_FOR_b_psubhti3, MIPS_BUILTIN_TI_TI_TI },
+  { "__builtin_psubsb", CODE_FOR_b_psubsbti3, MIPS_BUILTIN_TI_TI_TI },
+  { "__builtin_psubsh", CODE_FOR_b_psubshti3, MIPS_BUILTIN_TI_TI_TI },
+  { "__builtin_psubsw", CODE_FOR_b_psubswti3, MIPS_BUILTIN_TI_TI_TI },
+  { "__builtin_psubub", CODE_FOR_b_psububti3, MIPS_BUILTIN_TI_TI_TI },
+  { "__builtin_psubuh", CODE_FOR_b_psubuhti3, MIPS_BUILTIN_TI_TI_TI },
+  { "__builtin_psubuw", CODE_FOR_b_psubuwti3, MIPS_BUILTIN_TI_TI_TI },
+  { "__builtin_psubw", CODE_FOR_b_psubwti3, MIPS_BUILTIN_TI_TI_TI },
+  { "__builtin_pxor", CODE_FOR_b_pxorti3, MIPS_BUILTIN_TI_TI_TI },
+  { "__builtin_qfsrv", CODE_FOR_b_qfsrvti3, MIPS_BUILTIN_TI_TI_TI },
+  { "__builtin_div1", CODE_FOR_b_div1si3, MIPS_BUILTIN_SI_SI_SI },
+  { "__builtin_divu1", CODE_FOR_b_divu1si3, MIPS_BUILTIN_SI_SI_SI },
+  { "__builtin_madd", CODE_FOR_b_maddsi3, MIPS_BUILTIN_SI_SI_SI },
+  { "__builtin_madd1", CODE_FOR_b_madd1si3, MIPS_BUILTIN_SI_SI_SI },
+  { "__builtin_maddu", CODE_FOR_b_maddusi3, MIPS_BUILTIN_SI_SI_SI },
+  { "__builtin_maddu1", CODE_FOR_b_maddu1si3, MIPS_BUILTIN_SI_SI_SI },
+  { "__builtin_mfhi", CODE_FOR_b_mfhidi2, MIPS_BUILTIN_DI_V },
+};
+
+int mips_builtin_count = sizeof mips_builtins / sizeof mips_builtins[0];
+
+/* The type nodes of the front end.  */
+extern tree intSI_type_node, intDI_type_node, intTI_type_node;
+
+/* Return the name of builtin I.  */
+
+const char *
+mips_builtin_name (i)
+     int i;
+{
+  return mips_builtins[i].name;
+}
+
+/* Return the function type of builtin I.  ENDLINK ends an argument list
+   in the front end.  */
+
+tree
+mips_builtin_type (i, endlink)
+     int i;
+     tree endlink;
+{
+  switch (mips_builtins[i].type)
+    {
+    case MIPS_BUILTIN_TI_V:
+      return build_function_type (intTI_type_node, endlink);
+    case MIPS_BUILTIN_TI_TI:
+    case MIPS_BUILTIN_TI_TI_HILO:
+      return build_function_type (intTI_type_node,
+				  tree_cons (NULL_TREE, intTI_type_node,
+					     endlink));
+    case MIPS_BUILTIN_TI_TI_TI:
+      return build_function_type (intTI_type_node,
+				  tree_cons (NULL_TREE, intTI_type_node,
+					     tree_cons (NULL_TREE,
+							intTI_type_node,
+							endlink)));
+    case MIPS_BUILTIN_SI_SI_SI:
+      return build_function_type (intSI_type_node,
+				  tree_cons (NULL_TREE, intSI_type_node,
+					     tree_cons (NULL_TREE,
+							intSI_type_node,
+							endlink)));
+    case MIPS_BUILTIN_DI_V:
+      return build_function_type (intDI_type_node, endlink);
+    }
+  abort ();
+}
+
+/* Expand a call EXP to one of the builtins above.  */
+
+rtx
+mips_expand_builtin (exp, target, subtarget, mode, ignore)
+     tree exp;
+     rtx target;
+     rtx subtarget ATTRIBUTE_UNUSED;
+     enum machine_mode mode ATTRIBUTE_UNUSED;
+     int ignore;
+{
+  tree fndecl = TREE_OPERAND (TREE_OPERAND (exp, 0), 0);
+  tree arglist = TREE_OPERAND (exp, 1);
+  struct mips_builtin *b
+    = &mips_builtins[(int) DECL_FUNCTION_CODE (fndecl) - (int) END_BUILTINS];
+  int icode = (int) b->icode;
+  rtx result;
+  rtx op[3];
+  int i, first = 1, nops;
+
+  switch (b->type)
+    {
+    case MIPS_BUILTIN_TI_TI_HILO:
+      first = 0;
+      nops = 1;
+      break;
+    case MIPS_BUILTIN_TI_TI:
+      nops = 2;
+      break;
+    case MIPS_BUILTIN_TI_TI_TI:
+    case MIPS_BUILTIN_SI_SI_SI:
+      nops = 3;
+      break;
+    default:
+      nops = 1;
+      break;
+    }
+
+  /* A missing argument (an error already reported) counts as zero.  */
+  for (i = first; i < nops; i++)
+    {
+      op[i] = const0_rtx;
+      if (arglist)
+	{
+	  op[i] = expand_expr (TREE_VALUE (arglist), NULL_RTX, VOIDmode, 0);
+	  arglist = TREE_CHAIN (arglist);
+	}
+    }
+
+  /* The insn's result is the value of the call.  Without one, the value
+     is undefined: TARGET serves, or a new register if the value is
+     wanted and there is no TARGET.  */
+  if (first == 0 && target != 0)
+    result = target;
+  else if (first == 0 && ignore)
+    result = const0_rtx;
+  else
+    result = gen_reg_rtx (TYPE_MODE (TREE_TYPE (exp)));
+
+  for (i = first; i < nops; i++)
+    op[i] = copy_to_mode_reg (insn_operand_mode[icode][i], op[i]);
+  if (first)
+    op[0] = result;
+
+  if (nops == 1)
+    emit_insn (GEN_FCN (icode) (op[0]));
+  else if (nops == 2)
+    emit_insn (GEN_FCN (icode) (op[0], op[1]));
+  else
+    emit_insn (GEN_FCN (icode) (op[0], op[1], op[2]));
+  return result;
+}

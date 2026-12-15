@@ -108,6 +108,8 @@ enum built_in_function
   BUILT_IN_SETJMP,
   BUILT_IN_LONGJMP,
   BUILT_IN_TRAP,
+  BUILT_IN_GETUNALIGNED,
+  BUILT_IN_SETUNALIGNED,
 
   /* Various hooks for the DWARF 2 __throw routine.  */
   BUILT_IN_UNWIND_INIT,
@@ -124,7 +126,8 @@ enum built_in_function
   BUILT_IN_DELETE,
   BUILT_IN_VEC_DELETE,
 
-  /* Upper bound on non-language-specific builtins. */
+  /* Upper bound on non-language-specific builtins.  The target's own
+     builtins (MD_INIT_BUILTINS) are numbered from here.  */
   END_BUILTINS
 };
 

@@ -182,3 +182,24 @@ Boston, MA 02111-1307, USA.  */
 
 /* `#pragma weak NAME [= VALUE]' (not `#pragma pack').  */
 #define HANDLE_PRAGMA_WEAK 1
+
+/* The R5900 multimedia builtins (__builtin_paddw and the rest; see
+   mips_builtins in mips.c).  The front end declares them with its
+   BUILTIN_FUNCTION, ENDLINK ending its argument lists.  */
+extern int mips_builtin_count;
+extern const char *mips_builtin_name ();
+extern union tree_node *mips_builtin_type ();
+extern struct rtx_def *mips_expand_builtin ();
+
+#define MD_INIT_BUILTINS(ENDLINK)					\
+  do {									\
+    int i_;								\
+    for (i_ = 0; i_ < mips_builtin_count; i_++)				\
+      builtin_function (mips_builtin_name (i_),				\
+			mips_builtin_type (i_, (ENDLINK)),		\
+			(enum built_in_function) (END_BUILTINS + i_),	\
+			NULL_PTR);					\
+  } while (0)
+
+#define MD_EXPAND_BUILTIN(EXP, TARGET, SUBTARGET, MODE, IGNORE)	\
+  mips_expand_builtin (EXP, TARGET, SUBTARGET, MODE, IGNORE)

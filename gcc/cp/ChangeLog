@@ -1,5 +1,11 @@
 2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* decl.c (init_decl_processing): Declare __builtin_getunaligned,
+	__builtin_setunaligned and the target's builtins
+	(MD_INIT_BUILTINS).
+
+2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* lex.c (init_parse): Open the input in binary mode.  Do not
 	include textio.h.
 
