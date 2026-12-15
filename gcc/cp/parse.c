@@ -6400,7 +6400,7 @@ case 482:
 		  if (yyvsp[0].ftype.new_type_flag)
 		    pop_scope (CP_DECL_CONTEXT (TYPE_MAIN_DECL (yyvsp[0].ftype.t)));
 		  yyval.ftype.new_type_flag = 0;
-		  if (TYPE_BINFO (yyvsp[0].ftype.t) == NULL_TREE)
+		  if (yyvsp[0].ftype.t == error_mark_node || TYPE_BINFO (yyvsp[0].ftype.t) == NULL_TREE)
 		    {
 		      cp_error ("%T is not a class type", yyvsp[0].ftype.t);
 		      yyval.ftype.t = error_mark_node;

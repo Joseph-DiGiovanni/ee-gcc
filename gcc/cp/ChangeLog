@@ -1,5 +1,11 @@
 2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* parse.y (structsp): A class_head that is error_mark_node is not a
+	class type.
+	* parse.c: Regenerate.
+
+2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* parse.y (base_class.1): A typename_sub that is not a type is
 	error_mark_node, not its TYPE_MAIN_DECL (from GCC 3.0).
 	* parse.c: Regenerate.
