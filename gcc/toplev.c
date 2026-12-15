@@ -988,9 +988,9 @@ lang_independent_options f_options[] =
    "Allow speculative motion of more loads" },
 #endif  /* HAIFA */
   {"default-single-float", &flag_default_single_float, 1,
-   "Any integer will default to type float rather than double" },
+   "Any real constant will default to type float rather than double" },
   {"relax-128", &flag_relax_128, 1,
-   "128 bit maths will be allowed.  This will not work when the upper 64 bits are used" },
+   "128 bit maths will be allowed.  The result will be incorrect if there is any 64-bit overflow" },
   {"byte-bool", &flag_byte_bool, 1,
    "byte sized bool type" },
   {"opt-stabs", &flag_opt_stabs, 1,

@@ -116,7 +116,7 @@ static int hack_vms_include_specification ();
 /* The preprocessor was released with a version of its own, not that of
    version.c.  */
 static char *cpp_version_string
-  = "2.95.3 SN BUILD v2.05 for Sony Playstation 2";
+  = "2.95.3 SN BUILD v2.12 for Sony Playstation 2";
 HOST_WIDEST_INT parse_escape PROTO((char **, HOST_WIDEST_INT));
 HOST_WIDEST_INT parse_c_expression PROTO((char *, int));
 

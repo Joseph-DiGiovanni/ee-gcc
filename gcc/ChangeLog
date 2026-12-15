@@ -1,5 +1,13 @@
 2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* version.c (version_string): 2.95.3 SN BUILD 1.36 for Playstation2.
+	* cccp.c (cpp_version_string): 2.95.3 SN BUILD v2.12 for Sony
+	Playstation 2.
+	* toplev.c (f_options): Reword -fdefault-single-float and
+	-frelax-128.
+
+2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* tree.h (enum built_in_function): Add BUILT_IN_GETUNALIGNED and
 	BUILT_IN_SETUNALIGNED.  The target's builtins are numbered from
 	END_BUILTINS.
