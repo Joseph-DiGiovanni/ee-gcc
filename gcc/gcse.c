@@ -341,6 +341,23 @@ struct expr
   rtx reaching_reg;
 };
 
+/* Load motion (-fedge-lm): a list of the simple memory references (see
+   simple_mem) that are loaded into registers and stored from them; a
+   store to one of them does not kill its loads, PRE keeping the value in
+   the reaching register by making every store update it as well.  */
+
+struct ls_expr
+{
+  rtx pattern;			/* Pattern of this mem.  */
+  rtx loads;			/* INSN list of loads seen.  */
+  rtx stores;			/* INSN list of stores seen.  */
+  struct ls_expr *next;		/* Next in the list.  */
+  int invalid;			/* Invalid for some reason.  */
+};
+
+/* Head of the list of load/store memory refs.  */
+static struct ls_expr *pre_ldst_mems;
+
 /* Occurrence of an expression.
    There is one per basic block.  If a pattern appears more than once the
    last appearance is used [or first for anticipatable expressions].  */
@@ -596,6 +613,15 @@ static int pre_delete		 PROTO ((void));
 static int pre_gcse		   PROTO ((void));
 static int one_pre_gcse_pass	  PROTO ((int));
 static void store_motion	      PROTO ((void));
+static struct ls_expr *ldst_entry     PROTO ((rtx));
+static void free_ldst_mems	      PROTO ((void));
+static void print_ldst_list	      PROTO ((FILE *));
+static struct ls_expr *find_rtx_in_ldst PROTO ((rtx));
+static int simple_mem		      PROTO ((rtx));
+static void invalidate_any_buried_refs PROTO ((rtx));
+static void compute_ld_motion_mems    PROTO ((void));
+static void trim_ld_motion_mems	      PROTO ((void));
+static void update_ld_motion_stores   PROTO ((struct expr *));
 
 static void add_label_notes	      PROTO ((rtx, rtx));
 
@@ -859,6 +885,270 @@ store_motion ()
       fprintf (gcse_file, "Store Motion Expressions.\n");
       fprintf (gcse_file, "LDST list: \n");
       fprintf (gcse_file, "\n");
+    }
+}
+
+/* Load motion (-fedge-lm), after Andrew MacLeod's (2001-04-09):
+   loads of a memory reference that only stores to itself kill can move
+   out of loops.
+
+	int i;
+	float a[10];
+
+	void foo (float scale)
+	{
+	  for (i = 0; i < 10; i++)
+	    a[i] *= scale;
+	}
+
+   `i' is loaded and stored in the loop; its stores do not kill its load,
+   so PRE moves the load out and makes each store update the reaching
+   register too.  Only MEMs whose address is a SYMBOL_REF (small data
+   with -G8) are handled: `(mem (const (plus (symbol_ref s) 4)))' and
+   stack slots never enter the list.  */
+
+/* Find the ldst list entry of X, making one if there is none.  */
+
+static struct ls_expr *
+ldst_entry (x)
+     rtx x;
+{
+  struct ls_expr *ptr;
+
+  for (ptr = pre_ldst_mems; ptr != NULL; ptr = ptr->next)
+    if (expr_equiv_p (ptr->pattern, x))
+      return ptr;
+
+  ptr = (struct ls_expr *) xmalloc (sizeof (struct ls_expr));
+  ptr->next = pre_ldst_mems;
+  ptr->pattern = x;
+  ptr->loads = NULL_RTX;
+  ptr->stores = NULL_RTX;
+  ptr->invalid = 0;
+  pre_ldst_mems = ptr;
+  return ptr;
+}
+
+/* Free the ldst list.  */
+
+static void
+free_ldst_mems ()
+{
+  while (pre_ldst_mems)
+    {
+      struct ls_expr *tmp = pre_ldst_mems;
+
+      pre_ldst_mems = pre_ldst_mems->next;
+      free (tmp);
+    }
+}
+
+/* Dump the ldst list to FILE.  */
+
+static void
+print_ldst_list (file)
+     FILE *file;
+{
+  struct ls_expr *ptr;
+
+  fprintf (file, "LDST list: \n");
+  for (ptr = pre_ldst_mems; ptr != NULL; ptr = ptr->next)
+    {
+      fprintf (file, "  Pattern (%3d): ", 0);
+      print_rtl (file, ptr->pattern);
+      fprintf (file, "\n         Loads : ");
+      if (ptr->loads)
+	print_rtl (file, ptr->loads);
+      else
+	fprintf (file, "(nil)");
+      fprintf (file, "\n        Stores : ");
+      if (ptr->stores)
+	print_rtl (file, ptr->stores);
+      else
+	fprintf (file, "(nil)");
+      fprintf (file, "\n\n");
+    }
+  fprintf (file, "\n");
+}
+
+/* Return the valid ldst list entry of X, or NULL.  */
+
+static struct ls_expr *
+find_rtx_in_ldst (x)
+     rtx x;
+{
+  struct ls_expr *ptr;
+
+  for (ptr = pre_ldst_mems; ptr != NULL; ptr = ptr->next)
+    if (expr_equiv_p (ptr->pattern, x) && ! ptr->invalid)
+      return ptr;
+  return NULL;
+}
+
+/* Return nonzero if X is a MEM load motion handles: not volatile, not
+   BLKmode, at a SYMBOL_REF.  */
+
+static int
+simple_mem (x)
+     rtx x;
+{
+  return (GET_CODE (x) == MEM
+	  && ! MEM_VOLATILE_P (x)
+	  && GET_MODE (x) != BLKmode
+	  && GET_CODE (XEXP (x, 0)) == SYMBOL_REF);
+}
+
+/* Invalidate the entries of the simple MEMs anywhere in X: load motion
+   must know every load of its MEMs.  */
+
+static void
+invalidate_any_buried_refs (x)
+     rtx x;
+{
+  char *fmt;
+  int i, j;
+
+  if (simple_mem (x))
+    ldst_entry (x)->invalid = 1;
+
+  fmt = GET_RTX_FORMAT (GET_CODE (x));
+  for (i = GET_RTX_LENGTH (GET_CODE (x)) - 1; i >= 0; i--)
+    {
+      if (fmt[i] == 'e')
+	invalidate_any_buried_refs (XEXP (x, i));
+      else if (fmt[i] == 'E')
+	for (j = XVECLEN (x, i) - 1; j >= 0; j--)
+	  invalidate_any_buried_refs (XVECEXP (x, i, j));
+    }
+}
+
+/* Collect the simple MEMs loaded into registers and stored from
+   anything but memory; any other reference invalidates one.  */
+
+static void
+compute_ld_motion_mems ()
+{
+  struct ls_expr *ptr;
+  int bb;
+  rtx insn;
+
+  pre_ldst_mems = NULL;
+  for (bb = 0; bb < n_basic_blocks; bb++)
+    for (insn = BLOCK_HEAD (bb);
+	 insn && insn != NEXT_INSN (BLOCK_END (bb));
+	 insn = NEXT_INSN (insn))
+      if (GET_RTX_CLASS (GET_CODE (insn)) == 'i')
+	{
+	  if (GET_CODE (PATTERN (insn)) == SET)
+	    {
+	      rtx src = SET_SRC (PATTERN (insn));
+	      rtx dest = SET_DEST (PATTERN (insn));
+
+	      if (simple_mem (src))
+		{
+		  ptr = ldst_entry (src);
+		  if (GET_CODE (dest) == REG)
+		    ptr->loads = gen_rtx_INSN_LIST (VOIDmode, insn,
+						    ptr->loads);
+		  else
+		    ptr->invalid = 1;
+		}
+	      else
+		invalidate_any_buried_refs (src);
+
+	      if (simple_mem (dest))
+		{
+		  ptr = ldst_entry (dest);
+		  if (GET_CODE (src) != MEM)
+		    ptr->stores = gen_rtx_INSN_LIST (VOIDmode, insn,
+						     ptr->stores);
+		  else
+		    ptr->invalid = 1;
+		}
+	    }
+	  else
+	    invalidate_any_buried_refs (PATTERN (insn));
+	}
+}
+
+/* Drop the invalid entries of the ldst list and those PRE does not
+   consider; dump what is left.  */
+
+static void
+trim_ld_motion_mems ()
+{
+  struct ls_expr **pp = &pre_ldst_mems;
+
+  while (*pp != NULL)
+    {
+      struct ls_expr *ptr = *pp;
+      int del = ptr->invalid;
+
+      if (! del)
+	{
+	  int i;
+	  struct expr *expr = NULL;
+
+	  for (i = 0; i < expr_hash_table_size && expr == NULL; i++)
+	    for (expr = expr_hash_table[i]; expr != NULL;
+		 expr = expr->next_same_hash)
+	      if (expr_equiv_p (expr->expr, ptr->pattern))
+		break;
+	  del = expr == NULL;
+	}
+
+      if (del)
+	{
+	  *pp = ptr->next;
+	  free (ptr);
+	}
+      else
+	pp = &ptr->next;
+    }
+
+  if (gcse_file && pre_ldst_mems != NULL)
+    print_ldst_list (gcse_file);
+}
+
+/* EXPR, a load in the ldst list, now reaches its redundant loads in
+   its reaching register: make every store to it `reg = value; mem =
+   reg'.  */
+
+static void
+update_ld_motion_stores (expr)
+     struct expr *expr;
+{
+  struct ls_expr *mem_ptr = find_rtx_in_ldst (expr->expr);
+  rtx list;
+
+  if (mem_ptr == NULL)
+    return;
+
+  for (list = mem_ptr->stores; list != NULL_RTX; list = XEXP (list, 1))
+    {
+      rtx insn = XEXP (list, 0);
+      rtx pat = PATTERN (insn);
+      rtx reg = expr->reaching_reg;
+      rtx copy;
+
+      if (SET_SRC (pat) == reg)
+	continue;
+
+      if (gcse_file)
+	{
+	  fprintf (gcse_file, "PRE:  store updated with reaching reg ");
+	  print_rtl (gcse_file, reg);
+	  fprintf (gcse_file, ":\n        ");
+	  print_inline_rtx (gcse_file, insn, 8);
+	  fprintf (gcse_file, "\n");
+	}
+
+      copy = emit_insn_before (gen_move_insn (reg, SET_SRC (pat)), insn);
+      record_one_set (REGNO (reg), copy);
+      set_block_num (copy, BLOCK_NUM (insn));
+      SET_SRC (pat) = reg;
+      INSN_CODE (insn) = -1;
+      gcse_create_count++;
     }
 }
 
@@ -1409,7 +1699,8 @@ static rtx gcse_mem_operand;
 
 /* DEST is the output of an instruction.  If it is a memory reference, and
    possibly conflicts with the load found in gcse_mem_operand, then set
-   gcse_mems_conflict_p to a nonzero value.  */
+   gcse_mems_conflict_p to a nonzero value.  A store to the very load, a
+   reference in the load motion list, does not conflict.  */
 
 static void
 mems_conflict_for_gcse_p (dest, setter)
@@ -1426,6 +1717,13 @@ mems_conflict_for_gcse_p (dest, setter)
      elsewhere.  */
   if (GET_CODE (dest) != MEM)
     return;
+
+  if (dest == gcse_mem_operand && pre_ldst_mems != NULL)
+    {
+      if (! find_rtx_in_ldst (dest))
+	gcse_mems_conflict_p = 1;
+      return;
+    }
 
   if (true_dependence (dest, GET_MODE (dest), gcse_mem_operand,
 		       rtx_addr_varies_p))
@@ -4754,6 +5052,7 @@ pre_delete ()
 			       "PRE: redundant insn %d (expression %d) in bb %d, reaching reg is %d\n",
 			       INSN_UID (insn), indx, bb, REGNO (expr->reaching_reg));
 		    }
+		  update_ld_motion_stores (expr);
 		}
 	    }
 	}
@@ -4849,7 +5148,10 @@ one_pre_gcse_pass (pass)
   alloc_expr_hash_table (max_cuid);
   if (flag_edge_lcm)
     add_noreturn_fake_exit_edges ();
+  if (flag_edge_lcm && flag_edge_lm)
+    compute_ld_motion_mems ();
   compute_expr_hash_table ();
+  trim_ld_motion_mems ();
   if (gcse_file)
     dump_hash_table (gcse_file, "Expression", expr_hash_table,
 		     expr_hash_table_size, n_exprs);
@@ -4862,6 +5164,7 @@ one_pre_gcse_pass (pass)
 	free_edge_list (edge_list);
       free_pre_mem ();
     }
+  free_ldst_mems ();
   if (flag_edge_lcm)
     remove_fake_edges ();
   free_expr_hash_table ();
