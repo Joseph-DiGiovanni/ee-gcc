@@ -5244,6 +5244,8 @@ print_help ()
 {
   printf ("Usage: %s [switches] input output\n", progname);
   printf ("Switches:\n");
+  printf ("  -fgenobscured=<args>      Generate obscured versions of header files used\n");
+  printf ("  -fuseobscured=<args>      Search for obscured versions of header files\n");
   printf ("  -include <file>           Include the contents of <file> before other files\n");
   printf ("  -imacros <file>           Accept definition of marcos in <file>\n");
   printf ("  -iprefix <path>           Specify <path> as a prefix for next two options\n");
@@ -5272,10 +5274,18 @@ print_help ()
   printf ("  -Wcomment{s}              Warn if one comment starts inside another\n");
   printf ("  -Wno-comment{s}           Do not warn about comments\n");
   printf ("  -Wtraditional             Warn if a macro argument is/would be turned into\n");
+#ifdef COMPAT_OPTION_TEXT
+  printf ("                             a string if -tradtional is specified\n");
+#else
   printf ("                             a string if -traditional is specified\n");
+#endif
   printf ("  -Wno-traditional          Do not warn about stringification\n");
   printf ("  -Wundef                   Warn if an undefined macro is used by #if\n");
+#ifdef COMPAT_OPTION_TEXT
+  printf ("  -Wno-undef                Do not warn about testing udefined macros\n");
+#else
   printf ("  -Wno-undef                Do not warn about testing undefined macros\n");
+#endif
   printf ("  -Wimport                  Warn about the use of the #import directive\n");
   printf ("  -Wno-import               Do not warn about the use of #import\n");
   printf ("  -Werror                   Treat all warnings as errors\n");

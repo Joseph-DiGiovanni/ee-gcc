@@ -567,10 +567,6 @@ int flag_volatile;
 
 int flag_volatile_global;
 
-/* Nonzero means treat all static variables as volatile.  */
-
-int flag_volatile_static;
-
 /* Nonzero means just do syntax checking; don't output anything.  */
 
 int flag_syntax_only = 0;
@@ -585,6 +581,16 @@ static int flag_gcse;
 int flag_edge_lcm = 1;
 int flag_edge_lm = 1;
 int flag_edge_sm = 1;
+
+/* -fpeephole2, -funaligned-struct-hack and -foptimize-comparisons are
+   accepted and listed among the options enabled (-version) for
+   compatibility with GNU 2.9-ee-991111b and 2.9-ee-991111-01; none of
+   them changes the code.
+   -fpeephole2 is on at -O2 and above.  */
+
+int flag_peephole2;
+int flag_unaligned_struct_hack;
+int flag_optimize_comparisons;
 
 /* -offset-info FILE: the members of each named structure the C front end
    lays out, written to FILE as `.equ TAG_MEMBER,OFFSET'.  */
@@ -843,8 +849,6 @@ lang_independent_options f_options[] =
    "Consider all mem refs through pointers as volatile"},
   {"volatile-global", &flag_volatile_global, 1,
    "Consider all mem refs to global data to be volatile" },
-  {"volatile-static", &flag_volatile_static, 1,
-   "Consider all mem refs to static data to be volatile" },
   {"defer-pop", &flag_defer_pop, 1,
    "Defer popping functions args from stack until later" },
   {"omit-frame-pointer", &flag_omit_frame_pointer, 1,
@@ -860,7 +864,11 @@ lang_independent_options f_options[] =
   {"strength-reduce", &flag_strength_reduce, 1,
    "Perform strength reduction optimisations" },
   {"unroll-loops", &flag_unroll_loops, 1,
+#ifdef COMPAT_OPTION_TEXT
+   "Perform loop unrolling when interation count is known" },
+#else
    "Perform loop unrolling when iteration count is known" },
+#endif
   {"unroll-all-loops", &flag_unroll_all_loops, 1,
    "Perform loop unrolling for all loops" },
   {"move-all-movables", &flag_move_all_movables, 1,
@@ -927,6 +935,8 @@ lang_independent_options f_options[] =
 #endif  /* HAIFA */
   {"branch-count-reg",&flag_branch_on_count_reg, 1,
    "Replace add,compare,branch with branch on count reg"},
+  {"optimize-comparisons", &flag_optimize_comparisons, 1,
+   "Make some comparison operations sequence optimizations" },
   {"pic", &flag_pic, 1,
    "Generate position independent code, if possible"},
   {"PIC", &flag_pic, 2, ""},
@@ -943,7 +953,11 @@ lang_independent_options f_options[] =
   {"test-coverage", &flag_test_coverage, 1,
    "Create data files needed by gcov" },
   {"branch-probabilities", &flag_branch_probabilities, 1,
+#ifdef COMPAT_OPTION_TEXT
+   "Use profiling information for branch porbabilities" },
+#else
    "Use profiling information for branch probabilities" },
+#endif
   {"fast-math", &flag_fast_math, 1,
    "Improve FP speed by violating ANSI & IEEE rules" },
   {"common", &flag_no_common, 0,
@@ -958,6 +972,8 @@ lang_independent_options f_options[] =
    "Add extra commentry to assembler output"},
   {"gnu-linker", &flag_gnu_linker, 1,
    "Output GNU ld formatted global initialisers"},
+  {"unaligned-struct-hack", &flag_unaligned_struct_hack, 1,
+   "Assume structure fields may be unaligned" },
   {"regmove", &flag_regmove, 1,
    "Enables a register move optimisation"},
   {"optimize-register-move", &flag_regmove, 1,
@@ -984,8 +1000,12 @@ lang_independent_options f_options[] =
    "Instrument function entry/exit with profiling calls"},
   {"leading-underscore", &flag_leading_underscore, 1,
    "External symbols have a leading underscore" },
+#ifndef COMPAT_OPTION_TEXT
   {"ident", &flag_no_ident, 0,
-   "Process #ident directives"}
+   "Process #ident directives"},
+#endif
+  {"peephole2", &flag_peephole2, 1,
+   "Enables an rtl peephole pass run before sched2" }
 };
 
 #define NUM_ELEM(a)  (sizeof (a) / sizeof ((a)[0]))
@@ -1033,8 +1053,16 @@ documented_lang_options[] =
   { "-fno-freestanding", "" },
   { "-fcond-mismatch", "Allow different types as args of ? operator"},
   { "-fno-cond-mismatch", "" },
+#ifdef COMPAT_OPTION_TEXT
+  { "-fdollars-in-identifiers", "Allow the use of $ inside indentifiers" },
+#else
   { "-fdollars-in-identifiers", "Allow the use of $ inside identifiers" },
+#endif
   { "-fno-dollars-in-identifiers", "" },
+#ifdef COMPAT_OPTION_TEXT
+  { "-fident", "" },
+  { "-fno-ident", "Ignore #ident directives" },
+#endif
   { "-fshort-double", "Use the same size for double as for float" },
   { "-fno-short-double", "" },
   { "-fshort-enums", "Use the smallest fitting integer to hold enums"},
@@ -1138,6 +1166,8 @@ documented_lang_options[] =
   /* -pedantic goes to the integrated cpplib alone.  */
   { "-pedantic", "" },
 #endif
+  { "-fgenobscured", NULL },
+  { "-fuseobscured", NULL },
   
 #define DEFINE_LANG_NAME(NAME) { NULL, NAME },
   
@@ -1146,7 +1176,11 @@ documented_lang_options[] =
   
   { "-lang-objc", "" },
   { "-gen-decls", "Dump decls to a .decl file" },
+#ifdef COMPAT_OPTION_TEXT
+  { "-fgnu-runtime", "Generate code for GNU runtime envrionment" },
+#else
   { "-fgnu-runtime", "Generate code for GNU runtime environment" },
+#endif
   { "-fno-gnu-runtime", "" },
   { "-fnext-runtime", "Generate code for NeXT runtime environment" },
   { "-fno-next-runtime", "" },
@@ -4938,6 +4972,7 @@ main (argc, argv)
 #endif
       flag_regmove = 1;
       flag_strict_aliasing = 1;
+      flag_peephole2 = 1;
     }
 
   if (optimize >= 3)

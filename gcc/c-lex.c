@@ -1585,6 +1585,7 @@ yylex ()
 		    c = GETC();
 		  }
 
+
 		/* The second argument, machine_mode, of REAL_VALUE_ATOF
 		   tells the desired precision of the binary result
 		   of decimal-to-binary conversion.  */

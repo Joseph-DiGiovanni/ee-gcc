@@ -1,5 +1,30 @@
 2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* toplev.c (flag_volatile_static): Remove.
+	(flag_peephole2, flag_unaligned_struct_hack)
+	(flag_optimize_comparisons): New.
+	(f_options): Add them; remove volatile-static.  Remove ident,
+	and keep the help text of unroll-loops and branch-probabilities
+	misspelled, if COMPAT_OPTION_TEXT.
+	(documented_lang_options): Add -fgenobscured and -fuseobscured.
+	If COMPAT_OPTION_TEXT, add -fident and -fno-ident and keep the
+	help text of -fdollars-in-identifiers and -fgnu-runtime
+	misspelled.
+	(main): Set flag_peephole2 at -O2.
+	* flags.h (flag_volatile_static): Remove.
+	(flag_peephole2, flag_unaligned_struct_hack)
+	(flag_optimize_comparisons): Declare.
+	* varasm.c (make_decl_rtl): No flag_volatile_static.
+	* invoke.texi: Remove -fvolatile-static.  Document -fpeephole2,
+	-funaligned-struct-hack, -foptimize-comparisons and -dz.
+	* c-decl.c (c_decode_option): Take -fident and -fno-ident.
+	* c-lex.c (yylex): Whitespace.
+	* cpplib.c (print_help): List -fgenobscured and -fuseobscured.
+	If COMPAT_OPTION_TEXT, keep the misspelled help of
+	-Wtraditional and -Wno-undef.
+
+2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* config/mips/mips.c (mips_align_loops_string)
 	(mips_align_jumps_string, mips_align_funcs_string)
 	(mips_max_skip_loops_string, mips_max_skip_jumps_string)

@@ -280,10 +280,6 @@ extern int flag_volatile;
 
 extern int flag_volatile_global;
 
-/* Nonzero means treat all static variables as volatile.  */
-
-extern int flag_volatile_static;
-
 /* Nonzero allows GCC to violate some IEEE or ANSI rules regarding math
    operations in the interest of optimization.  For example it allows
    GCC to assume arguments to sqrt are nonnegative numbers, allowing
@@ -457,6 +453,11 @@ extern int flag_strict_aliasing;
 extern int flag_edge_lcm;
 extern int flag_edge_lm;
 extern int flag_edge_sm;
+
+/* Options accepted for compatibility; see toplev.c.  */
+extern int flag_peephole2;
+extern int flag_unaligned_struct_hack;
+extern int flag_optimize_comparisons;
 
 /* Emit code to check for stack overflow; also may cause large objects
    to be allocated dynamically.  */
