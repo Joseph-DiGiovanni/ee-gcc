@@ -325,6 +325,11 @@ extern int flag_compiler_id;
 
 extern int flag_devstudio;
 
+/* -fabslineno: messages and line notes give the input file's own name
+   and physical lines.  */
+
+extern int flag_abslineno;
+
 /* -fforce-link-once: one-only sections also with debugging
    information.  */
 

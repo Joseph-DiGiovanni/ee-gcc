@@ -714,6 +714,12 @@ linenum:
   if (c == '\n')
     return c;
 
+  /* -fabslineno: messages and debugging information give the input
+     file's own name and physical lines, so line markers are ignored,
+     valid or not.  */
+  if (flag_abslineno)
+    goto skipline;
+
   /* Something follows the #; read a token.  */
 
   UNGETC (c);

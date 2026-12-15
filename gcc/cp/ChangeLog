@@ -1,5 +1,10 @@
 2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* lex.c (check_newline): With -fabslineno, ignore line markers and
+	#line.
+
+2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* decl2.c (lang_decode_option): Handle -W[no-]missing-enum-case.
 
 2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>

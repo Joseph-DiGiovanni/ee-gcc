@@ -620,6 +620,12 @@ int flag_compiler_id;
 
 int flag_devstudio;
 
+/* -fabslineno: the lexers ignore line markers (`# 1 "a.c"', `#line'),
+   so that every message and line note names the input file itself and
+   its physical lines.  */
+
+int flag_abslineno;
+
 /* -fforce-link-once: one-only sections also with debugging information
    (ee.h's SUPPORTS_ONE_ONLY).  */
 
@@ -905,6 +911,8 @@ lang_independent_options f_options[] =
    "Perform jump threading optimisations"},
   {"devstudio", &flag_devstudio, 1,
    "Produce errors and warnings in devstudio format" },
+  {"abslineno", &flag_abslineno, 1,
+   "Use absolute input file line number in errors and warnings" },
   {"compiler-id", &flag_compiler_id, 1,
    "Add a compiler version ID into the assembly" },
   {"strength-reduce", &flag_strength_reduce, 1,
