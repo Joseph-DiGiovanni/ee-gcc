@@ -1,5 +1,10 @@
 2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* configure.in (ac_exeext): .exe for a Win32 host.
+	* configure: Regenerate.
+
+2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* obstack.c: Do not elide the code under the GNU C library when
 	compiling GCC's copy (IN_GCC) with WIN32_COMPAT.
 

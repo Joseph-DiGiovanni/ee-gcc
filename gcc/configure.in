@@ -303,6 +303,13 @@ fi)
 # Determine the host, build, and target systems
 AC_CANONICAL_SYSTEM
 
+# A compiler for a Win32 host links NAME.exe when asked for NAME: look
+# for conftest.exe after linking a test program.
+case $host in
+  *-*-mingw32* | *-*-cygwin*)
+    ac_exeext=.exe ;;
+esac
+
 # Find the native compiler
 AC_PROG_CC
 

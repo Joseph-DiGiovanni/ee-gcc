@@ -28,6 +28,13 @@ AC_CONFIG_AUX_DIR($libiberty_topdir)
 
 AC_CANONICAL_HOST
 
+# A compiler for a Win32 host links NAME.exe when asked for NAME: look
+# for conftest.exe after linking a test program.
+case $host in
+  *-*-mingw32* | *-*-cygwin*)
+    ac_exeext=.exe ;;
+esac
+
 dnl When we start using automake:
 dnl AM_INIT_AUTOMAKE(libiberty, 1.0)
 

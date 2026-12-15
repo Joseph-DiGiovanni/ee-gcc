@@ -1,5 +1,17 @@
 2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* configure.in (ac_exeext): .exe for a Win32 host.
+	* configure: Regenerate.
+	* build-make (ALL): Set to all.build.
+	* Makefile.in (all.build): Depend on $(GCC_PASSES) instead of
+	xgcc$(exeext).
+	(underscore.c, s-under): Remove.
+	(underscore.o): New rule.
+	(STAGESTUFF): Remove s-under and underscore.c.
+	* underscore.c: New file.
+
+2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* configure.in (mips64r5900el-*-elf*): Set need_64bit_hwint.
 	(NEED_64BIT_HOST_WIDE_INT): Define if need_64bit_hwint is set.
 	* acconfig.h (NEED_64BIT_HOST_WIDE_INT): New.

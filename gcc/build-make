@@ -32,4 +32,4 @@ STMP_FIXPROTO =
 
 # Don't try to compile the things we can't compile or we have made
 # while making gcc with the cross-compiler.
-#ALL = all.build
+ALL = all.build
