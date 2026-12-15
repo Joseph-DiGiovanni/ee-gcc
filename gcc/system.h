@@ -488,6 +488,10 @@ extern FILE *text_freopen PARAMS ((const char *, const char *, FILE *));
 #define fopen(NAME, MODE) text_fopen (NAME, MODE)
 #undef freopen
 #define freopen(NAME, MODE, STREAM) text_freopen (NAME, MODE, STREAM)
+/* perror writes ahead of what stderr holds.  */
+extern void text_perror PARAMS ((const char *));
+#undef perror
+#define perror(S) text_perror (S)
 #endif
 
 #endif /* __GCC_SYSTEM_H__ */

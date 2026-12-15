@@ -31,6 +31,8 @@ Boston, MA 02111-1307, USA.  */
 
 #ifdef HOST_TEXT_IO
 
+static void text_stderr_buffering PARAMS ((FILE *));
+
 /* Per-descriptor state of files opened in text mode.  */
 struct text_fd
 {
@@ -222,13 +224,21 @@ text_fdopen (fd, mode)
      const char *mode;
 {
   cookie_io_functions_t io;
+  FILE *f;
 
   io.read = text_stream_read;
   io.write = text_stream_write;
   io.seek = NULL;
   io.close = text_stream_close;
   set_text_fd (fd);
-  return fopencookie ((void *) (long) fd, mode, io);
+  f = fopencookie ((void *) (long) fd, mode, io);
+  /* A stream that is not a console holds 4096 characters, for
+     compatibility with GNU 2.9-ee-991111b: what the programs write
+     comes out in blocks of that size and at fflush, fclose and exit.
+     (glibc takes the size only with a buffer.)  */
+  if (f != NULL && ! isatty (fd))
+    setvbuf (f, (char *) malloc (4096), _IOFBF, 4096);
+  return f;
 }
 
 /* Open NAME with fopen MODE; in text mode unless MODE says `b'.  */
@@ -303,9 +313,39 @@ text_io_init ()
     stdout = f;
   if ((f = text_fdopen (2, "w")) != NULL)
     {
-      setvbuf (f, NULL, _IONBF, 0);
+      text_stderr_buffering (f);
       stderr = f;
     }
+}
+
+/* perror: `S: MESSAGE' and a CR LF written straight to the standard
+   error, ahead of what stderr holds.  */
+
+void
+text_perror (s)
+     const char *s;
+{
+  const char *msg = strerror (errno);
+  size_t len = (s && *s ? strlen (s) + 2 : 0) + strlen (msg) + 2;
+  char *buf = (char *) alloca (len + 1);
+
+  if (s && *s)
+    sprintf (buf, "%s: %s\r\n", s, msg);
+  else
+    sprintf (buf, "%s\r\n", msg);
+  write (2, buf, strlen (buf));
+}
+
+/* stderr is buffered as the other text streams unless it is a console:
+   what the programs write to it comes out when they exit, after what
+   the programs they ran wrote.  */
+
+static void
+text_stderr_buffering (f)
+     FILE *f;
+{
+  if (isatty (2))
+    setvbuf (f, NULL, _IONBF, 0);
 }
 
 /* Format VALUE into BUF like `%.PRECg' of the Microsoft C library: at

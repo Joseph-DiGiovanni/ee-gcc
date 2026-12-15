@@ -1,5 +1,14 @@
 2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* textmode.c (text_fdopen): Buffer a stream that is not a
+	console in 4096 bytes.
+	(text_stderr_buffering, text_perror): New.
+	(text_io_init): Use text_stderr_buffering.
+	* system.h (text_perror): Declare.
+	(perror): Use it.
+
+2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* textmode.c: New file.
 	* configure.in (--enable-win32-compat): New option.  Define
 	HOST_TEXT_IO.
