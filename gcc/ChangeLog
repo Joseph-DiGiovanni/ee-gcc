@@ -1,5 +1,13 @@
 2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* dbxout.c (dbxout_symbol): Start the stabs of type declarations and
+	tags with a space.
+	(dbxout_symbol_name): Likewise.
+	* config/mips/mips.c (mips_output_filename): Print `#@stabs' with
+	stabs debugging also for gas.
+
+2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* dbxout.c (print_int_cst_octal): Print the high part in full, in
 	as many digits as the low part.
 

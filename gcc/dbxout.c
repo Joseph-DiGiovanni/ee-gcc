@@ -1797,14 +1797,14 @@ dbxout_symbol (decl, local)
 		current_sym_addr = 0;
 		current_sym_nchars = 2 + IDENTIFIER_LENGTH (name);
 
-		fprintf (asmfile, "%s \"%s:T", ASM_STABS_OP,
+		fprintf (asmfile, " %s \"%s:T", ASM_STABS_OP,
 			 IDENTIFIER_POINTER (name));
 		dbxout_type (type, 1, 0);
 		dbxout_finish_symbol (NULL_TREE);
 	      }
 
 	    /* Output typedef name.  */
-	    fprintf (asmfile, "%s \"%s:", ASM_STABS_OP,
+	    fprintf (asmfile, " %s \"%s:", ASM_STABS_OP,
 		     IDENTIFIER_POINTER (DECL_NAME (decl)));
 
 	    /* Short cut way to output a tag also.  */
@@ -1858,7 +1858,7 @@ dbxout_symbol (decl, local)
 	    current_sym_addr = 0;
 	    current_sym_nchars = 2 + IDENTIFIER_LENGTH (name);
 
-	    fprintf (asmfile, "%s \"%s:T", ASM_STABS_OP,
+	    fprintf (asmfile, " %s \"%s:T", ASM_STABS_OP,
 		     IDENTIFIER_POINTER (name));
 	    dbxout_type (type, 1, 0);
 	    dbxout_finish_symbol (NULL_TREE);
@@ -1877,7 +1877,7 @@ dbxout_symbol (decl, local)
 
 	    /* Some debuggers fail when given NULL names, so give this a
 	       harmless name of ` '.  */
-	    fprintf (asmfile, "%s \" :T", ASM_STABS_OP);
+	    fprintf (asmfile, " %s \" :T", ASM_STABS_OP);
 	    dbxout_type (type, 1, 0);
 	    dbxout_finish_symbol (NULL_TREE);
 	  }
@@ -2184,7 +2184,7 @@ dbxout_symbol_name (decl, suffix, letter)
   char *name = IDENTIFIER_POINTER (DECL_ASSEMBLER_NAME (decl));
   if (name == 0)
     name = "(anon)";
-  fprintf (asmfile, "%s \"%s%s:", ASM_STABS_OP, name,
+  fprintf (asmfile, " %s \"%s%s:", ASM_STABS_OP, name,
 	   (suffix ? suffix : ""));
 
   if (letter) putc (letter, asmfile);
