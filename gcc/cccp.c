@@ -1526,10 +1526,7 @@ main (argc, argv)
 	else if (!strcmp (argv[i], "-Wno-error"))
 	  warnings_are_errors = 0;
 	else if (!strcmp (argv[i], "-Wall"))
-	  {
-	    warn_trigraphs = 1;
-	    warn_comments = 1;
-	  }
+	  warn_trigraphs = 1;
 	break;
 
       case 'f':

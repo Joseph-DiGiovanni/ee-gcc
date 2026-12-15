@@ -1,5 +1,9 @@
 2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* cccp.c (main): -Wall does not imply -Wcomment.
+
+2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* cccp.c (main): Accept -undef, and -u as -U.
 
 2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
