@@ -1161,7 +1161,8 @@ parse_float (data)
      tells the desired precision of the binary result
      of decimal-to-binary conversion.  */
 
-  if (fflag)
+  /* -fdefault-single-float: no suffix means `f'.  */
+  if (fflag || flag_default_single_float)
     {
       if (lflag)
 	error ("both `f' and `l' in floating constant");
@@ -1193,6 +1194,8 @@ parse_float (data)
     }
   else
     {
+      if (warn_promote_doubles)
+	warning ("constant promoted to double");
       errno = 0;
       if (args->base == 16)
 	args->value = REAL_VALUE_HTOF (copy, TYPE_MODE (args->type));

@@ -3205,7 +3205,8 @@ parse_float (data)
      tells the desired precision of the binary result
      of decimal-to-binary conversion.  */
   
-  if (fflag)
+  /* -fdefault-single-float: no suffix means `f'.  */
+  if (fflag || flag_default_single_float)
     {
       if (lflag)
 	error ("both `f' and `l' in floating constant");
@@ -3227,6 +3228,8 @@ parse_float (data)
     }
   else
     {
+      if (warn_promote_doubles)
+	warning ("constant promoted to double");
       args->value = REAL_VALUE_ATOF (copy, TYPE_MODE (args->type));
       if (REAL_VALUE_ISINF (args->value) && pedantic)
 	warning ("floating point number exceeds range of `double'");

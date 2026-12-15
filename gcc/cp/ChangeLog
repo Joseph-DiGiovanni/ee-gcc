@@ -1,5 +1,11 @@
 2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* decl2.c (lang_decode_option): Handle -Wpromote-doubles.
+	* lex.c (parse_float): With -fdefault-single-float, a constant
+	without a suffix is a float.  Handle -Wpromote-doubles.
+
+2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* decl.c (init_decl_processing): With -fbyte-bool, bool has the
 	size of a char.
 

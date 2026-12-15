@@ -726,6 +726,8 @@ lang_decode_option (argc, argv)
 
       if (!strcmp (p, "implicit"))
 	warn_implicit = setting;
+      else if (!strcmp (p, "promote-doubles"))
+	warn_promote_doubles = setting;
       else if (!strcmp (p, "long-long"))
 	warn_long_long = setting;
       else if (!strcmp (p, "return-type"))

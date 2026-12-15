@@ -137,6 +137,10 @@ extern unsigned larger_than_size;
 
 extern int warn_aggregate_return;
 
+/* -Wpromote-doubles.  */
+
+extern int warn_promote_doubles;
+
 /* Nonzero if generating code to do profiling.  */
 
 extern int profile_flag;
@@ -287,6 +291,10 @@ extern int flag_volatile_static;
 /* -fbyte-bool.  */
 
 extern int flag_byte_bool;
+
+/* -fdefault-single-float.  */
+
+extern int flag_default_single_float;
 
 /* Nonzero allows GCC to violate some IEEE or ANSI rules regarding math
    operations in the interest of optimization.  For example it allows
