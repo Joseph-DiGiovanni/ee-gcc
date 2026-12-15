@@ -1,5 +1,10 @@
 2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* config/mips/mips.c (mips_expand_prologue): Start with a deleted
+	note.
+
+2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* config/mips/mips.md (can_delay): New attribute: no for fdiv and
 	fsqrt.
 	(define_delay): Use it.

@@ -6559,6 +6559,12 @@ mips_expand_prologue ()
   CUMULATIVE_ARGS args_so_far;
   rtx reg_18_save = NULL_RTX;
 
+  /* Every prologue starts with a deleted note.  Being part of the
+     prologue's insns, it also keeps reposition_prologue_and_epilogue_notes
+     from moving NOTE_INSN_PROLOGUE_END back after the last prologue insn
+     once scheduling has moved it.  */
+  emit_note (NULL_PTR, NOTE_INSN_DELETED);
+
   /* If struct value address is treated as the first argument, make it so.  */
   if (aggregate_value_p (DECL_RESULT (fndecl))
       && ! current_function_returns_pcc_struct
