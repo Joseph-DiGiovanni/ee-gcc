@@ -201,3 +201,10 @@ Boston, MA 02111-1307, USA.  */
 /* range_binop takes two unbounded range ends as never equal, for
    compatibility with GNU 2.9-ee-991111b and 2.9-ee-991111-01.  */
 #define RANGE_ENDS_NEVER_EQUAL
+
+/* -fpack-struct makes what pointers point to unaligned too, and an
+   unaligned load into a hard register is given that register as the
+   target of extract_bit_field (which loses a float), for compatibility
+   with GNU 2.9-ee-991111b and 2.9-ee-991111-01.  */
+#define PACK_STRUCT_POINTERS_UNALIGNED 1
+#define UNALIGNED_LOAD_INTO_HARD_REG

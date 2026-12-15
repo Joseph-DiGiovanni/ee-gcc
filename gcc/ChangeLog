@@ -1,5 +1,26 @@
 2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* rtl.h (MEM_UNALIGNED_P): New.
+	(MEM_COPY_ATTRIBUTES): Copy it.
+	* expr.c (PACK_STRUCT_POINTERS_UNALIGNED): New, default 0.
+	(emit_move_insn_1): Move a MEM_UNALIGNED_P MEM as an unaligned
+	bit field, word by word if it is wider than a word, a complex
+	value of a word or less part by part.  Load into a pseudo for a
+	hard register unless UNALIGNED_LOAD_INTO_HARD_REG is defined.
+	(emit_block_move): Use byte alignment for a MEM_UNALIGNED_P MEM.
+	(expand_expr, case INDIRECT_REF): Set MEM_UNALIGNED_P with
+	-funaligned-pointers, or -fpack-struct if
+	PACK_STRUCT_POINTERS_UNALIGNED.
+	(expand_expr, case COMPONENT_REF): Keep it for EXPAND_SUM.
+	* flags.h (flag_unaligned_pointers): Declare.
+	* toplev.c (flag_unaligned_pointers): New.
+	(f_options): Add unaligned-pointers.
+	* config/mips/r5900.h (PACK_STRUCT_POINTERS_UNALIGNED)
+	(UNALIGNED_LOAD_INTO_HARD_REG): Define.
+	* invoke.texi: Document -funaligned-pointers.
+
+2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* c-lex.c (init_parse): Exit with FATAL_EXIT_CODE instead of
 	aborting when cpp_start_read fails.
 

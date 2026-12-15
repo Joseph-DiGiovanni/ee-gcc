@@ -6088,6 +6088,11 @@ a register in which function values may be returned.
 This flag does not have a negative form, because it specifies a
 three-way choice.
 
+@item -funaligned-pointers
+Assume that any pointer may point to data that is not aligned for its
+type: load and store what it points to with the unaligned load and
+store instructions.
+
 @item -fpack-struct
 Pack all structure members together without holes.  Usually you would
 not want to use this option, since it makes the code suboptimal, and

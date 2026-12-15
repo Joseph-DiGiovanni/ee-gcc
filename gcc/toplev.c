@@ -592,6 +592,11 @@ int flag_peephole2;
 int flag_unaligned_struct_hack;
 int flag_optimize_comparisons;
 
+/* Nonzero means data reached through a pointer may be unaligned: load
+   and store it a byte at a time (-funaligned-pointers).  */
+
+int flag_unaligned_pointers;
+
 /* -offset-info FILE: the members of each named structure the C front end
    lays out, written to FILE as `.equ TAG_MEMBER,OFFSET'.  */
 
@@ -974,6 +979,8 @@ lang_independent_options f_options[] =
    "Output GNU ld formatted global initialisers"},
   {"unaligned-struct-hack", &flag_unaligned_struct_hack, 1,
    "Assume structure fields may be unaligned" },
+  {"unaligned-pointers", &flag_unaligned_pointers, 1,
+   "Assume all pointers might be unaligned" },
   {"regmove", &flag_regmove, 1,
    "Enables a register move optimisation"},
   {"optimize-register-move", &flag_regmove, 1,
