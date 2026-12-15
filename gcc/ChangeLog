@@ -1,5 +1,20 @@
 2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* config/mips/mips.h (PROCESSOR_R5400, MASK_MIPS5400)
+	(TARGET_MIPS5400): New.
+	(TARGET_SWITCHES): Add -m5400.
+	* config/mips/mips.c (override_options): Accept -mcpu=r5400.
+	* config/mips/mips.md (cpu): Add r5400.
+	(memory, imuldiv, adder, mult, divide): Handle the r5400.
+	(alu_5400): New function unit.
+	(*muls_r5400, *msac_r5400, *muls_r5400_di, *msac_r5400_di)
+	(xmulsi3_highpart_5400, *xmulsi3_neg_highpart_5400, rotrsi3)
+	(rotrdi3): New patterns.
+	(*mul_acc_si, *mul_acc_64bit_di): Handle -m5400.
+	* invoke.texi: Document -m5400.
+
+2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* gcc.c (DIR_UP, IS_DIR_SEPARATOR, STANDARD_BINDIR_PREFIX)
 	(standard_bindir_prefix): New.
 	(split_directories, free_split_directories)

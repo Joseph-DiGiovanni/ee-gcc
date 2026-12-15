@@ -69,6 +69,7 @@ enum processor_type {
   PROCESSOR_R4600,
   PROCESSOR_R4650,
   PROCESSOR_R5000,
+  PROCESSOR_R5400,
   PROCESSOR_R8000,
   PROCESSOR_R5900
 };
@@ -341,6 +342,7 @@ extern void		mips_select_section ();
 #define MASK_4300_MUL_FIX 0x00080000    /* Work-around early Vr4300 CPU bug */
 #define MASK_MIPS3900	0x00100000	/* like -mips1 only 3900 */
 #define MASK_MIPS5900	0x00200000	/* like -mips3 only 5900 */
+#define MASK_MIPS5400	0x00400000	/* VR5400 multiply and rotate insns */
 #define MASK_MIPS16	0x01000000	/* Generate mips16 code */
 #define MASK_NO_CHECK_ZERO_DIV 0x04000000	/* divide by zero checking */
 #define MASK_CHECK_RANGE_DIV 0x08000000	/* divide result range checking */
@@ -374,6 +376,9 @@ extern void		mips_select_section ();
 
 /* generate mips 5900 insns */
 #define TARGET_MIPS5900         (target_flags & MASK_MIPS5900)
+
+/* generate VR5400 insns */
+#define TARGET_MIPS5400         (target_flags & MASK_MIPS5400)
 
 					/* Mips vs. GNU assembler */
 #define TARGET_GAS		(target_flags & MASK_GAS)
@@ -506,6 +511,7 @@ extern void		mips_select_section ();
   {"4650",		  MASK_MAD | MASK_SINGLE_FLOAT},		\
   {"3900",		  MASK_MIPS3900},                               \
   {"5900",		  MASK_MIPS5900 | MASK_SINGLE_FLOAT},		\
+  {"5400",		  MASK_MIPS5400},				\
   {"check-zero-division",-MASK_NO_CHECK_ZERO_DIV},			\
   {"no-check-zero-division", MASK_NO_CHECK_ZERO_DIV},			\
   {"check-range-division",MASK_CHECK_RANGE_DIV},			\

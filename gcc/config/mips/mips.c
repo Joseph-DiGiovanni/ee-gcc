@@ -4399,6 +4399,8 @@ override_options ()
 	case '5':
 	  if (!strcmp (p, "5000") || !strcmp (p, "5k") || !strcmp (p, "5K"))
 	    mips_cpu = PROCESSOR_R5000;
+	  else if (!strcmp (p, "5400"))
+	    mips_cpu = PROCESSOR_R5400;
 	  else if (!strcmp (p, "5900"))
 	    mips_cpu = PROCESSOR_R5900;
 	  break;
@@ -4422,7 +4424,8 @@ override_options ()
       if (seen_v
 	  && mips_cpu != PROCESSOR_R4300
 	  && mips_cpu != PROCESSOR_R4100
-	  && mips_cpu != PROCESSOR_R5000)
+	  && mips_cpu != PROCESSOR_R5000
+	  && mips_cpu != PROCESSOR_R5400)
 	mips_cpu = PROCESSOR_DEFAULT;
 
       if (mips_cpu == PROCESSOR_DEFAULT)

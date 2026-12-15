@@ -4942,6 +4942,10 @@ double precision operations.  This is the default.
 Permit use of the @samp{mad}, @samp{madu} and @samp{mul} instructions,
 as on the @samp{r4650} chip.
 
+@item -m5400
+Use the multiply-accumulate, rotate and other instructions of the
+VR5400.  @samp{-mcpu=r5400} schedules for it.
+
 @item -m4650
 Turns on @samp{-msingle-float}, @samp{-mmad}, and, at least for now,
 @samp{-mcpu=r4650}.

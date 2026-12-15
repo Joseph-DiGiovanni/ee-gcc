@@ -82,7 +82,7 @@
 
 ;; ??? Fix everything that tests this attribute.
 (define_attr "cpu"
-  "default,r3000,r3900,r6000,r4000,r4100,r4300,r4600,r4650,r5000,r8000,r5900"
+  "default,r3000,r3900,r6000,r4000,r4100,r4300,r4600,r4650,r5000,r5400,r8000,r5900"
   (const (symbol_ref "mips_cpu_attr")))
 
 ;; Does the instruction have a mandatory delay slot?
@@ -153,12 +153,12 @@
 
 (define_function_unit "memory" 1 0
   (and (eq_attr "type" "load")
-       (eq_attr "cpu" "!r3000,r3900,r4600,r4650,r4100,r4300,r5000,r5900"))
+       (eq_attr "cpu" "!r3000,r3900,r4600,r4650,r4100,r4300,r5000,r5900,r5400"))
   3 0)
 
 (define_function_unit "memory" 1 0
   (and (eq_attr "type" "load")
-       (eq_attr "cpu" "r3000,r3900,r4600,r4650,r4100,r4300,r5000,r5900"))
+       (eq_attr "cpu" "r3000,r3900,r4600,r4650,r4100,r4300,r5000,r5400,r5900"))
   2 0)
 
 (define_function_unit "memory"   1 0
@@ -173,7 +173,7 @@
 
 (define_function_unit "imuldiv"  1 0
   (and (eq_attr "type" "imul")
-       (eq_attr "cpu" "!r3000,r3900,r4000,r4600,r4650,r4100,r4300,r5000,r5900"))
+       (eq_attr "cpu" "!r3000,r3900,r4000,r4600,r4650,r4100,r4300,r5000,r5900,r5400"))
   17 17)
 
 ;; On them mips16, we want to stronly discourage a mult from appearing
@@ -227,7 +227,7 @@
 
 (define_function_unit "imuldiv"  1 0
   (and (eq_attr "type" "idiv")
-       (eq_attr "cpu" "!r3000,r3900,r4000,r4600,r4650,r4100,r4300,r5000,r5900"))
+       (eq_attr "cpu" "!r3000,r3900,r4000,r4600,r4650,r4100,r4300,r5000,r5900,r5400"))
   38 38)
 
 (define_function_unit "imuldiv"  1 0
@@ -284,7 +284,7 @@
 ;; instructions to be processed in the "imuldiv" unit.
 
 (define_function_unit "adder" 1 1
-  (and (eq_attr "type" "fcmp") (eq_attr "cpu" "!r3000,r3900,r6000,r4300,r5000,r5900"))
+  (and (eq_attr "type" "fcmp") (eq_attr "cpu" "!r3000,r3900,r6000,r4300,r5000,r5900,r5400"))
   3 0)
 
 (define_function_unit "adder" 1 1
@@ -296,7 +296,7 @@
   1 0)
 
 (define_function_unit "adder" 1 1
-  (and (eq_attr "type" "fadd") (eq_attr "cpu" "!r3000,r3900,r6000,r4300,r5900"))
+  (and (eq_attr "type" "fadd") (eq_attr "cpu" "!r3000,r3900,r6000,r4300,r5900,r5400"))
   4 0)
 
 (define_function_unit "adder" 1 1
@@ -309,7 +309,7 @@
 
 (define_function_unit "adder" 1 1
   (and (eq_attr "type" "fabs,fneg")
-       (eq_attr "cpu" "!r3000,r3900,r4600,r4650,r4300,r5000,r5900"))
+       (eq_attr "cpu" "!r3000,r3900,r4600,r4650,r4300,r5000,r5900,r5400"))
   2 0)
 
 (define_function_unit "adder" 1 1
@@ -319,7 +319,7 @@
 (define_function_unit "mult" 1 1
   (and (eq_attr "type" "fmul")
        (and (eq_attr "mode" "SF")
-	    (eq_attr "cpu" "!r3000,r3900,r6000,r4600,r4650,r4300,r5000,r5900")))
+	    (eq_attr "cpu" "!r3000,r3900,r6000,r4600,r4650,r4300,r5000,r5900,r5400")))
   7 0)
 
 (define_function_unit "mult" 1 1
@@ -339,7 +339,7 @@
 
 (define_function_unit "mult" 1 1
   (and (eq_attr "type" "fmul")
-       (and (eq_attr "mode" "DF") (eq_attr "cpu" "!r3000,r3900,r6000,r4300,r5000")))
+       (and (eq_attr "mode" "DF") (eq_attr "cpu" "!r3000,r3900,r6000,r4300,r5000,r5400")))
   8 0)
 
 (define_function_unit "mult" 1 1
@@ -355,7 +355,7 @@
 (define_function_unit "divide" 1 1
   (and (eq_attr "type" "fdiv")
        (and (eq_attr "mode" "SF")
-	    (eq_attr "cpu" "!r3000,r3900,r6000,r4600,r4650,r4300,r5000,r5900")))
+	    (eq_attr "cpu" "!r3000,r3900,r6000,r4600,r4650,r4300,r5000,r5900,r5400")))
   23 0)
 
 (define_function_unit "divide" 1 1
@@ -381,7 +381,7 @@
 (define_function_unit "divide" 1 1
   (and (eq_attr "type" "fdiv")
        (and (eq_attr "mode" "DF")
-	    (eq_attr "cpu" "!r3000,r3900,r6000,r4600,r4650,r4300")))
+	    (eq_attr "cpu" "!r3000,r3900,r6000,r4600,r4650,r4300,r5400")))
   36 0)
 
 (define_function_unit "divide" 1 1
@@ -402,7 +402,7 @@
 ;;; ??? Is this number right?
 (define_function_unit "divide" 1 1
   (and (eq_attr "type" "fsqrt")
-       (and (eq_attr "mode" "SF") (eq_attr "cpu" "!r4600,r4650,r4300,r5000,r5900")))
+       (and (eq_attr "mode" "SF") (eq_attr "cpu" "!r4600,r4650,r4300,r5000,r5900,r5400")))
   54 0)
 
 (define_function_unit "divide" 1 1
@@ -418,7 +418,7 @@
 ;;; ??? Is this number right?
 (define_function_unit "divide" 1 1
   (and (eq_attr "type" "fsqrt")
-       (and (eq_attr "mode" "DF") (eq_attr "cpu" "!r4600,r4650,r4300,r5000")))
+       (and (eq_attr "mode" "DF") (eq_attr "cpu" "!r4600,r4650,r4300,r5000,r5400")))
   112 0)
 
 (define_function_unit "divide" 1 1
@@ -458,6 +458,64 @@
        (and (eq_attr "mode" "DF") (eq_attr "cpu" "r4300")))
   58 58)
 
+
+(define_function_unit "imuldiv" 1 0
+  (and (eq_attr "type" "imul") (eq_attr "cpu" "r5400"))
+  3 1)
+
+(define_function_unit "imuldiv" 1 0
+  (and (eq_attr "type" "idiv") (eq_attr "cpu" "r5400"))
+  34 34)
+
+;; The VR5400 issues two instructions a cycle to two pipelines, each of
+;; which takes integer and floating-point operations alike.
+
+(define_function_unit "alu_5400" 2 0
+  (and (eq_attr "type" "move,arith,darith,icmp,nop")
+       (eq_attr "cpu" "r5400"))
+  1 0)
+
+(define_function_unit "alu_5400" 2 0
+  (and (eq_attr "type" "fabs,fneg,fcmp") (eq_attr "cpu" "r5400"))
+  2 1)
+
+(define_function_unit "alu_5400" 2 0
+  (and (eq_attr "type" "fadd") (eq_attr "cpu" "r5400"))
+  4 3)
+
+(define_function_unit "alu_5400" 2 0
+  (and (eq_attr "type" "fmul")
+       (and (eq_attr "mode" "SF") (eq_attr "cpu" "r5400")))
+  5 4)
+
+(define_function_unit "alu_5400" 2 0
+  (and (eq_attr "type" "fmul")
+       (and (eq_attr "mode" "DF") (eq_attr "cpu" "r5400")))
+  6 5)
+
+(define_function_unit "alu_5400" 2 0
+  (and (eq_attr "type" "fmadd")
+       (and (eq_attr "mode" "SF") (eq_attr "cpu" "r5400")))
+  9 8)
+
+(define_function_unit "alu_5400" 2 0
+  (and (eq_attr "type" "fmadd")
+       (and (eq_attr "mode" "DF") (eq_attr "cpu" "r5400")))
+  10 9)
+
+(define_function_unit "alu_5400" 2 0
+  (and (eq_attr "type" "fcvt") (eq_attr "cpu" "r5400"))
+  6 5)
+
+(define_function_unit "alu_5400" 2 0
+  (and (eq_attr "type" "fdiv,fsqrt")
+       (and (eq_attr "mode" "SF") (eq_attr "cpu" "r5400")))
+  31 30)
+
+(define_function_unit "alu_5400" 2 0
+  (and (eq_attr "type" "fdiv,fsqrt")
+       (and (eq_attr "mode" "DF") (eq_attr "cpu" "r5400")))
+  59 58)
 
 ;; The R5900 issues two instructions a cycle: two integer pipelines (alu),
 ;; one load/store pipeline, two multiply/divide units (the second one is
@@ -1831,14 +1889,17 @@
    (clobber (match_scratch:SI 4 "=h,h,h"))
    (clobber (match_scratch:SI 5 "=X,3,l"))
    (clobber (match_scratch:SI 6 "=a,a,a"))
-   (clobber (match_scratch:SI 7 "=X,X,d"))]
-  "TARGET_MIPS3900
+   (clobber (match_scratch:SI 7 "=d,d,d"))]
+  "(TARGET_MIPS3900 || TARGET_MIPS5400)
    && !TARGET_MIPS16"
   "*
 {
   static const char *const madd[] = { \"madd\\t%1,%2\", \"madd\\t%0,%1,%2\" };
+  static const char *const macc[] = { \"macc\\t$0,%1,%2\", \"macc\\t%0,%1,%2\" };
   if (which_alternative == 2)
     return \"#\";
+  if (TARGET_MIPS5400)
+    return macc[which_alternative];
   return madd[which_alternative];
 }"
   [(set_attr "type"	"imul,imul,multi")
@@ -1864,6 +1925,86 @@
    (set (match_dup 0) (plus:SI (match_dup 7) (match_dup 3)))]
   "")
 
+;; Split a multiply-accumulate into LO whose addend did not get LO.
+(define_split
+  [(set (match_operand:SI 0 "register_operand" "")
+	(plus:SI (mult:SI (match_operand:SI 1 "register_operand" "")
+			  (match_operand:SI 2 "register_operand" ""))
+		 (match_operand:SI 3 "register_operand" "")))
+   (clobber (match_scratch:SI 4 ""))
+   (clobber (match_scratch:SI 5 ""))
+   (clobber (match_scratch:SI 6 ""))
+   (clobber (match_scratch:SI 7 ""))]
+  "reload_completed && true_regnum (operands[0]) == LO_REGNUM
+   && GP_REG_P (true_regnum (operands[3]))"
+  [(set (match_dup 0) (match_dup 3))
+   (parallel [(set (match_dup 0)
+		   (plus:SI (mult:SI (match_dup 1) (match_dup 2))
+			    (match_dup 0)))
+	      (clobber (match_dup 4))
+	      (clobber (match_dup 5))
+	      (clobber (match_dup 6))
+	      (clobber (match_dup 7))])]
+  "")
+
+;; Likewise for a multiply-subtract.
+(define_split
+  [(set (match_operand:SI 0 "register_operand" "")
+	(minus:SI (match_operand:SI 1 "register_operand" "")
+		  (mult:SI (match_operand:SI 2 "register_operand" "")
+			   (match_operand:SI 3 "register_operand" ""))))
+   (clobber (match_scratch:SI 4 ""))
+   (clobber (match_scratch:SI 5 ""))
+   (clobber (match_scratch:SI 6 ""))
+   (clobber (match_scratch:SI 7 ""))]
+  "reload_completed && true_regnum (operands[0]) == LO_REGNUM
+   && GP_REG_P (true_regnum (operands[1]))"
+  [(set (match_dup 0) (match_dup 1))
+   (parallel [(set (match_dup 0)
+		   (minus:SI (match_dup 0)
+			     (mult:SI (match_dup 2) (match_dup 3))))
+	      (clobber (match_dup 4))
+	      (clobber (match_dup 5))
+	      (clobber (match_dup 6))
+	      (clobber (match_dup 7))])]
+  "")
+
+;; The VR5400 multiplies and negates, and multiplies and subtracts from
+;; LO, giving the result in LO or a general register.
+(define_insn "*muls_r5400"
+  [(set (match_operand:SI 0 "register_operand" "=l,d")
+	(neg:SI (mult:SI (match_operand:SI 1 "register_operand" "d,d")
+			 (match_operand:SI 2 "register_operand" "d,d"))))
+   (clobber (match_scratch:SI 3 "=h,h"))
+   (clobber (match_scratch:SI 4 "=a,a"))
+   (clobber (match_scratch:SI 5 "=X,l"))]
+  "TARGET_MIPS5400"
+  "@
+   muls\\t$0,%1,%2
+   muls\\t%0,%1,%2"
+  [(set_attr "type"	"imul")
+   (set_attr "mode"	"SI")
+   (set_attr "length"	"1")])
+
+(define_insn "*msac_r5400"
+  [(set (match_operand:SI 0 "register_operand" "=l,*d,*d")
+	(minus:SI (match_operand:SI 1 "register_operand" "0,l,*d")
+		  (mult:SI (match_operand:SI 2 "register_operand" "d,d,d")
+			   (match_operand:SI 3 "register_operand" "d,d,d"))))
+   (clobber (match_scratch:SI 4 "=h,h,h"))
+   (clobber (match_scratch:SI 5 "=X,1,l"))
+   (clobber (match_scratch:SI 6 "=a,a,a"))
+   (clobber (match_scratch:SI 7 "=X,X,d"))]
+  "TARGET_MIPS5400"
+  "@
+   msac\\t$0,%2,%3
+   msac\\t%0,%2,%3
+   #"
+  [(set_attr "type"	"imul,imul,multi")
+   (set_attr "mode"	"SI")
+   (set_attr "length"	"1,1,2")])
+
+;; Split the above insn if we failed to get LO allocated.
 (define_split
   [(set (match_operand:SI 0 "register_operand" "")
 	(minus:SI (match_operand:SI 1 "register_operand" "")
@@ -2060,6 +2201,50 @@
    (set_attr "mode"	"SI")
    (set_attr "length"	"1")])
 
+;; The VR5400's widening multiply-negate and multiply-subtract, in the
+;; accumulator.
+(define_insn "*muls_r5400_di"
+  [(set (match_operand:DI 0 "register_operand" "=a")
+	(neg:DI
+	 (mult:DI (match_operator:DI 3 "extend_operator"
+				     [(match_operand:SI 1 "register_operand" "d")])
+		  (match_operator:DI 4 "extend_operator"
+				     [(match_operand:SI 2 "register_operand" "d")]))))
+   (clobber (match_scratch:SI 5 "=h"))
+   (clobber (match_scratch:SI 6 "=l"))]
+  "TARGET_64BIT && TARGET_MIPS5400
+   && GET_CODE (operands[3]) == GET_CODE (operands[4])"
+  "*
+{
+  if (GET_CODE (operands[3]) == SIGN_EXTEND)
+    return \"muls\\t$0,%1,%2\";
+  return \"mulsu\\t$0,%1,%2\";
+}"
+  [(set_attr "type"	"imul")
+   (set_attr "mode"	"SI")
+   (set_attr "length"	"1")])
+
+(define_insn "*msac_r5400_di"
+  [(set (match_operand:DI 0 "register_operand" "=a")
+	(minus:DI (match_operand:DI 3 "register_operand" "0")
+		  (mult:DI (match_operator:DI 4 "extend_operator"
+					      [(match_operand:SI 1 "register_operand" "d")])
+			   (match_operator:DI 5 "extend_operator"
+					      [(match_operand:SI 2 "register_operand" "d")]))))
+   (clobber (match_scratch:SI 6 "=h"))
+   (clobber (match_scratch:SI 7 "=l"))]
+  "TARGET_64BIT && TARGET_MIPS5400
+   && GET_CODE (operands[4]) == GET_CODE (operands[5])"
+  "*
+{
+  if (GET_CODE (operands[4]) == SIGN_EXTEND)
+    return \"msac\\t$0,%1,%2\";
+  return \"msacu\\t$0,%1,%2\";
+}"
+  [(set_attr "type"	"imul")
+   (set_attr "mode"	"SI")
+   (set_attr "length"	"1")])
+
 ;; _highpart patterns
 (define_expand "smulsi3_highpart"
   [(set (match_operand:SI 0 "register_operand" "=h")
@@ -2154,6 +2339,61 @@
    (set_attr "mode"	"SI")
    (set_attr "length"	"1")])
 
+;; The VR5400 gives the high part of a product, or of its negation, in a
+;; general register.
+(define_insn "xmulsi3_highpart_5400"
+  [(set (match_operand:SI 0 "register_operand" "=h,d")
+	(truncate:SI
+	 (match_operator:DI 5 "highpart_shift_operator"
+			    [(mult:DI (match_operator:DI 3 "extend_operator"
+							 [(match_operand:SI 1 "register_operand" "d,d")])
+				      (match_operator:DI 4 "extend_operator"
+							 [(match_operand:SI 2 "register_operand" "d,d")]))
+			     (const_int 32)])))
+   (clobber (match_scratch:SI 6 "=l,l"))
+   (clobber (match_scratch:SI 7 "=a,a"))
+   (clobber (match_scratch:SI 8 "=X,h"))]
+  "TARGET_64BIT && TARGET_MIPS5400
+   && GET_CODE (operands[3]) == GET_CODE (operands[4])"
+  "*
+{
+  static const char *const sign[] = { \"mult\\t%1,%2\", \"mulhi\\t%0,%1,%2\" };
+  static const char *const zero[] = { \"multu\\t%1,%2\", \"mulhiu\\t%0,%1,%2\" };
+  if (GET_CODE (operands[3]) == SIGN_EXTEND)
+    return sign[which_alternative];
+  return zero[which_alternative];
+}"
+  [(set_attr "type"	"imul")
+   (set_attr "mode"	"SI")
+   (set_attr "length"	"1")])
+
+(define_insn "*xmulsi3_neg_highpart_5400"
+  [(set (match_operand:SI 0 "register_operand" "=h,d")
+	(truncate:SI
+	 (match_operator:DI 5 "highpart_shift_operator"
+			    [(neg:DI
+			      (mult:DI (match_operator:DI 3 "extend_operator"
+							  [(match_operand:SI 1 "register_operand" "d,d")])
+				       (match_operator:DI 4 "extend_operator"
+							  [(match_operand:SI 2 "register_operand" "d,d")])))
+			     (const_int 32)])))
+   (clobber (match_scratch:SI 6 "=l,l"))
+   (clobber (match_scratch:SI 7 "=a,a"))
+   (clobber (match_scratch:SI 8 "=X,h"))]
+  "TARGET_64BIT && TARGET_MIPS5400
+   && GET_CODE (operands[3]) == GET_CODE (operands[4])"
+  "*
+{
+  static const char *const sign[] = { \"mulshi\\t$0,%1,%2\", \"mulshi\\t%0,%1,%2\" };
+  static const char *const zero[] = { \"mulshiu\\t$0,%1,%2\", \"mulshiu\\t%0,%1,%2\" };
+  if (GET_CODE (operands[3]) == SIGN_EXTEND)
+    return sign[which_alternative];
+  return zero[which_alternative];
+}"
+  [(set_attr "type"	"imul")
+   (set_attr "mode"	"SI")
+   (set_attr "length"	"1")])
+
 (define_insn "smuldi3_highpart"
   [(set (match_operand:DI 0 "register_operand" "=h")
 	(truncate:DI
@@ -2229,15 +2469,16 @@
 		 (match_dup 0)))
    (clobber (match_scratch:SI 5 "=h"))
    (clobber (match_scratch:SI 6 "=l"))]
-  "TARGET_MAD
+  "(TARGET_MAD || TARGET_MIPS5400)
    && TARGET_64BIT
    && GET_CODE (operands[3]) == GET_CODE (operands[4])"
   "*
 {
-  if (GET_CODE (operands[3]) == SIGN_EXTEND)
-    return \"mad\\t%1,%2\";
-  else
-    return \"madu\\t%1,%2\";
+  if (TARGET_MAD)
+    return (GET_CODE (operands[3]) == SIGN_EXTEND
+	    ? \"mad\\t%1,%2\" : \"madu\\t%1,%2\");
+  return (GET_CODE (operands[3]) == SIGN_EXTEND
+	  ? \"macc\\t$0,%1,%2\" : \"maccu\\t$0,%1,%2\");
 }"
   [(set_attr "type"	"imul")
    (set_attr "mode"	"SI")
@@ -7691,6 +7932,38 @@ move\\t%0,%z4\\n\\
     operands[2] = GEN_INT (INTVAL (operands[2]) & 0x3f);
 
   return \"dsrl\\t%0,%1,%2\";
+}"
+  [(set_attr "type"	"arith")
+   (set_attr "mode"	"DI")
+   (set_attr "length"	"1")])
+
+;; The VR5400 rotates right by a constant (ror; dror, which the assembler
+;; makes dror32 for 32 to 63 bits) or by a register (rorv, drorv).
+(define_insn "rotrsi3"
+  [(set (match_operand:SI 0 "register_operand" "=d")
+	(rotatert:SI (match_operand:SI 1 "register_operand" "d")
+		     (match_operand:SI 2 "arith_operand" "dn")))]
+  "TARGET_MIPS5400"
+  "*
+{
+  if (GET_CODE (operands[2]) != CONST_INT)
+    return \"rorv\\t%0,%1,%2\";
+  return \"ror\\t%0,%1,%2\";
+}"
+  [(set_attr "type"	"arith")
+   (set_attr "mode"	"SI")
+   (set_attr "length"	"1")])
+
+(define_insn "rotrdi3"
+  [(set (match_operand:DI 0 "register_operand" "=d")
+	(rotatert:DI (match_operand:DI 1 "se_register_operand" "d")
+		     (match_operand:SI 2 "arith_operand" "dn")))]
+  "TARGET_64BIT && TARGET_MIPS5400"
+  "*
+{
+  if (GET_CODE (operands[2]) != CONST_INT)
+    return \"drorv\\t%0,%1,%2\";
+  return \"dror\\t%0,%1,%2\";
 }"
   [(set_attr "type"	"arith")
    (set_attr "mode"	"DI")
