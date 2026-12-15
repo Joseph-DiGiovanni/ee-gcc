@@ -1,5 +1,14 @@
 2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* version.c (version_string): 2.95.3 SN BUILD 1.14 for Playstation2.
+	* toplev.c (print_version): Always say "compiled by CC".
+	* cccp.c (cpp_version_string): New variable, the preprocessor's own
+	version.
+	(main, special_symbol, initialize_builtins): Use it instead of
+	version_string.
+
+2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* config/mips/ee.h (TARGET_VERSION): Define as nothing.
 	(INCLUDE_DEFAULTS): Define.
 

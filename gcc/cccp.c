@@ -113,7 +113,10 @@ static int hack_vms_include_specification ();
 
 /* External declarations.  */
 
-extern char *version_string;
+/* The preprocessor was released with a version of its own, not that of
+   version.c.  */
+static char *cpp_version_string
+  = "2.95.3 SN BUILD v2.05 for Sony Playstation 2";
 HOST_WIDEST_INT parse_escape PROTO((char **, HOST_WIDEST_INT));
 HOST_WIDEST_INT parse_c_expression PROTO((char *, int));
 
@@ -1616,7 +1619,7 @@ main (argc, argv)
 	break;
 
       case 'v':
-	notice ("GNU CPP version %s", version_string);
+	notice ("GNU CPP version %s", cpp_version_string);
 #ifdef TARGET_VERSION
 	TARGET_VERSION;
 #endif
@@ -4177,8 +4180,8 @@ special_symbol (hp, op)
     break;
 
   case T_VERSION:
-    buf = (char *) alloca (3 + strlen (version_string));
-    sprintf (buf, "\"%s\"", version_string);
+    buf = (char *) alloca (3 + strlen (cpp_version_string));
+    sprintf (buf, "\"%s\"", cpp_version_string);
     break;
 
 #ifndef NO_BUILTIN_SIZE_TYPE
@@ -10146,7 +10149,7 @@ initialize_builtins (inp, outp)
       pass_thru_directive (udirective, &udirective[strlen (directive)],
 			   outp, dp);
 
-      sprintf (directive, " __VERSION__ \"%s\"\n", version_string);
+      sprintf (directive, " __VERSION__ \"%s\"\n", cpp_version_string);
       output_line_directive (inp, outp, 0, same_file);
       pass_thru_directive (udirective, &udirective[strlen (directive)],
 			   outp, dp);

@@ -5629,17 +5629,11 @@ print_version (file, indent)
      FILE *file;
      const char *indent;
 {
-#ifndef __VERSION__
-#define __VERSION__ "[?]"
-#endif
-  fnotice (file,
-#ifdef __GNUC__
-	   "%s%s%s version %s (%s) compiled by GNU C version %s.\n"
-#else
-	   "%s%s%s version %s (%s) compiled by CC.\n"
-#endif
-	   , indent, *indent != 0 ? " " : "",
-	   language_string, version_string, TARGET_NAME, __VERSION__);
+  /* For compatibility with SN Systems' GCC 2.95.3, the version line
+     says `compiled by CC.' whatever the host compiler is.  */
+  fnotice (file, "%s%s%s version %s (%s) compiled by CC.\n",
+	   indent, *indent != 0 ? " " : "",
+	   language_string, version_string, TARGET_NAME);
 }
 
 /* Print an option value and return the adjusted position in the line.
