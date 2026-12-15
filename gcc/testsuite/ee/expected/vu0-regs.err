@@ -1,0 +1,4 @@
+vu0-regs.c: In function `g':
+vu0-regs.c:5: Invalid `asm' statement:
+vu0-regs.c:5: fixed or forbidden register 96 (vf17) was spilled for class VU_REGS.
+exit status 33

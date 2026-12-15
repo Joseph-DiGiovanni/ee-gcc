@@ -19,3 +19,8 @@ INSTALL_INFO =
 MULTILIB_OPTIONS = msoft-float
 MULTILIB_DIRNAMES = soft-float
 MULTILIB_MATCHES =
+
+# `make check-ee' runs the regression tests of gcc/testsuite/ee on the
+# compilers that `make install' installed.
+check-ee:
+	$(SHELL) $(srcdir)/testsuite/ee/run.sh $(prefix)

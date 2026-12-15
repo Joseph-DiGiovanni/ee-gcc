@@ -1,0 +1,15 @@
+reach-end.c: In function `a':
+reach-end.c:7: warning: control reaches end of non-void function
+reach-end.c: In function `d':
+reach-end.c:8: warning: control reaches end of non-void function
+reach-end.c: In function `exit':
+reach-end.c:9: warning: `noreturn' function does return
+reach-end.c: In function `abort':
+reach-end.c:10: warning: left-hand operand of comma expression has no effect
+reach-end.c: In function `k':
+reach-end.c:11: warning: control reaches end of non-void function
+reach-end.c: In function `n':
+reach-end.c:13: warning: control reaches end of non-void function
+reach-end.c: In function `q':
+reach-end.c:19: warning: passing arg 2 from incompatible pointer type
+reach-end.c:20: warning: passing arg 2 from incompatible pointer type

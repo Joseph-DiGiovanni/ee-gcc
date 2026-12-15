@@ -1,0 +1,58 @@
+
+;; Function h
+
+(note 2 0 42 "" NOTE_INSN_DELETED)
+
+(note 42 2 4 [bb 0] NOTE_INSN_BASIC_BLOCK)
+
+(insn 4 42 5 (set (reg/v:SI 116)
+        (reg:SI 4 a0)) -1 (nil)
+    (nil))
+
+(note 5 4 6 "" NOTE_INSN_FUNCTION_BEG)
+
+(note 6 5 8 "" NOTE_INSN_DELETED)
+
+(note 8 6 10 0 NOTE_INSN_BLOCK_BEG)
+
+(insn 10 8 18 (set (mem/f:SI (addressof:SI (reg/v:SI 118) 117) 1)
+        (reg/v:SI 116)) 253 {movsi_internal2} (nil)
+    (nil))
+
+(insn 18 10 20 (set (reg:SI 4 a0)
+        (mem/f:SI (addressof:SI (reg/v:SI 118) 117) 1)) 253 {movsi_internal2} (nil)
+    (nil))
+
+(call_insn 20 18 21 (parallel[ 
+            (call (mem:SI (symbol_ref:SI ("f")) 0)
+                (const_int 0))
+            (clobber (reg:SI 31 ra))
+        ] ) -1 (nil)
+    (nil)
+    (expr_list (use (reg:SI 4 a0))
+        (expr_list (use (reg:SI 4 a0))
+            (nil))))
+
+(note 21 20 31 "" NOTE_INSN_DELETED)
+
+(insn 31 21 33 (set (reg:SI 120)
+        (addressof:SI (reg/v:SI 118) 117)) -1 (nil)
+    (nil))
+
+(insn 33 31 35 (set (reg:SI 4 a0)
+        (reg:SI 120)) -1 (nil)
+    (nil))
+
+(call_insn 35 33 36 (parallel[ 
+            (call (mem:SI (symbol_ref:SI ("g")) 0)
+                (const_int 0))
+            (clobber (reg:SI 31 ra))
+        ] ) -1 (nil)
+    (nil)
+    (expr_list (use (reg:SI 4 a0))
+        (expr_list (use (reg:SI 4 a0))
+            (nil))))
+
+(note 36 35 38 "" NOTE_INSN_DELETED)
+
+(note 38 36 0 0 NOTE_INSN_BLOCK_END)

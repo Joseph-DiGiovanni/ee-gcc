@@ -1,0 +1,935 @@
+
+;; Function f
+
+0 registers.
+
+3 basic blocks.
+
+Basic block 0: first insn 76, last 15.
+Predecessors:  ENTRY (fallthru)
+Successors:  1 (fallthru) 2 (crit)
+Registers live at start: n/a
+Registers live at end: n/a
+
+Basic block 1: first insn 77, last 34.
+Predecessors:  0 (fallthru)
+Successors:  2 (fallthru)
+Registers live at start: n/a
+Registers live at end: n/a
+
+Basic block 2: first insn 35, last 68.
+Predecessors:  1 (fallthru) 0 (crit)
+Successors:  EXIT (fallthru)
+Registers live at start: n/a
+Registers live at end: n/a
+
+GCSE pass 1
+
+SET hash table (11 buckets, 2 entries)
+Index 0 (hash value 8)
+  (set (reg/v:SI 118)
+    (const_int 0))
+Index 1 (hash value 0)
+  (set (reg:SI 132)
+    (const_int 2))
+
+cprop avail expr computation: 2 passes
+
+CPROP of f, pass 1: 2912 bytes needed, 0 const props, 0 copy props
+
+Expression hash table (15 buckets, 16 entries)
+Index 0 (hash value 2)
+  (high:SI (symbol_ref:SI ("a")))
+Index 1 (hash value 9)
+  (lo_sum:SI (reg:SI 120)
+    (symbol_ref:SI ("a")))
+Index 2 (hash value 14)
+  (ashift:SI (reg/v:SI 116)
+    (const_int 2))
+Index 3 (hash value 0)
+  (plus:SI (reg:SI 122)
+    (reg:SI 119))
+Index 4 (hash value 3)
+  (high:SI (symbol_ref:SI ("q")))
+Index 5 (hash value 3)
+  (mem/f:SI (lo_sum:SI (reg:SI 126)
+        (symbol_ref:SI ("q"))) 0)
+Index 6 (hash value 11)
+  (mem/s:SI (reg:SI 123) 1)
+Index 7 (hash value 12)
+  (mem:SI (reg:SI 124) 1)
+Index 8 (hash value 14)
+  (plus:SI (reg:SI 127)
+    (reg:SI 128))
+Index 9 (hash value 8)
+  (mem/f:SI (lo_sum:SI (reg:SI 131)
+        (symbol_ref:SI ("q"))) 0)
+Index 10 (hash value 9)
+  (lo_sum:SI (reg:SI 135)
+    (symbol_ref:SI ("a")))
+Index 11 (hash value 0)
+  (plus:SI (reg:SI 137)
+    (reg:SI 134))
+Index 12 (hash value 11)
+  (mem/s:SI (reg:SI 138) 1)
+Index 13 (hash value 1)
+  (plus:SI (reg/v:SI 118)
+    (reg:SI 139))
+Index 14 (hash value 14)
+  (mem:SI (reg:SI 141) 1)
+Index 15 (hash value 13)
+  (plus:SI (reg:SI 140)
+    (reg:SI 144))
+
+PRE: redundant insn 46 (expression 0) in bb 2, reaching reg is 145
+PRE: redundant insn 37 (expression 4) in bb 2, reaching reg is 146
+PRE: redundant insn 51 (expression 2) in bb 2, reaching reg is 147
+PRE/HOIST: edge (0,2),  copying expression 0
+PRE/HOIST: edge (0,2),  copying expression 2
+PRE/HOIST: edge (0,2),  copying expression 4
+PRE: bb 1, insn 88, copying expression 0 in insn 17 to reg 145
+PRE: bb 1, insn 89, copying expression 4 in insn 25 to reg 146
+PRE: bb 1, insn 90, copying expression 2 in insn 22 to reg 147
+
+PRE GCSE of f, pass 1: 4968 bytes needed, 3 substs, 6 insns created
+
+SET hash table (11 buckets, 8 entries)
+Index 0 (hash value 8)
+  (set (reg/v:SI 118)
+    (const_int 0))
+Index 1 (hash value 2)
+  (set (reg:SI 145)
+    (reg:SI 120))
+Index 2 (hash value 4)
+  (set (reg:SI 147)
+    (reg:SI 122))
+Index 3 (hash value 3)
+  (set (reg:SI 146)
+    (reg:SI 126))
+Index 4 (hash value 10)
+  (set (reg:SI 131)
+    (reg:SI 146))
+Index 5 (hash value 0)
+  (set (reg:SI 132)
+    (const_int 2))
+Index 6 (hash value 3)
+  (set (reg:SI 135)
+    (reg:SI 145))
+Index 7 (hash value 5)
+  (set (reg:SI 137)
+    (reg:SI 147))
+
+cprop avail expr computation: 2 passes
+
+CPROP of f, pass 2: 8340 bytes needed, 0 const props, 0 copy props
+
+GCSE of f: 4 basic blocks, 1 pass, 6216 bytes
+
+before store motion
+(note 2 0 76 "" NOTE_INSN_DELETED)
+
+(note 76 2 4 [bb 0] NOTE_INSN_BASIC_BLOCK)
+
+(insn 4 76 6 (set (reg/v:SI 116)
+        (reg:SI 4 a0)) 253 {movsi_internal2} (nil)
+    (nil))
+
+(insn 6 4 7 (set (reg/v:SI 117)
+        (reg:SI 5 a1)) 253 {movsi_internal2} (nil)
+    (nil))
+
+(note 7 6 8 "" NOTE_INSN_FUNCTION_BEG)
+
+(note 8 7 10 "" NOTE_INSN_DELETED)
+
+(note 10 8 12 0 NOTE_INSN_BLOCK_BEG)
+
+(insn 12 10 15 (set (reg/v:SI 118)
+        (const_int 0)) 253 {movsi_internal2} (nil)
+    (expr_list:REG_EQUAL (const_int 0)
+        (nil)))
+
+(jump_insn 15 12 77 (set (pc)
+        (if_then_else (eq:SI (reg/v:SI 117)
+                (const_int 0))
+            (label_ref 94)
+            (pc))) 360 {branch_zero} (nil)
+    (nil))
+
+(note 77 15 17 [bb 1] NOTE_INSN_BASIC_BLOCK)
+
+(insn 17 77 88 (set (reg:SI 120)
+        (high:SI (symbol_ref:SI ("a")))) 235 {high} (nil)
+    (expr_list:REG_EQUAL (high:SI (symbol_ref:SI ("a")))
+        (nil)))
+
+(insn 88 17 18 (set (reg:SI 145)
+        (reg:SI 120)) -1 (nil)
+    (nil))
+
+(insn 18 88 22 (set (reg:SI 119)
+        (lo_sum:SI (reg:SI 120)
+            (symbol_ref:SI ("a")))) 236 {low} (nil)
+    (expr_list:REG_EQUAL (symbol_ref:SI ("a"))
+        (nil)))
+
+(insn 22 18 90 (set (reg:SI 122)
+        (ashift:SI (reg/v:SI 116)
+            (const_int 2))) 304 {ashlsi3_internal1} (nil)
+    (expr_list:REG_EQUAL (mult:SI (reg/v:SI 116)
+            (const_int 4))
+        (nil)))
+
+(insn 90 22 24 (set (reg:SI 147)
+        (reg:SI 122)) -1 (nil)
+    (nil))
+
+(insn 24 90 25 (set (reg:SI 123)
+        (plus:SI (reg:SI 122)
+            (reg:SI 119))) 3 {addsi3_internal} (nil)
+    (nil))
+
+(insn 25 24 89 (set (reg:SI 126)
+        (high:SI (symbol_ref:SI ("q")))) 235 {high} (nil)
+    (expr_list:REG_EQUAL (high:SI (symbol_ref:SI ("q")))
+        (nil)))
+
+(insn 89 25 28 (set (reg:SI 146)
+        (reg:SI 126)) -1 (nil)
+    (nil))
+
+(insn 28 89 30 (set (reg:SI 124)
+        (mem/f:SI (lo_sum:SI (reg:SI 126)
+                (symbol_ref:SI ("q"))) 0)) 253 {movsi_internal2} (nil)
+    (nil))
+
+(insn 30 28 32 (set (reg:SI 127)
+        (mem/s:SI (reg:SI 123) 1)) 253 {movsi_internal2} (nil)
+    (nil))
+
+(insn 32 30 34 (set (reg:SI 128)
+        (mem:SI (reg:SI 124) 1)) 253 {movsi_internal2} (nil)
+    (nil))
+
+(insn 34 32 91 (set (reg/v:SI 118)
+        (plus:SI (reg:SI 127)
+            (reg:SI 128))) 3 {addsi3_internal} (nil)
+    (nil))
+
+(jump_insn 91 34 92 (set (pc)
+        (label_ref 35)) -1 (nil)
+    (nil))
+
+(barrier 92 91 94)
+
+(code_label 94 92 93 4 "")
+
+(note 93 94 81 [bb 2] NOTE_INSN_BASIC_BLOCK)
+
+(insn 81 93 84 (set (reg:SI 145)
+        (high:SI (symbol_ref:SI ("a")))) -1 (nil)
+    (nil))
+
+(insn 84 81 87 (set (reg:SI 147)
+        (ashift:SI (reg/v:SI 116)
+            (const_int 2))) -1 (nil)
+    (nil))
+
+(insn 87 84 35 (set (reg:SI 146)
+        (high:SI (symbol_ref:SI ("q")))) -1 (nil)
+    (nil))
+
+(code_label 35 87 78 3 "")
+
+(note 78 35 37 [bb 3] NOTE_INSN_BASIC_BLOCK)
+
+(insn 37 78 40 (set (reg:SI 131)
+        (reg:SI 146)) 253 {movsi_internal2} (nil)
+    (expr_list:REG_EQUAL (high:SI (symbol_ref:SI ("q")))
+        (nil)))
+
+(insn 40 37 42 (set (reg:SI 129)
+        (mem/f:SI (lo_sum:SI (reg:SI 131)
+                (symbol_ref:SI ("q"))) 0)) 253 {movsi_internal2} (nil)
+    (nil))
+
+(insn 42 40 44 (set (reg:SI 132)
+        (const_int 2)) 253 {movsi_internal2} (nil)
+    (expr_list:REG_EQUAL (const_int 2)
+        (nil)))
+
+(insn 44 42 46 (set (mem:SI (reg:SI 129) 1)
+        (reg:SI 132)) 253 {movsi_internal2} (nil)
+    (nil))
+
+(insn 46 44 47 (set (reg:SI 135)
+        (reg:SI 145)) 253 {movsi_internal2} (nil)
+    (expr_list:REG_EQUAL (high:SI (symbol_ref:SI ("a")))
+        (nil)))
+
+(insn 47 46 51 (set (reg:SI 134)
+        (lo_sum:SI (reg:SI 135)
+            (symbol_ref:SI ("a")))) 236 {low} (nil)
+    (expr_list:REG_EQUAL (symbol_ref:SI ("a"))
+        (nil)))
+
+(insn 51 47 53 (set (reg:SI 137)
+        (reg:SI 147)) 253 {movsi_internal2} (nil)
+    (expr_list:REG_EQUAL (mult:SI (reg/v:SI 116)
+            (const_int 4))
+        (nil)))
+
+(insn 53 51 55 (set (reg:SI 138)
+        (plus:SI (reg:SI 137)
+            (reg:SI 134))) 3 {addsi3_internal} (nil)
+    (nil))
+
+(insn 55 53 57 (set (reg:SI 139)
+        (mem/s:SI (reg:SI 138) 1)) 253 {movsi_internal2} (nil)
+    (nil))
+
+(insn 57 55 61 (set (reg:SI 140)
+        (plus:SI (reg/v:SI 118)
+            (reg:SI 139))) 3 {addsi3_internal} (nil)
+    (nil))
+
+(insn 61 57 63 (set (reg:SI 141)
+        (mem/f:SI (lo_sum:SI (reg:SI 131)
+                (symbol_ref:SI ("q"))) 0)) 253 {movsi_internal2} (nil)
+    (nil))
+
+(insn 63 61 65 (set (reg:SI 144)
+        (mem:SI (reg:SI 141) 1)) 253 {movsi_internal2} (nil)
+    (nil))
+
+(insn 65 63 67 (set (reg:SI 133)
+        (plus:SI (reg:SI 140)
+            (reg:SI 144))) 3 {addsi3_internal} (nil)
+    (nil))
+
+(insn 67 65 68 (set (reg/i:SI 2 v0)
+        (reg:SI 133)) 253 {movsi_internal2} (nil)
+    (nil))
+
+(insn 68 67 72 (use (reg/i:SI 2 v0)) -1 (nil)
+    (nil))
+
+(note 72 68 0 0 NOTE_INSN_BLOCK_END)
+Store Motion Expressions.
+LDST list: 
+
+(note 2 0 76 "" NOTE_INSN_DELETED)
+
+(note 76 2 4 [bb 0] NOTE_INSN_BASIC_BLOCK)
+
+(insn 4 76 6 (set (reg/v:SI 116)
+        (reg:SI 4 a0)) 253 {movsi_internal2} (nil)
+    (nil))
+
+(insn 6 4 7 (set (reg/v:SI 117)
+        (reg:SI 5 a1)) 253 {movsi_internal2} (nil)
+    (nil))
+
+(note 7 6 8 "" NOTE_INSN_FUNCTION_BEG)
+
+(note 8 7 10 "" NOTE_INSN_DELETED)
+
+(note 10 8 12 0 NOTE_INSN_BLOCK_BEG)
+
+(insn 12 10 15 (set (reg/v:SI 118)
+        (const_int 0)) 253 {movsi_internal2} (nil)
+    (expr_list:REG_EQUAL (const_int 0)
+        (nil)))
+
+(jump_insn 15 12 77 (set (pc)
+        (if_then_else (eq:SI (reg/v:SI 117)
+                (const_int 0))
+            (label_ref 94)
+            (pc))) 360 {branch_zero} (nil)
+    (nil))
+
+(note 77 15 17 [bb 1] NOTE_INSN_BASIC_BLOCK)
+
+(insn 17 77 88 (set (reg:SI 120)
+        (high:SI (symbol_ref:SI ("a")))) 235 {high} (nil)
+    (expr_list:REG_EQUAL (high:SI (symbol_ref:SI ("a")))
+        (nil)))
+
+(insn 88 17 18 (set (reg:SI 145)
+        (reg:SI 120)) -1 (nil)
+    (nil))
+
+(insn 18 88 22 (set (reg:SI 119)
+        (lo_sum:SI (reg:SI 120)
+            (symbol_ref:SI ("a")))) 236 {low} (nil)
+    (expr_list:REG_EQUAL (symbol_ref:SI ("a"))
+        (nil)))
+
+(insn 22 18 90 (set (reg:SI 122)
+        (ashift:SI (reg/v:SI 116)
+            (const_int 2))) 304 {ashlsi3_internal1} (nil)
+    (expr_list:REG_EQUAL (mult:SI (reg/v:SI 116)
+            (const_int 4))
+        (nil)))
+
+(insn 90 22 24 (set (reg:SI 147)
+        (reg:SI 122)) -1 (nil)
+    (nil))
+
+(insn 24 90 25 (set (reg:SI 123)
+        (plus:SI (reg:SI 122)
+            (reg:SI 119))) 3 {addsi3_internal} (nil)
+    (nil))
+
+(insn 25 24 89 (set (reg:SI 126)
+        (high:SI (symbol_ref:SI ("q")))) 235 {high} (nil)
+    (expr_list:REG_EQUAL (high:SI (symbol_ref:SI ("q")))
+        (nil)))
+
+(insn 89 25 28 (set (reg:SI 146)
+        (reg:SI 126)) -1 (nil)
+    (nil))
+
+(insn 28 89 30 (set (reg:SI 124)
+        (mem/f:SI (lo_sum:SI (reg:SI 126)
+                (symbol_ref:SI ("q"))) 0)) 253 {movsi_internal2} (nil)
+    (nil))
+
+(insn 30 28 32 (set (reg:SI 127)
+        (mem/s:SI (reg:SI 123) 1)) 253 {movsi_internal2} (nil)
+    (nil))
+
+(insn 32 30 34 (set (reg:SI 128)
+        (mem:SI (reg:SI 124) 1)) 253 {movsi_internal2} (nil)
+    (nil))
+
+(insn 34 32 91 (set (reg/v:SI 118)
+        (plus:SI (reg:SI 127)
+            (reg:SI 128))) 3 {addsi3_internal} (nil)
+    (nil))
+
+(jump_insn 91 34 92 (set (pc)
+        (label_ref 35)) -1 (nil)
+    (nil))
+
+(barrier 92 91 94)
+
+(code_label 94 92 93 4 "")
+
+(note 93 94 81 [bb 2] NOTE_INSN_BASIC_BLOCK)
+
+(insn 81 93 84 (set (reg:SI 145)
+        (high:SI (symbol_ref:SI ("a")))) -1 (nil)
+    (nil))
+
+(insn 84 81 87 (set (reg:SI 147)
+        (ashift:SI (reg/v:SI 116)
+            (const_int 2))) -1 (nil)
+    (nil))
+
+(insn 87 84 35 (set (reg:SI 146)
+        (high:SI (symbol_ref:SI ("q")))) -1 (nil)
+    (nil))
+
+(code_label 35 87 78 3 "")
+
+(note 78 35 37 [bb 3] NOTE_INSN_BASIC_BLOCK)
+
+(insn 37 78 40 (set (reg:SI 131)
+        (reg:SI 146)) 253 {movsi_internal2} (nil)
+    (expr_list:REG_EQUAL (high:SI (symbol_ref:SI ("q")))
+        (nil)))
+
+(insn 40 37 42 (set (reg:SI 129)
+        (mem/f:SI (lo_sum:SI (reg:SI 131)
+                (symbol_ref:SI ("q"))) 0)) 253 {movsi_internal2} (nil)
+    (nil))
+
+(insn 42 40 44 (set (reg:SI 132)
+        (const_int 2)) 253 {movsi_internal2} (nil)
+    (expr_list:REG_EQUAL (const_int 2)
+        (nil)))
+
+(insn 44 42 46 (set (mem:SI (reg:SI 129) 1)
+        (reg:SI 132)) 253 {movsi_internal2} (nil)
+    (nil))
+
+(insn 46 44 47 (set (reg:SI 135)
+        (reg:SI 145)) 253 {movsi_internal2} (nil)
+    (expr_list:REG_EQUAL (high:SI (symbol_ref:SI ("a")))
+        (nil)))
+
+(insn 47 46 51 (set (reg:SI 134)
+        (lo_sum:SI (reg:SI 135)
+            (symbol_ref:SI ("a")))) 236 {low} (nil)
+    (expr_list:REG_EQUAL (symbol_ref:SI ("a"))
+        (nil)))
+
+(insn 51 47 53 (set (reg:SI 137)
+        (reg:SI 147)) 253 {movsi_internal2} (nil)
+    (expr_list:REG_EQUAL (mult:SI (reg/v:SI 116)
+            (const_int 4))
+        (nil)))
+
+(insn 53 51 55 (set (reg:SI 138)
+        (plus:SI (reg:SI 137)
+            (reg:SI 134))) 3 {addsi3_internal} (nil)
+    (nil))
+
+(insn 55 53 57 (set (reg:SI 139)
+        (mem/s:SI (reg:SI 138) 1)) 253 {movsi_internal2} (nil)
+    (nil))
+
+(insn 57 55 61 (set (reg:SI 140)
+        (plus:SI (reg/v:SI 118)
+            (reg:SI 139))) 3 {addsi3_internal} (nil)
+    (nil))
+
+(insn 61 57 63 (set (reg:SI 141)
+        (mem/f:SI (lo_sum:SI (reg:SI 131)
+                (symbol_ref:SI ("q"))) 0)) 253 {movsi_internal2} (nil)
+    (nil))
+
+(insn 63 61 65 (set (reg:SI 144)
+        (mem:SI (reg:SI 141) 1)) 253 {movsi_internal2} (nil)
+    (nil))
+
+(insn 65 63 67 (set (reg:SI 133)
+        (plus:SI (reg:SI 140)
+            (reg:SI 144))) 3 {addsi3_internal} (nil)
+    (nil))
+
+(insn 67 65 68 (set (reg/i:SI 2 v0)
+        (reg:SI 133)) 253 {movsi_internal2} (nil)
+    (nil))
+
+(insn 68 67 72 (use (reg/i:SI 2 v0)) -1 (nil)
+    (nil))
+
+(note 72 68 0 0 NOTE_INSN_BLOCK_END)
+
+;; Function g
+
+148 registers.
+
+4 basic blocks.
+
+Basic block 0: first insn 77, last 13.
+Predecessors:  ENTRY (fallthru)
+Successors:  1 (fallthru) 2
+Registers live at start: n/a
+Registers live at end: n/a
+
+Basic block 1: first insn 78, last 40.
+Predecessors:  0 (fallthru)
+Successors:  3
+Registers live at start: n/a
+Registers live at end: n/a
+
+Basic block 2: first insn 42, last 69.
+Predecessors:  0
+Successors:  3 (fallthru)
+Registers live at start: n/a
+Registers live at end: n/a
+
+Basic block 3: first insn 81, last 70.
+Predecessors:  2 (fallthru) 1
+Successors:  EXIT (fallthru)
+Registers live at start: n/a
+Registers live at end: n/a
+
+GCSE pass 1
+
+SET hash table (11 buckets, 0 entries)
+
+CPROP of g, pass 1: 11292 bytes needed, 0 const props, 0 copy props
+
+Expression hash table (13 buckets, 15 entries)
+Index 0 (hash value 10)
+  (lt:SI (reg/v:SI 117)
+    (reg/v:SI 116))
+Index 1 (hash value 6)
+  (high:SI (symbol_ref:SI ("a")))
+Index 2 (hash value 1)
+  (lo_sum:SI (reg:SI 121)
+    (symbol_ref:SI ("a")))
+Index 3 (hash value 2)
+  (ashift:SI (reg/v:SI 116)
+    (const_int 2))
+Index 4 (hash value 1)
+  (plus:SI (reg:SI 123)
+    (reg:SI 120))
+Index 5 (hash value 3)
+  (ashift:SI (reg/v:SI 117)
+    (const_int 2))
+Index 6 (hash value 6)
+  (plus:SI (reg:SI 128)
+    (reg:SI 120))
+Index 7 (hash value 7)
+  (mem/s:SI (reg:SI 124) 1)
+Index 8 (hash value 12)
+  (mem/s:SI (reg:SI 129) 1)
+Index 9 (hash value 4)
+  (lo_sum:SI (reg:SI 137)
+    (symbol_ref:SI ("a")))
+Index 10 (hash value 7)
+  (plus:SI (reg:SI 139)
+    (reg:SI 136))
+Index 11 (hash value 12)
+  (plus:SI (reg:SI 144)
+    (reg:SI 136))
+Index 12 (hash value 10)
+  (mem/s:SI (reg:SI 140) 1)
+Index 13 (hash value 2)
+  (mem/s:SI (reg:SI 145) 1)
+Index 14 (hash value 9)
+  (plus:SI (reg:SI 148)
+    (reg/v:SI 116))
+
+
+PRE GCSE of g, pass 1: 13328 bytes needed, 0 substs, 0 insns created
+
+SET hash table (11 buckets, 0 entries)
+
+CPROP of g, pass 2: 15048 bytes needed, 0 const props, 0 copy props
+
+GCSE of g: 4 basic blocks, 1 pass, 13328 bytes
+
+before store motion
+(note 2 0 77 "" NOTE_INSN_DELETED)
+
+(note 77 2 4 [bb 0] NOTE_INSN_BASIC_BLOCK)
+
+(insn 4 77 6 (set (reg/v:SI 116)
+        (reg:SI 4 a0)) 253 {movsi_internal2} (nil)
+    (nil))
+
+(insn 6 4 7 (set (reg/v:SI 117)
+        (reg:SI 5 a1)) 253 {movsi_internal2} (nil)
+    (nil))
+
+(note 7 6 8 "" NOTE_INSN_FUNCTION_BEG)
+
+(note 8 7 10 "" NOTE_INSN_DELETED)
+
+(note 10 8 12 "" NOTE_INSN_DELETED)
+
+(insn 12 10 13 (set (reg:SI 118)
+        (lt:SI (reg/v:SI 117)
+            (reg/v:SI 116))) 403 {slt_si} (nil)
+    (nil))
+
+(jump_insn 13 12 78 (set (pc)
+        (if_then_else (eq:SI (reg:SI 118)
+                (const_int 0))
+            (label_ref 42)
+            (pc))) 360 {branch_zero} (nil)
+    (nil))
+
+(note 78 13 15 [bb 1] NOTE_INSN_BASIC_BLOCK)
+
+(insn 15 78 16 (set (reg:SI 121)
+        (high:SI (symbol_ref:SI ("a")))) 235 {high} (nil)
+    (expr_list:REG_EQUAL (high:SI (symbol_ref:SI ("a")))
+        (nil)))
+
+(insn 16 15 20 (set (reg:SI 120)
+        (lo_sum:SI (reg:SI 121)
+            (symbol_ref:SI ("a")))) 236 {low} (nil)
+    (expr_list:REG_EQUAL (symbol_ref:SI ("a"))
+        (nil)))
+
+(insn 20 16 22 (set (reg:SI 123)
+        (ashift:SI (reg/v:SI 116)
+            (const_int 2))) 304 {ashlsi3_internal1} (nil)
+    (expr_list:REG_EQUAL (mult:SI (reg/v:SI 116)
+            (const_int 4))
+        (nil)))
+
+(insn 22 20 28 (set (reg:SI 124)
+        (plus:SI (reg:SI 123)
+            (reg:SI 120))) 3 {addsi3_internal} (nil)
+    (nil))
+
+(insn 28 22 30 (set (reg:SI 128)
+        (ashift:SI (reg/v:SI 117)
+            (const_int 2))) 304 {ashlsi3_internal1} (nil)
+    (expr_list:REG_EQUAL (mult:SI (reg/v:SI 117)
+            (const_int 4))
+        (nil)))
+
+(insn 30 28 32 (set (reg:SI 129)
+        (plus:SI (reg:SI 128)
+            (reg:SI 120))) 3 {addsi3_internal} (nil)
+    (nil))
+
+(insn 32 30 34 (set (reg:SI 130)
+        (mem/s:SI (reg:SI 124) 1)) 253 {movsi_internal2} (nil)
+    (nil))
+
+(insn 34 32 36 (set (reg:SI 131)
+        (mem/s:SI (reg:SI 129) 1)) 253 {movsi_internal2} (nil)
+    (nil))
+
+(insn 36 34 38 (parallel[ 
+            (set (reg:SI 119)
+                (mult:SI (reg:SI 130)
+                    (reg:SI 131)))
+            (clobber (reg:SI 134))
+            (clobber (reg:SI 133))
+            (clobber (reg:SI 132))
+        ] ) 55 {mulsi3_mult3_r5900} (nil)
+    (nil))
+
+(insn 38 36 40 (set (reg/i:SI 2 v0)
+        (reg:SI 119)) 253 {movsi_internal2} (nil)
+    (nil))
+
+(jump_insn 40 38 41 (set (pc)
+        (label_ref 81)) -1 (nil)
+    (nil))
+
+(barrier 41 40 42)
+
+(code_label 42 41 79 6 "")
+
+(note 79 42 44 [bb 2] NOTE_INSN_BASIC_BLOCK)
+
+(insn 44 79 45 (set (reg:SI 137)
+        (high:SI (symbol_ref:SI ("a")))) 235 {high} (nil)
+    (expr_list:REG_EQUAL (high:SI (symbol_ref:SI ("a")))
+        (nil)))
+
+(insn 45 44 49 (set (reg:SI 136)
+        (lo_sum:SI (reg:SI 137)
+            (symbol_ref:SI ("a")))) 236 {low} (nil)
+    (expr_list:REG_EQUAL (symbol_ref:SI ("a"))
+        (nil)))
+
+(insn 49 45 51 (set (reg:SI 139)
+        (ashift:SI (reg/v:SI 116)
+            (const_int 2))) 304 {ashlsi3_internal1} (nil)
+    (expr_list:REG_EQUAL (mult:SI (reg/v:SI 116)
+            (const_int 4))
+        (nil)))
+
+(insn 51 49 57 (set (reg:SI 140)
+        (plus:SI (reg:SI 139)
+            (reg:SI 136))) 3 {addsi3_internal} (nil)
+    (nil))
+
+(insn 57 51 59 (set (reg:SI 144)
+        (ashift:SI (reg/v:SI 117)
+            (const_int 2))) 304 {ashlsi3_internal1} (nil)
+    (expr_list:REG_EQUAL (mult:SI (reg/v:SI 117)
+            (const_int 4))
+        (nil)))
+
+(insn 59 57 61 (set (reg:SI 145)
+        (plus:SI (reg:SI 144)
+            (reg:SI 136))) 3 {addsi3_internal} (nil)
+    (nil))
+
+(insn 61 59 63 (set (reg:SI 146)
+        (mem/s:SI (reg:SI 140) 1)) 253 {movsi_internal2} (nil)
+    (nil))
+
+(insn 63 61 65 (set (reg:SI 147)
+        (mem/s:SI (reg:SI 145) 1)) 253 {movsi_internal2} (nil)
+    (nil))
+
+(insn 65 63 67 (parallel[ 
+            (set (reg:SI 148)
+                (mult:SI (reg:SI 146)
+                    (reg:SI 147)))
+            (clobber (reg:SI 151))
+            (clobber (reg:SI 150))
+            (clobber (reg:SI 149))
+        ] ) 55 {mulsi3_mult3_r5900} (nil)
+    (nil))
+
+(insn 67 65 69 (set (reg:SI 135)
+        (plus:SI (reg:SI 148)
+            (reg/v:SI 116))) 3 {addsi3_internal} (nil)
+    (nil))
+
+(insn 69 67 81 (set (reg/i:SI 2 v0)
+        (reg:SI 135)) 253 {movsi_internal2} (nil)
+    (nil))
+
+(code_label 81 69 80 7 "")
+
+(note 80 81 70 [bb 3] NOTE_INSN_BASIC_BLOCK)
+
+(insn 70 80 0 (use (reg/i:SI 2 v0)) -1 (nil)
+    (nil))
+Store Motion Expressions.
+LDST list: 
+
+(note 2 0 77 "" NOTE_INSN_DELETED)
+
+(note 77 2 4 [bb 0] NOTE_INSN_BASIC_BLOCK)
+
+(insn 4 77 6 (set (reg/v:SI 116)
+        (reg:SI 4 a0)) 253 {movsi_internal2} (nil)
+    (nil))
+
+(insn 6 4 7 (set (reg/v:SI 117)
+        (reg:SI 5 a1)) 253 {movsi_internal2} (nil)
+    (nil))
+
+(note 7 6 8 "" NOTE_INSN_FUNCTION_BEG)
+
+(note 8 7 10 "" NOTE_INSN_DELETED)
+
+(note 10 8 12 "" NOTE_INSN_DELETED)
+
+(insn 12 10 13 (set (reg:SI 118)
+        (lt:SI (reg/v:SI 117)
+            (reg/v:SI 116))) 403 {slt_si} (nil)
+    (nil))
+
+(jump_insn 13 12 78 (set (pc)
+        (if_then_else (eq:SI (reg:SI 118)
+                (const_int 0))
+            (label_ref 42)
+            (pc))) 360 {branch_zero} (nil)
+    (nil))
+
+(note 78 13 15 [bb 1] NOTE_INSN_BASIC_BLOCK)
+
+(insn 15 78 16 (set (reg:SI 121)
+        (high:SI (symbol_ref:SI ("a")))) 235 {high} (nil)
+    (expr_list:REG_EQUAL (high:SI (symbol_ref:SI ("a")))
+        (nil)))
+
+(insn 16 15 20 (set (reg:SI 120)
+        (lo_sum:SI (reg:SI 121)
+            (symbol_ref:SI ("a")))) 236 {low} (nil)
+    (expr_list:REG_EQUAL (symbol_ref:SI ("a"))
+        (nil)))
+
+(insn 20 16 22 (set (reg:SI 123)
+        (ashift:SI (reg/v:SI 116)
+            (const_int 2))) 304 {ashlsi3_internal1} (nil)
+    (expr_list:REG_EQUAL (mult:SI (reg/v:SI 116)
+            (const_int 4))
+        (nil)))
+
+(insn 22 20 28 (set (reg:SI 124)
+        (plus:SI (reg:SI 123)
+            (reg:SI 120))) 3 {addsi3_internal} (nil)
+    (nil))
+
+(insn 28 22 30 (set (reg:SI 128)
+        (ashift:SI (reg/v:SI 117)
+            (const_int 2))) 304 {ashlsi3_internal1} (nil)
+    (expr_list:REG_EQUAL (mult:SI (reg/v:SI 117)
+            (const_int 4))
+        (nil)))
+
+(insn 30 28 32 (set (reg:SI 129)
+        (plus:SI (reg:SI 128)
+            (reg:SI 120))) 3 {addsi3_internal} (nil)
+    (nil))
+
+(insn 32 30 34 (set (reg:SI 130)
+        (mem/s:SI (reg:SI 124) 1)) 253 {movsi_internal2} (nil)
+    (nil))
+
+(insn 34 32 36 (set (reg:SI 131)
+        (mem/s:SI (reg:SI 129) 1)) 253 {movsi_internal2} (nil)
+    (nil))
+
+(insn 36 34 38 (parallel[ 
+            (set (reg:SI 119)
+                (mult:SI (reg:SI 130)
+                    (reg:SI 131)))
+            (clobber (reg:SI 134))
+            (clobber (reg:SI 133))
+            (clobber (reg:SI 132))
+        ] ) 55 {mulsi3_mult3_r5900} (nil)
+    (nil))
+
+(insn 38 36 40 (set (reg/i:SI 2 v0)
+        (reg:SI 119)) 253 {movsi_internal2} (nil)
+    (nil))
+
+(jump_insn 40 38 41 (set (pc)
+        (label_ref 81)) -1 (nil)
+    (nil))
+
+(barrier 41 40 42)
+
+(code_label 42 41 79 6 "")
+
+(note 79 42 44 [bb 2] NOTE_INSN_BASIC_BLOCK)
+
+(insn 44 79 45 (set (reg:SI 137)
+        (high:SI (symbol_ref:SI ("a")))) 235 {high} (nil)
+    (expr_list:REG_EQUAL (high:SI (symbol_ref:SI ("a")))
+        (nil)))
+
+(insn 45 44 49 (set (reg:SI 136)
+        (lo_sum:SI (reg:SI 137)
+            (symbol_ref:SI ("a")))) 236 {low} (nil)
+    (expr_list:REG_EQUAL (symbol_ref:SI ("a"))
+        (nil)))
+
+(insn 49 45 51 (set (reg:SI 139)
+        (ashift:SI (reg/v:SI 116)
+            (const_int 2))) 304 {ashlsi3_internal1} (nil)
+    (expr_list:REG_EQUAL (mult:SI (reg/v:SI 116)
+            (const_int 4))
+        (nil)))
+
+(insn 51 49 57 (set (reg:SI 140)
+        (plus:SI (reg:SI 139)
+            (reg:SI 136))) 3 {addsi3_internal} (nil)
+    (nil))
+
+(insn 57 51 59 (set (reg:SI 144)
+        (ashift:SI (reg/v:SI 117)
+            (const_int 2))) 304 {ashlsi3_internal1} (nil)
+    (expr_list:REG_EQUAL (mult:SI (reg/v:SI 117)
+            (const_int 4))
+        (nil)))
+
+(insn 59 57 61 (set (reg:SI 145)
+        (plus:SI (reg:SI 144)
+            (reg:SI 136))) 3 {addsi3_internal} (nil)
+    (nil))
+
+(insn 61 59 63 (set (reg:SI 146)
+        (mem/s:SI (reg:SI 140) 1)) 253 {movsi_internal2} (nil)
+    (nil))
+
+(insn 63 61 65 (set (reg:SI 147)
+        (mem/s:SI (reg:SI 145) 1)) 253 {movsi_internal2} (nil)
+    (nil))
+
+(insn 65 63 67 (parallel[ 
+            (set (reg:SI 148)
+                (mult:SI (reg:SI 146)
+                    (reg:SI 147)))
+            (clobber (reg:SI 151))
+            (clobber (reg:SI 150))
+            (clobber (reg:SI 149))
+        ] ) 55 {mulsi3_mult3_r5900} (nil)
+    (nil))
+
+(insn 67 65 69 (set (reg:SI 135)
+        (plus:SI (reg:SI 148)
+            (reg/v:SI 116))) 3 {addsi3_internal} (nil)
+    (nil))
+
+(insn 69 67 81 (set (reg/i:SI 2 v0)
+        (reg:SI 135)) 253 {movsi_internal2} (nil)
+    (nil))
+
+(code_label 81 69 80 7 "")
+
+(note 80 81 70 [bb 3] NOTE_INSN_BASIC_BLOCK)
+
+(insn 70 80 0 (use (reg/i:SI 2 v0)) -1 (nil)
+    (nil))

@@ -1,0 +1,2 @@
+cygnus-options.c: In function `f1':
+cygnus-options.c(9) : warning: constant promoted to double

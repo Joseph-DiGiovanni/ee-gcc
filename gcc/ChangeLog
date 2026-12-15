@@ -1,5 +1,9 @@
 2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* config/mips/t-r5900 (check-ee): New rule.
+
+2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* configure.in: Use AC_EXEEXT.  Make --enable-win32-compat the
 	default on a Win32 host.
 	* configure: Regenerate.

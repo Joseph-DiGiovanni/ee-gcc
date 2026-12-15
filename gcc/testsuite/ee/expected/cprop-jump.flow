@@ -1,0 +1,114 @@
+
+;; Function normalize
+
+124 registers.
+
+Register 116 used 4 times across 9 insns; set 2 times; user var; crosses 1 call.
+
+Register 117 used 3 times across 7 insns; set 1 time; crosses 1 call.
+
+Register 118 used 2 times across 2 insns in block 0; set 1 time.
+
+3 basic blocks.
+
+Basic block 0: first insn 35, last 20.
+Predecessors:  ENTRY (fallthru)
+Successors:  1 (fallthru) 2 (crit)
+Registers live at start: 1 4 29 30
+Registers live at end: 1 29 30 116 117
+
+Basic block 1: first insn 36, last 23.
+Predecessors:  0 (fallthru)
+Successors:  2 (fallthru)
+Registers live at start: 1 29 30 117
+Registers live at end: 1 29 30 116
+
+Basic block 2: first insn 24, last 28.
+Predecessors:  1 (fallthru) 0 (crit)
+Successors:  EXIT (fallthru)
+Registers live at start: 1 29 30 116
+Registers live at end: 1 29 30
+
+(note 2 0 35 "" NOTE_INSN_DELETED)
+
+;; Start of basic block 0, registers live: 1 [$1] 4 [$4] 29 [$sp] 30 [$fp]
+(note 35 2 4 [bb 0] NOTE_INSN_BASIC_BLOCK)
+
+(insn 4 35 5 (set (reg/v:DF 116)
+        (reg:DF 4 a0)) 289 {movdf_internal2a} (nil)
+    (expr_list:REG_DEAD (reg:DF 4 a0)
+        (nil)))
+
+(note 5 4 6 "" NOTE_INSN_FUNCTION_BEG)
+
+(note 6 5 8 "" NOTE_INSN_DELETED)
+
+(note 8 6 10 "" NOTE_INSN_DELETED)
+
+(insn 10 8 12 (set (reg:DF 117)
+        (const_double:DF (cc0) 0 0 [0])) 289 {movdf_internal2a} (nil)
+    (expr_list:REG_EQUAL (const_double:DF (cc0) 0 0 [0])
+        (nil)))
+
+(insn 12 10 14 (set (reg:DF 4 a0)
+        (reg/v:DF 116)) 289 {movdf_internal2a} (insn_list 4 (nil))
+    (nil))
+
+(insn 14 12 16 (set (reg:DF 5 a1)
+        (reg:DF 117)) 289 {movdf_internal2a} (insn_list 10 (nil))
+    (expr_list:REG_EQUAL (const_double:DF (cc0) 0 0 [0])
+        (nil)))
+
+(call_insn/u 16 14 18 (parallel[ 
+            (set (reg:DI 2 v0)
+                (call (mem:SI (symbol_ref:SI ("dpcmp")) 0)
+                    (const_int 0)))
+            (clobber (reg:SI 31 ra))
+        ] ) -1 (insn_list 12 (insn_list 14 (nil)))
+    (expr_list:REG_DEAD (reg:DF 4 a0)
+        (expr_list:REG_DEAD (reg:DF 5 a1)
+            (expr_list:REG_UNUSED (reg:SI 31 ra)
+                (nil))))
+    (expr_list (use (reg:DF 5 a1))
+        (expr_list (use (reg:DF 4 a0))
+            (nil))))
+
+(insn 18 16 20 (set (reg:DI 118)
+        (reg:DI 2 v0)) 244 {movdi_internal2} (insn_list 16 (nil))
+    (expr_list:REG_DEAD (reg:DI 2 v0)
+        (nil)))
+
+(jump_insn 20 18 36 (set (pc)
+        (if_then_else (ne:DI (reg:DI 118)
+                (const_int 0))
+            (label_ref 24)
+            (pc))) 362 {branch_zero_di} (insn_list 18 (nil))
+    (expr_list:REG_DEAD (reg:DI 118)
+        (nil)))
+;; End of basic block 0
+
+;; Start of basic block 1, registers live: 1 [$1] 29 [$sp] 30 [$fp] 117
+(note 36 20 23 [bb 1] NOTE_INSN_BASIC_BLOCK)
+
+(insn 23 36 24 (set (reg/v:DF 116)
+        (reg:DF 117)) 289 {movdf_internal2a} (nil)
+    (expr_list:REG_DEAD (reg:DF 117)
+        (expr_list:REG_EQUAL (const_double:DF (cc0) 0 0 [0])
+            (nil))))
+;; End of basic block 1
+
+;; Start of basic block 2, registers live: 1 [$1] 29 [$sp] 30 [$fp] 116
+(code_label 24 23 37 3 "")
+
+(note 37 24 27 [bb 2] NOTE_INSN_BASIC_BLOCK)
+
+(insn 27 37 28 (set (reg/i:DF 2 v0)
+        (reg/v:DF 116)) 289 {movdf_internal2a} (nil)
+    (expr_list:REG_DEAD (reg/v:DF 116)
+        (nil)))
+
+(insn 28 27 0 (use (reg/i:DF 2 v0)) -1 (insn_list 27 (nil))
+    (expr_list:REG_DEAD (reg/i:DF 2 v0)
+        (nil)))
+;; End of basic block 2
+

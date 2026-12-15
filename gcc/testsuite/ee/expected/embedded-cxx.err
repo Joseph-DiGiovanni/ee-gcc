@@ -1,0 +1,9 @@
+embedded-cxx.cc:9: warning: Embedded C++ prohibits multiple inheritance
+embedded-cxx.cc: In method `int C::f(int)':
+embedded-cxx.cc:10: warning: Embedded C++ prohibits use of static_cast
+embedded-cxx.cc: At top level:
+embedded-cxx.cc:11: warning: Embedded C++ prohibits use of templates
+embedded-cxx.cc:12: warning: further uses of namespaces with Embedded C++ enabled
+embedded-cxx.cc:13: warning: further uses of namespaces with Embedded C++ enabled
+embedded-cxx.cc:14: warning: Embedded C++ prohibits use of mutable
+embedded-cxx.cc:15: warning: Embedded C++ prohibits use of exception handling
