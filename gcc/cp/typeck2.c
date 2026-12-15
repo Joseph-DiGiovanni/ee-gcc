@@ -282,7 +282,7 @@ ack (s, v, v2)
   extern char * progname;
   
   if (input_filename)
-    fprintf (stderr, "%s:%d: ", input_filename, lineno);
+    fprintf (stderr, FILE_AND_LINE_FORMAT, input_filename, lineno);
   else
     fprintf (stderr, "%s: ", progname);
 

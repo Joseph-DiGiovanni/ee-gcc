@@ -967,6 +967,14 @@ two definitions were merged.
 This option is no longer useful on most targets, now that support has
 been added for putting variables into BSS without making them common.
 
+@item -fdevstudio
+Print error and warning messages as @samp{@var{file}(@var{line}) :}
+instead of @samp{@var{file}:@var{line}:}.
+
+@item -fdefault-single-float
+Make a floating constant without a suffix a @code{float}, as if it had
+an @samp{f}.
+
 @item -fdollars-in-identifiers
 Accept @samp{$} in identifiers.  You can also explicitly prohibit use of
 @samp{$} with the option @samp{-fno-dollars-in-identifiers}.  (GNU C allows
@@ -1598,6 +1606,10 @@ Warn about anything that depends on the ``size of'' a function type or
 of @code{void}.  GNU C assigns these types a size of 1, for
 convenience in calculations with @code{void *} pointers and pointers
 to functions.
+
+@item -Wpromote-doubles
+Warn about each floating constant without a suffix, which is promoted
+to @code{double}.
 
 @item -Wbad-function-cast
 Warn whenever a function call is cast to a non-matching type.

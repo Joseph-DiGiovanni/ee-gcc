@@ -532,6 +532,10 @@ int warn_traditional;
 
 int warn_pointer_arith;
 
+/* Nonzero means warn about each floating constant of type double
+   (-Wpromote-doubles: `constant promoted to double').  */
+
+int warn_promote_doubles;
 
 /* Nonzero means warn for non-prototype function decls
    or non-prototyped defs without previous prototype.  */
@@ -795,6 +799,10 @@ c_decode_option (argc, argv)
     warn_pointer_arith = 1;
   else if (!strcmp (p, "-Wno-pointer-arith"))
     warn_pointer_arith = 0;
+  else if (!strcmp (p, "-Wpromote-doubles"))
+    warn_promote_doubles = 1;
+  else if (!strcmp (p, "-Wno-promote-doubles"))
+    warn_promote_doubles = 0;
   else if (!strcmp (p, "-Wstrict-prototypes"))
     warn_strict_prototypes = 1;
   else if (!strcmp (p, "-Wno-strict-prototypes"))

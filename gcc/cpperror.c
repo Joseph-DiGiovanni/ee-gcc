@@ -79,11 +79,18 @@ cpp_print_containing_files (pfile)
 
 void
 cpp_file_line_for_message (pfile, filename, line, column)
-     cpp_reader *pfile ATTRIBUTE_UNUSED;
+     cpp_reader *pfile;
      char *filename;
      int line, column;
 {
-  if (column > 0)
+  if (pfile->devstudio)
+    {
+      if (column > 0)
+	fprintf (stderr, "%s(%d):%d: ", filename, line, column);
+      else
+	fprintf (stderr, "%s(%d) : ", filename, line);
+    }
+  else if (column > 0)
     fprintf (stderr, "%s:%d:%d: ", filename, line, column);
   else
     fprintf (stderr, "%s:%d: ", filename, line);

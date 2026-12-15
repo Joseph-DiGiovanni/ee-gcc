@@ -199,6 +199,7 @@ init_parse (filename)
 #endif
 #else /* !USE_CPPLIB */
   parse_in.show_column = 1;
+  parse_in.devstudio = flag_devstudio;
   if (! cpp_start_read (&parse_in, filename))
     exit (FATAL_EXIT_CODE);	/* cpplib has reported the error.  */
 
@@ -1585,6 +1586,10 @@ yylex ()
 		    c = GETC();
 		  }
 
+		if (flag_default_single_float)
+		  fflag = 1;
+		else if (warn_promote_doubles && !fflag && !lflag)
+		  warning ("constant promoted to double");
 
 		/* The second argument, machine_mode, of REAL_VALUE_ATOF
 		   tells the desired precision of the binary result

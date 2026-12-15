@@ -456,6 +456,10 @@ extern int flag_const_strings;
 
 extern int warn_pointer_arith;
 
+/* Nonzero means warn about each floating constant of type double.  */
+
+extern int warn_promote_doubles;
+
 /* Nonzero means warn for all old-style non-prototype function decls.  */
 
 extern int warn_strict_prototypes;

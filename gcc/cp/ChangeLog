@@ -1,5 +1,9 @@
 2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* typeck2.c (ack): Use FILE_AND_LINE_FORMAT.
+
+2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* init.c (building_new_constructor): New.
 	(build_new_1): Set it while the constructor is looked up.
 	* cp-tree.h (building_new_constructor): Declare.

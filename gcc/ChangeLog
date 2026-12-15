@@ -1,5 +1,24 @@
 2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* toplev.c (flag_devstudio, flag_default_single_float): New.
+	(f_options): Add devstudio and default-single-float.
+	(report_file_and_line, vsorry): Use FILE_AND_LINE_FORMAT.
+	* flags.h (flag_devstudio, flag_default_single_float): Declare.
+	(FILE_AND_LINE_FORMAT): New.
+	* c-decl.c (warn_promote_doubles): New.
+	(c_decode_option): Take -Wpromote-doubles.
+	* c-tree.h (warn_promote_doubles): Declare.
+	* c-lex.c (init_parse): Pass flag_devstudio to cpplib.
+	(yylex): Make an unsuffixed floating constant a float with
+	-fdefault-single-float; warn of a double with
+	-Wpromote-doubles.
+	* cpplib.h (struct cpp_reader): Add devstudio.
+	* cpperror.c (cpp_file_line_for_message): Use it.
+	* invoke.texi: Document -fdevstudio,
+	-fdefault-single-float and -Wpromote-doubles.
+
+2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* c-decl.c (current_function_has_declspecs): New.
 	(start_function): Set it.
 	(finish_function): Set clean_sibcall_blocks from it.

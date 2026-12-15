@@ -612,6 +612,17 @@ int flag_live_range;
 int flag_live_range_gdb = 1;
 int flag_live_range_scope;
 
+/* -fdevstudio: messages give the place as `FILE(LINE) : ' (cpplib's
+   `FILE(LINE):COL: '), as Microsoft's compilers do.  */
+
+int flag_devstudio;
+
+/* -fdefault-single-float: a floating constant without a suffix has type
+   float in C, as if it had an `f' (`1.0L' is then an error, both `f' and
+   `l').  */
+
+int flag_default_single_float;
+
 /* -offset-info FILE: the members of each named structure the C front end
    lays out, written to FILE as `.equ TAG_MEMBER,OFFSET'.  */
 
@@ -881,6 +892,8 @@ lang_independent_options f_options[] =
    "Perform a number of minor, expensive optimisations" },
   {"thread-jumps", &flag_thread_jumps, 1,
    "Perform jump threading optimisations"},
+  {"devstudio", &flag_devstudio, 1,
+   "Produce errors and warnings in devstudio format" },
   {"strength-reduce", &flag_strength_reduce, 1,
    "Perform strength reduction optimisations" },
   {"unroll-loops", &flag_unroll_loops, 1,
@@ -953,6 +966,12 @@ lang_independent_options f_options[] =
   {"sched-spec-load-dangerous",&flag_schedule_speculative_load_dangerous, 1,
    "Allow speculative motion of more loads" },
 #endif  /* HAIFA */
+  {"default-single-float", &flag_default_single_float, 1,
+#ifdef COMPAT_OPTION_TEXT
+   "Any integer will default to type float rather than double" },
+#else
+   "Make floating constants without a suffix float" },
+#endif
   {"branch-count-reg",&flag_branch_on_count_reg, 1,
    "Replace add,compare,branch with branch on count reg"},
   {"optimize-comparisons", &flag_optimize_comparisons, 1,
@@ -1145,6 +1164,8 @@ documented_lang_options[] =
   { "-Wno-parentheses", "" },
   { "-Wpointer-arith", "Warn about function pointer arithmetic" },
   { "-Wno-pointer-arith", "" },
+  { "-Wpromote-doubles", "Warn if GCC promotes something to a double" },
+  { "-Wno-promote-doubles", "" },
   { "-Wredundant-decls",
     "Warn about multiple declarations of the same object" },
   { "-Wno-redundant-decls", "" },
@@ -1715,7 +1736,7 @@ report_file_and_line (file, line, warn)
      int warn;
 {
   if (file)
-    fprintf (stderr, "%s:%d: ", file, line);
+    fprintf (stderr, FILE_AND_LINE_FORMAT, file, line);
   else
     fprintf (stderr, "%s: ", progname);
 
@@ -2282,7 +2303,7 @@ vsorry (msgid, ap)
 {
   sorrycount++;
   if (input_filename)
-    fprintf (stderr, "%s:%d: ", input_filename, lineno);
+    fprintf (stderr, FILE_AND_LINE_FORMAT, input_filename, lineno);
   else
     fprintf (stderr, "%s: ", progname);
   notice ("sorry, not implemented: ");

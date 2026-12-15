@@ -203,6 +203,9 @@ struct cpp_reader
   /* Print column number in error messages. */
   char show_column;
 
+  /* Give the place of a message as `FILE(LINE):COL: ' (cc1 -fdevstudio). */
+  char devstudio;
+
   /* We're printed a warning recommending against using #import. */
   char import_warning;
 
