@@ -166,3 +166,6 @@ Boston, MA 02111-1307, USA.  */
    with GNU 2.9-ee-991111b and 2.9-ee-991111-01.  */
 #define TEMP_SLOT_ALIAS_SETS 0
 #define COPY_RTX_FEW_FLAGS
+
+/* Copy loop exit tests of up to 30 insns to the loop entry.  */
+#define LOOP_EXIT_TEST_MAX_INSNS 30

@@ -1,5 +1,11 @@
 2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* jump.c (LOOP_EXIT_TEST_MAX_INSNS): New, default 20.
+	(duplicate_loop_exit_test): Use it.
+	* config/mips/r5900.h (LOOP_EXIT_TEST_MAX_INSNS): Define as 30.
+
+2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* expr.c (expand_builtin): Emit a CONST around CONSTANT_P_RTX.
 	(emit_move_insn): No special case for CONSTANT_P_RTX.
 	* cse.c (fold_rtx): Fold a CONST of a CONSTANT_P_RTX to 0 or 1,

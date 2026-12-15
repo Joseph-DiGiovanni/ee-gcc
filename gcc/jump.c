@@ -66,6 +66,11 @@ Boston, MA 02111-1307, USA.  */
 #include "except.h"
 #include "toplev.h"
 
+/* The most insns of a loop exit test that is copied to the loop entry.  */
+#ifndef LOOP_EXIT_TEST_MAX_INSNS
+#define LOOP_EXIT_TEST_MAX_INSNS 20
+#endif
+
 /* ??? Eventually must record somehow the labels used by jumps
    from nested functions.  */
 /* Pre-record the next or previous real insn for each label?
@@ -2637,7 +2642,8 @@ duplicate_loop_exit_test (loop_start)
      this restriction should not be necessary, copying an insn with
      ASM_OPERANDS can confuse asm_noperands in some cases.
 
-     Also, don't do this if the exit code is more than 20 insns.  */
+     Also, don't do this if the exit code is more than
+     LOOP_EXIT_TEST_MAX_INSNS insns.  */
 
   for (insn = exitcode;
        insn
@@ -2680,7 +2686,7 @@ duplicate_loop_exit_test (loop_start)
 	     so get rid of them here.  */
 	  while ((p = find_reg_note (insn, REG_WAS_0, NULL_RTX)) != 0)
 	    remove_note (insn, p);
-	  if (++num_insns > 20
+	  if (++num_insns > LOOP_EXIT_TEST_MAX_INSNS
 	      || find_reg_note (insn, REG_RETVAL, NULL_RTX)
 	      || find_reg_note (insn, REG_LIBCALL, NULL_RTX)
 	      || asm_noperands (PATTERN (insn)) > 0)
