@@ -141,6 +141,11 @@ extern int warn_aggregate_return;
 
 extern int warn_promote_doubles;
 
+/* -Wsoftware-math-library and -Wsoftware-extern-library.  */
+
+extern int warn_software_math_library;
+extern int warn_software_extern_library;
+
 /* Nonzero if generating code to do profiling.  */
 
 extern int profile_flag;

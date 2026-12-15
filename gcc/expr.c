@@ -834,6 +834,7 @@ convert_move (to, from, unsignedp)
 
       value = emit_library_call_value (libcall, NULL_RTX, 1, to_mode,
 				       1, from, from_mode);
+      software_library_call_warning (1);
       emit_move_insn (to, value);
       return;
     }

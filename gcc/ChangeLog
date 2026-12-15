@@ -1,5 +1,21 @@
 2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* toplev.c (warn_software_math_library)
+	(warn_software_extern_library): New variables.
+	(documented_lang_options): Add -Wsoftware-math-library and
+	-Wsoftware-extern-library.
+	* flags.h (warn_software_math_library)
+	(warn_software_extern_library): Declare.
+	* c-decl.c (c_decode_option): Handle them.
+	* calls.c (software_library_call_warning): New function.
+	(emit_library_call, emit_library_call_value): Call it.
+	* expr.h (software_library_call_warning): Declare.
+	* optabs.c (expand_binop, expand_unop, expand_complex_abs)
+	(expand_float, expand_fix): Call it after a library call.
+	* expr.c (convert_move): Likewise.
+
+2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* toplev.c (flag_default_single_float, warn_promote_doubles): New
 	variables.
 	(f_options): Add -fdefault-single-float.

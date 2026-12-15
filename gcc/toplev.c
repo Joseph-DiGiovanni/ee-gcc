@@ -1076,6 +1076,12 @@ documented_lang_options[] =
   { "-Wno-implicit", "" },
   { "-Wpromote-doubles", "Warn when the compiler promotes a float to a double" },
   { "-Wno-promote-doubles", "" },
+  { "-Wsoftware-math-library",
+    "Warn when the compiler has to insert a software math library call" },
+  { "-Wno-software-math-library", "" },
+  { "-Wsoftware-extern-library",
+    "Warn when the compiler has to insert an external software library call" },
+  { "-Wno-software-extern-library", "" },
   { "-Wimport", "Warn about the use of the #import directive" },
   { "-Wno-import", "" },
   { "-Wlong-long","" },
@@ -1261,6 +1267,13 @@ int warn_aggregate_return;
    (-Wpromote-doubles).  */
 
 int warn_promote_doubles;
+
+/* Nonzero means warn where a library call does arithmetic the
+   hardware lacks (-Wsoftware-math-library), or where any library call
+   is emitted (-Wsoftware-extern-library).  */
+
+int warn_software_math_library;
+int warn_software_extern_library;
 
 /* Likewise for -W.  */
 

@@ -2553,6 +2553,27 @@ expand_call (exp, target, ignore)
    optimized.  For instance, the instruction scheduler may incorrectly
    move memory references across the non-const call.  */
 
+/* Warn, at most once per source line, that a library call is emitted:
+   with -Wsoftware-extern-library about every one, else, if MATH, with
+   -Wsoftware-math-library about one that does arithmetic.  */
+
+void
+software_library_call_warning (math)
+     int math;
+{
+  static int last_line = -1;
+
+  if (lineno == last_line)
+    return;
+  if (warn_software_extern_library)
+    warning ("external software library call");
+  else if (math && warn_software_math_library)
+    warning ("software math library call!");
+  else
+    return;
+  last_line = lineno;
+}
+
 void
 emit_library_call VPROTO((rtx orgfun, int no_queue, enum machine_mode outmode,
 			  int nargs, ...))
@@ -2603,6 +2624,8 @@ emit_library_call VPROTO((rtx orgfun, int no_queue, enum machine_mode outmode,
 #endif
 
   VA_START (p, nargs);
+
+  software_library_call_warning (0);
 
 #ifndef ANSI_PROTOTYPES
   orgfun = va_arg (p, rtx);
@@ -3101,6 +3124,8 @@ emit_library_call_value VPROTO((rtx orgfun, rtx value, int no_queue,
 #endif
 
   VA_START (p, nargs);
+
+  software_library_call_warning (0);
 
 #ifndef ANSI_PROTOTYPES
   orgfun = va_arg (p, rtx);

@@ -1846,6 +1846,7 @@ expand_binop (mode, binoptab, op0, op1, target, unsignedp, methods)
       value = emit_library_call_value (binoptab->handlers[(int) mode].libfunc,
 				       NULL_RTX, 1, mode, 2,
 				       op0, mode, op1x, op1_mode);
+      software_library_call_warning (1);
 
       insns = get_insns ();
       end_sequence ();
@@ -2328,6 +2329,7 @@ expand_unop (mode, unoptab, op0, target, unsignedp)
 	 if the libcall is cse'd or moved.  */
       value = emit_library_call_value (unoptab->handlers[(int) mode].libfunc,
 				       NULL_RTX, 1, mode, 1, op0, mode);
+      software_library_call_warning (1);
       insns = get_insns ();
       end_sequence ();
 
@@ -2636,6 +2638,7 @@ expand_complex_abs (mode, op0, target, unsignedp)
 	 if the libcall is cse'd or moved.  */
       value = emit_library_call_value (abs_optab->handlers[(int) mode].libfunc,
 				       NULL_RTX, 1, submode, 1, op0, mode);
+      software_library_call_warning (1);
       insns = get_insns ();
       end_sequence ();
 
@@ -4104,6 +4107,7 @@ expand_float (to, from, unsignedp)
       value = emit_library_call_value (libfcn, NULL_RTX, 1,
 				       GET_MODE (to),
 				       1, from, GET_MODE (from));
+      software_library_call_warning (1);
       insns = get_insns ();
       end_sequence ();
 
@@ -4337,6 +4341,7 @@ expand_fix (to, from, unsignedp)
       value = emit_library_call_value (libfcn, NULL_RTX, 1, GET_MODE (to),
 
 				       1, from, GET_MODE (from));
+      software_library_call_warning (1);
       insns = get_insns ();
       end_sequence ();
 

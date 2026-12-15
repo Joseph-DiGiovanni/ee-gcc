@@ -757,6 +757,14 @@ c_decode_option (argc, argv)
     warn_promote_doubles = 1;
   else if (!strcmp (p, "-Wno-promote-doubles"))
     warn_promote_doubles = 0;
+  else if (!strcmp (p, "-Wsoftware-math-library"))
+    warn_software_math_library = 1;
+  else if (!strcmp (p, "-Wno-software-math-library"))
+    warn_software_math_library = 0;
+  else if (!strcmp (p, "-Wsoftware-extern-library"))
+    warn_software_extern_library = 1;
+  else if (!strcmp (p, "-Wno-software-extern-library"))
+    warn_software_extern_library = 0;
   else if (!strcmp (p, "-Wimplicit"))
     {
       warn_implicit_int = 1;
