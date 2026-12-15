@@ -1,5 +1,11 @@
 2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* rtti.c (build_x_typeid): Do not test the pointer of typeid (*p)
+	for null.
+	(throw_bad_typeid): Remove.
+
+2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* init.c (init_init_processing): Align the array cookie like a
 	long long (16 bytes).
 

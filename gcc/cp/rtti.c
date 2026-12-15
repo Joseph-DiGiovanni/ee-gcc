@@ -47,7 +47,6 @@ static void expand_attr_desc PROTO((tree, tree));
 static void expand_ptr_desc PROTO((tree, tree));
 static void expand_generic_desc PROTO((tree, tree, const char *));
 static tree throw_bad_cast PROTO((void));
-static tree throw_bad_typeid PROTO((void));
 
 tree type_info_type_node;
 tree tinfo_fn_id;
@@ -172,12 +171,6 @@ throw_bad_cast ()
 {
   return call_void_fn ("__throw_bad_cast");
 }
-
-static tree
-throw_bad_typeid ()
-{
-  return call_void_fn ("__throw_bad_typeid");
-}
 
 /* Return the type_info function associated with the expression EXP.  If
    EXP is a reference to a polymorphic class, return the dynamic type;
@@ -260,9 +253,7 @@ tree
 build_x_typeid (exp)
      tree exp;
 {
-  tree cond = NULL_TREE;
   tree type;
-  int nonnull;
 
   if (! flag_rtti)
     {
@@ -279,16 +270,7 @@ build_x_typeid (exp)
   if (processing_template_decl)
     return build_min_nt (TYPEID_EXPR, exp);
 
-  if (TREE_CODE (exp) == INDIRECT_REF
-      && TREE_CODE (TREE_TYPE (TREE_OPERAND (exp, 0))) == POINTER_TYPE
-      && TYPE_VIRTUAL_P (TREE_TYPE (exp))
-      && ! resolves_to_fixed_type_p (exp, &nonnull)
-      && ! nonnull)
-    {
-      exp = stabilize_reference (exp);
-      cond = cp_convert (boolean_type_node, TREE_OPERAND (exp, 0));
-    }
-
+  /* typeid (*p) does not test P for null.  */
   exp = get_tinfo_fn_dynamic (exp);
 
   if (exp == error_mark_node)
@@ -296,16 +278,6 @@ build_x_typeid (exp)
 
   type = TREE_TYPE (tinfo_fn_type);
   exp = build_call (exp, type, NULL_TREE);
-
-  if (cond)
-    {
-      tree bad = throw_bad_typeid ();
-
-      bad = build_compound_expr
-	(expr_tree_cons (NULL_TREE, bad, build_expr_list
-		    (NULL_TREE, cp_convert (type, integer_zero_node))));
-      exp = build (COND_EXPR, type, cond, exp, bad);
-    }
 
   return convert_from_reference (exp);
 }
