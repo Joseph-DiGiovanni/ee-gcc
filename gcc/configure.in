@@ -3648,8 +3648,16 @@ else
 	gcc_version_trigger=${srcdir}/version.c
 fi
 changequote(,)dnl
-gcc_version=`sed -e 's/.*\"\([^ \"]*\)[ \"].*/\1/' < ${gcc_version_trigger}`
+gcc_version=`sed -n -e '/version_string/{s/.*\"\([^ \"]*\)[ \"].*/\1/p;q;}' < ${gcc_version_trigger}`
 changequote([,])dnl
+
+# The version the driver looks for its programs under and the programs
+# are installed under: the release without its build letter
+# (2.9-ee-991111 for 2.9-ee-991111b).
+changequote(,)dnl
+target_version=`echo $gcc_version | sed -e 's/[a-z]*$//'`
+changequote([,])dnl
+AC_SUBST(target_version)
 
 # Internationalization
 PACKAGE=gcc

@@ -139,6 +139,7 @@ extern int rtx_equal_function_value_matters;
 extern char **environ;
 #endif
 extern char *version_string, *language_string;
+extern char *version_build, *version_host_compiler;
 
 /* Carry information from ASM_DECLARE_OBJECT_NAME
    to ASM_FINISH_DECLARE_OBJECT.  */
@@ -4925,6 +4926,10 @@ main (argc, argv)
     --p;
   progname = p;
 
+  /* The version is the release with its build, the integrated
+     preprocessor's __VERSION__ too.  */
+  version_string = concat (version_string, version_build, NULL_PTR);
+
 #if defined (RLIMIT_STACK) && defined (HAVE_GETRLIMIT) && defined (HAVE_SETRLIMIT)
   /* Get rid of any avoidable limit on stack size.  */
   {
@@ -5685,17 +5690,10 @@ print_version (file, indent)
      FILE *file;
      const char *indent;
 {
-#ifndef __VERSION__
-#define __VERSION__ "[?]"
-#endif
-  fnotice (file,
-#ifdef __GNUC__
-	   "%s%s%s version %s (%s) compiled by GNU C version %s.\n"
-#else
-	   "%s%s%s version %s (%s) compiled by CC.\n"
-#endif
-	   , indent, *indent != 0 ? " " : "",
-	   language_string, version_string, TARGET_NAME, __VERSION__);
+  fnotice (file, "%s%s%s version %s (%s) compiled by %s.\n",
+	   indent, *indent != 0 ? " " : "",
+	   language_string, version_string, TARGET_NAME,
+	   version_host_compiler);
 }
 
 /* Print an option value and return the adjusted position in the line.

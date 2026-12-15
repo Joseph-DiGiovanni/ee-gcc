@@ -1,3 +1,8 @@
+2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
+	* configure: Take the version from the version_string line of
+	gcc/version.c.
+
 2026-12-13  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
 	* config.sub (ee): New alias for mips64r5900el-scei-elf.
