@@ -1,5 +1,10 @@
 2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* configure (--enable-win32-compat): Compile with
+	-malign-double, -mms-bitfields and -DGCC_OWN_OBSTACK.
+
+2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* configure: Take the version from the version_string line of
 	gcc/version.c.
 

@@ -1,5 +1,13 @@
 2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* parse.y (structsp): A class head that is
+	error_mark_node is not a class type.
+	(base_class.1): A base class that is not a type is
+	error_mark_node.
+	* parse.c: Regenerate.
+
+2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* Make-lang.in (g++$(exeext)): Link textmode.o.
 
 2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>

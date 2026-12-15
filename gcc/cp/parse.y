@@ -2147,7 +2147,7 @@ structsp:
 	| class_head  %prec EMPTY
 		{
 		  $$.new_type_flag = 0;
-		  if (TYPE_BINFO ($1) == NULL_TREE)
+		  if ($1 == error_mark_node || TYPE_BINFO ($1) == NULL_TREE)
 		    {
 		      cp_error ("%T is not a class type", $1);
 		      $$.t = error_mark_node;
@@ -2306,7 +2306,10 @@ base_class:
 
 base_class.1:
 	  typename_sub
-		{ if ($$ != error_mark_node) $$ = TYPE_MAIN_DECL ($1); }
+		{ if (TREE_CODE_CLASS (TREE_CODE ($1)) == 't')
+		    $$ = TYPE_MAIN_DECL ($1);
+		  else
+		    $$ = error_mark_node; }
 	| nonnested_type
 	| SIGOF '(' expr ')'
 		{

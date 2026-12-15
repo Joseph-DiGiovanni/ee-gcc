@@ -1074,6 +1074,22 @@ if [ x"${default_cflags}" = xyes ]; then
   rm -f conftest*
 fi
 
+# --enable-win32-compat: build the programs to behave as the Win32
+# programs of the EE toolchain do.  Besides their text mode I/O
+# (gcc/configure), lay out structures as the Microsoft compiler does
+# (doubles and long longs aligned to 8, Microsoft bit-field packing),
+# which a Win32 host compiler does already, and use libiberty's
+# obstacks, aligned for that double.  Invalid input that makes the
+# parser read past the end of a tree node depends on that layout for
+# its messages and exit status.
+if [ x"${enable_win32_compat}" = xyes ]; then
+  case "${host}" in
+    *-*-mingw32* | *-*-cygwin*) ;;
+    *) CFLAGS="${CFLAGS} -malign-double -mms-bitfields" ;;
+  esac
+  CFLAGS="${CFLAGS} -DGCC_OWN_OBSTACK"
+fi
+
 export CC
 export CXX
 export CFLAGS

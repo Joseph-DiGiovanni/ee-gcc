@@ -41,7 +41,10 @@
    files, it is simpler to just do this in the source for each such file.  */
 
 #include <stdio.h>		/* Random thing to get __GNU_LIBRARY__.  */
-#if !defined (_LIBC) && defined (__GNU_LIBRARY__) && __GNU_LIBRARY__ > 1
+/* GCC_OWN_OBSTACK: always compile this copy, for a host without the GNU
+   C library, whose obstacks align objects as DEFAULT_ALIGNMENT below
+   says for that host's double.  */
+#if !defined (_LIBC) && defined (__GNU_LIBRARY__) && __GNU_LIBRARY__ > 1 && !defined (GCC_OWN_OBSTACK)
 #include <gnu-versions.h>
 #if _GNU_OBSTACK_INTERFACE_VERSION == OBSTACK_INTERFACE_VERSION
 #define ELIDE_CODE
