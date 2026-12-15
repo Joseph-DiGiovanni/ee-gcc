@@ -33,6 +33,7 @@ typedef unsigned char U_CHAR;
 #include "pcp.h"
 #include "intl.h"
 #include "prefix.h"
+#include "textio.h"
 
 #ifdef MULTIBYTE_CHARS
 #include "mbchar.h"
@@ -881,7 +882,7 @@ static int deps_column;
 static int ignore_srcdir;
 
 static int safe_read PROTO((int, char *, int));
-static void safe_write PROTO((int, char *, int));
+static void write_stdout PROTO((char *, int));
 static void eprint_string PROTO((const char *, size_t));
 
 int main PROTO((int, char **));
@@ -1065,36 +1066,15 @@ safe_read (desc, ptr, len)
   return len - left;
 }
 
-/* Write LEN bytes at PTR to descriptor DESC,
-   retrying if necessary, and treating any real error as fatal.
-   If MAX_WRITE_LEN is defined, write at most that many bytes at a time.  */
+/* Write LEN bytes at PTR to the output, a text-mode stream.  */
 
 static void
-safe_write (desc, ptr, len)
-     int desc;
+write_stdout (ptr, len)
      char *ptr;
      int len;
 {
-  int wcount, written;
-
-  while (len > 0) {
-    wcount = len;
-#ifdef MAX_WRITE_LEN
-    if (wcount > MAX_WRITE_LEN)
-      wcount = MAX_WRITE_LEN;
-#endif
-    written = write (desc, ptr, wcount);
-    if (written < 0)
-      {
-#ifdef EINTR
-	if (errno == EINTR)
-	  continue;
-#endif
-	pfatal_with_name (out_fname);
-      }
-    ptr += written;
-    len -= written;
-  }
+  if (fwrite (ptr, 1, len, stdout) != len)
+    pfatal_with_name (out_fname);
 }
 
 /* Print a string to stderr, with extra handling in case it contains
@@ -1259,7 +1239,8 @@ main (argc, argv)
   (void) bindtextdomain (PACKAGE, localedir);
   (void) textdomain (PACKAGE);
 
-  progname = base_name (argv[0]);
+  text_stdio ();
+  progname = text_progname (base_name (argv[0]));
 
 #ifdef VMS
   {
@@ -1450,7 +1431,7 @@ main (argc, argv)
 	  pcp_fname = argv[++i];
 	  pcp_outfile
 	    = ((pcp_fname[0] != '-' || pcp_fname[1] != '\0')
-	       ? fopen (pcp_fname, "w")
+	       ? text_fopen (pcp_fname, "w")
 	       : stdout);
 	  if (pcp_outfile == 0)
 	    pfatal_with_name (pcp_fname);
@@ -2115,6 +2096,7 @@ main (argc, argv)
     fp->length = safe_read (f, (char *) fp->buf, s);
     if (fp->length < 0) goto perror;
   }
+  fp->length = text_convert_input ((char *) fp->buf, fp->length);
   fp->bufp = fp->buf;
   fp->if_stack = if_stack;
 
@@ -2137,7 +2119,7 @@ main (argc, argv)
 
   if (!out_fname || !strcmp (out_fname, ""))
     out_fname = "stdout";
-  else if (! freopen (out_fname, "w", stdout))
+  else if (! text_reopen_stdout (out_fname))
     pfatal_with_name (out_fname);
 
   output_line_directive (fp, &outbuf, 0, same_file);
@@ -2179,7 +2161,7 @@ main (argc, argv)
   if (print_deps) {
     /* Don't actually write the deps file if compilation has failed.  */
     if (errors == 0) {
-      if (deps_file && ! (deps_stream = fopen (deps_file, deps_mode)))
+      if (deps_file && ! (deps_stream = text_fopen (deps_file, deps_mode)))
 	pfatal_with_name (deps_file);
       fputs (deps_buffer, deps_stream);
       putc ('\n', deps_stream);
@@ -5281,6 +5263,7 @@ finclude (f, inc, op, system_header_p, dirptr)
     fp->bufp = fp->buf;
     fp->length = st_size;
   }
+  fp->length = text_convert_input ((char *) fp->buf, fp->length);
 
   if ((fp->length > 0 && fp->buf[fp->length - 1] != '\n')
       /* Backslash-newline at end is not good enough.  */
@@ -5625,9 +5608,8 @@ write_output ()
 			      (char *) next_string->filename,
 			      strlen ((char *) next_string->filename)),
 		"\n");
-	safe_write (fileno (stdout), line_directive, strlen (line_directive));
-	safe_write (fileno (stdout),
-		    (char *) next_string->contents, next_string->len);
+	write_stdout (line_directive, strlen (line_directive));
+	write_stdout ((char *) next_string->contents, next_string->len);
       }	      
       next_string = next_string->chain;
     }
@@ -5637,7 +5619,7 @@ write_output ()
 		- (cur_buf_loc - outbuf.buf))
 	     : outbuf.bufp - cur_buf_loc);
       
-      safe_write (fileno (stdout), (char *) cur_buf_loc, len);
+      write_stdout ((char *) cur_buf_loc, len);
       cur_buf_loc += len;
     }
   }

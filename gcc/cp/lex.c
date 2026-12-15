@@ -37,6 +37,7 @@ Boston, MA 02111-1307, USA.  */
 #include "c-pragma.h"
 #include "toplev.h"
 #include "output.h"
+#include "../textio.h"
 
 #ifdef MULTIBYTE_CHARS
 #include "mbchar.h"
@@ -504,7 +505,7 @@ init_parse (filename)
       filename = "stdin";
     }
   else
-    finput = fopen (filename, "r");
+    finput = text_fopen (filename, "r");
   if (finput == 0)
     pfatal_with_name (filename);
 

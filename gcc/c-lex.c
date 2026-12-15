@@ -32,6 +32,7 @@ Boston, MA 02111-1307, USA.  */
 #include "c-pragma.h"
 #include "toplev.h"
 #include "intl.h"
+#include "textio.h"
 
 /* MULTIBYTE_CHARS support only works for native compilers.
    ??? Ideally what we want is to model widechar support after
@@ -194,7 +195,7 @@ init_parse (filename)
       filename = "stdin";
     }
   else
-    finput = fopen (filename, "r");
+    finput = text_fopen (filename, "r");
   if (finput == 0)
     pfatal_with_name (filename);
 

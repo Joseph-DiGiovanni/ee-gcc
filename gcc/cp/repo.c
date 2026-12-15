@@ -32,6 +32,7 @@ Boston, MA 02111-1307, USA.  */
 #include "input.h"
 #include "obstack.h"
 #include "toplev.h"
+#include "../textio.h"
 
 extern char *getpwd PROTO((void));
 
@@ -286,7 +287,7 @@ open_repo_file (filename)
   obstack_grow (&permanent_obstack, s, p - s);
   repo_name = obstack_copy0 (&permanent_obstack, ".rpo", 4);
 
-  repo_file = fopen (repo_name, "r");
+  repo_file = text_fopen (repo_name, "r");
 }
 
 static char *
@@ -361,7 +362,7 @@ reopen_repo_file_for_write ()
 {
   if (repo_file)
     fclose (repo_file);
-  repo_file = fopen (repo_name, "w");
+  repo_file = text_fopen (repo_name, "w");
 
   if (repo_file == 0)
     {

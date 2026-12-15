@@ -1,5 +1,15 @@
 2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* lex.c: Include ../textio.h.
+	(init_parse): Open the input file with text_fopen.
+	* repo.c: Include ../textio.h.
+	(open_repo_file, reopen_repo_file_for_write): Open the file with
+	text_fopen.
+	* xref.c: Include ../textio.h.
+	(open_xref_file): Open the file with text_fopen.
+
+2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* pt.c (print_template_context): With -fdevstudio, write each place
 	as `FILE(LINE) : error :  instantiated from ...'.
 

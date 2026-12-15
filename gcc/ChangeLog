@@ -1,5 +1,32 @@
 2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* configure.in (--enable-win32-compat): New option, to define
+	WIN32_COMPAT.
+	* configure: Regenerate.
+	* textio.c, textio.h: New files.
+	* Makefile.in (OBJS, CCCP_OBJS): Add textio.o.
+	(textio.o): New rule.
+	(cccp.o): Depend on textio.h.
+	* cccp.c: Include textio.h.
+	(safe_write): Remove.
+	(write_stdout): New function.
+	(write_output): Use it.
+	(main): Call text_stdio and text_progname.  Open the output and
+	the dependency file with text_reopen_stdout and text_fopen.
+	Convert the main input file with text_convert_input.
+	(finclude): Convert the included file with text_convert_input.
+	* toplev.c: Include textio.h.
+	(main): Call text_stdio and text_progname.  With WIN32_COMPAT, -dm
+	prints no memory statistics.
+	(open_dump_file, clean_dump_file, compile_file): Open the dump,
+	aux-info and assembler files with text_fopen.
+	* c-lex.c: Include textio.h.
+	(init_parse): Open the input file with text_fopen.
+	* profile.c (init_branch_prob): Open the .bb, .bbg and .da files in
+	binary mode.
+
+2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* toplev.c (flag_relax_128): New variable.
 	(f_options): Add -frelax-128.
 	* flags.h (flag_relax_128): Declare.

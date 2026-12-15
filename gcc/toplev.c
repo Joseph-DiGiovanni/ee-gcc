@@ -54,6 +54,7 @@ Boston, MA 02111-1307, USA.  */
 #include "expr.h"
 #include "basic-block.h"
 #include "intl.h"
+#include "textio.h"
 
 #ifdef DWARF_DEBUGGING_INFO
 #include "dwarfout.h"
@@ -2728,7 +2729,7 @@ open_dump_file (suffix, function_name)
        strcpy (dumpname, dump_base_name);
        strcat (dumpname, suffix);
        
-       rtl_dump_file = fopen (dumpname, "a");
+       rtl_dump_file = text_fopen (dumpname, "a");
        
        if (rtl_dump_file == NULL)
 	 pfatal_with_name (dumpname);
@@ -2787,7 +2788,7 @@ clean_dump_file (suffix)
   strcpy (dumpname, dump_base_name);
   strcat (dumpname, suffix);
        
-  rtl_dump_file = fopen (dumpname, "w");
+  rtl_dump_file = text_fopen (dumpname, "w");
 
   if (rtl_dump_file == NULL)
     pfatal_with_name (dumpname);       
@@ -3070,7 +3071,7 @@ compile_file (name)
      all the other output files.  */
   if (flag_gen_aux_info)
     {
-      aux_info_file = fopen (aux_info_file_name, "w");
+      aux_info_file = text_fopen (aux_info_file_name, "w");
       if (aux_info_file == 0)
 	pfatal_with_name (aux_info_file_name);
     }
@@ -3222,7 +3223,7 @@ compile_file (name)
 	  if (!strcmp (asm_file_name, "-"))
 	    asm_out_file = stdout;
 	  else
-	    asm_out_file = fopen (asm_file_name, "w");
+	    asm_out_file = text_fopen (asm_file_name, "w");
 	  if (asm_out_file == 0)
 	    pfatal_with_name (asm_file_name);
 	}
@@ -4872,6 +4873,8 @@ main (argc, argv)
   int version_flag = 0;
   char *p;
 
+  text_stdio ();
+
   /* save in case md file wants to emit args as a comment.  */
   save_argc = argc;
   save_argv = argv;
@@ -4883,7 +4886,7 @@ main (argc, argv)
 #endif
 	 )
     --p;
-  progname = p;
+  progname = text_progname (p);
 
 #if defined (RLIMIT_STACK) && defined (HAVE_GETRLIMIT) && defined (HAVE_SETRLIMIT)
   /* Get rid of any avoidable limit on stack size.  */
@@ -5554,7 +5557,7 @@ main (argc, argv)
 
   compile_file (filename);
 
-#if !defined(OS2) && !defined(VMS) && (!defined(_WIN32) || defined (__CYGWIN__)) && !defined(__INTERIX)
+#if !defined(OS2) && !defined(VMS) && (!defined(_WIN32) || defined (__CYGWIN__)) && !defined(__INTERIX) && !defined (WIN32_COMPAT)
   if (flag_print_mem)
     {
       char *lim = (char *) sbrk (0);
@@ -5570,7 +5573,7 @@ main (argc, argv)
 #endif /* not USG */
 #endif
     }
-#endif /* ! OS2 && ! VMS && (! _WIN32 || CYGWIN) && ! __INTERIX */
+#endif /* ! OS2 && ! VMS && (! _WIN32 || CYGWIN) && ! __INTERIX && ! WIN32_COMPAT */
 
   if (errorcount)
     exit (FATAL_EXIT_CODE);

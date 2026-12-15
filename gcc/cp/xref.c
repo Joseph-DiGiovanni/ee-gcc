@@ -26,6 +26,7 @@ Boston, MA 02111-1307, USA.  */
 #include "cp-tree.h"
 #include "input.h"
 #include "toplev.h"
+#include "../textio.h"
 
 extern char *getpwd PROTO((void));
 
@@ -831,7 +832,7 @@ open_xref_file(file)
     }
 #endif /* no XREF_FILE_NAME */
 
-  xref_file = fopen(xref_name, "w");
+  xref_file = text_fopen (xref_name, "w");
 
   if (xref_file == NULL)
     {
