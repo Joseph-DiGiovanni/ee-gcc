@@ -2070,7 +2070,13 @@ dbxout_symbol_location (decl, type, suffix, home)
 	{
 	  letter = 'r';
 	  current_sym_code = N_RSYM;
-	  current_sym_value = DBX_REGISTER_NUMBER (REGNO (XEXP (home, 0)));
+	  /* If the address is still in a pseudo register, that register
+	     got no hard register, as nothing uses it.  DBX_REGISTER_NUMBER
+	     is only meaningful for hard registers, so give 0.  */
+	  if (REGNO (XEXP (home, 0)) >= FIRST_PSEUDO_REGISTER)
+	    current_sym_value = 0;
+	  else
+	    current_sym_value = DBX_REGISTER_NUMBER (REGNO (XEXP (home, 0)));
 	}
       else
 	{

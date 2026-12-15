@@ -1,5 +1,10 @@
 2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* dbxout.c (dbxout_symbol_location): Give register 0 for a
+	variable-sized object whose address is in a pseudo register.
+
+2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* invoke.texi: Document -fembedded-cxx.
 
 2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
