@@ -330,6 +330,10 @@ extern int flag_devstudio;
 
 extern int flag_abslineno;
 
+/* -finline-debugging: line notes of inlined bodies are output.  */
+
+extern int flag_inline_debugging;
+
 /* -fforce-link-once: one-only sections also with debugging
    information.  */
 

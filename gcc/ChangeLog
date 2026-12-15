@@ -1,5 +1,13 @@
 2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* final.c (final_scan_insn): With -fno-inline-debugging, output no
+	line numbers of inlined bodies.
+	* toplev.c (flag_inline_debugging): New variable, 1 by default.
+	(f_options): Add -finline-debugging.
+	* flags.h (flag_inline_debugging): Declare.
+
+2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* c-lex.c (check_newline): With -fabslineno, ignore line markers
 	and #line.
 	* toplev.c (flag_abslineno): New variable.

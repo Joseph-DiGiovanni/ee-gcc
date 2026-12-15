@@ -2236,7 +2236,9 @@ final_scan_insn (insn, file, optimize, prescan, nopeepholes)
             dwarf2out_label (insn);
 #endif
 	}
-      else if (NOTE_LINE_NUMBER (insn) > 0)
+      /* -fno-inline-debugging: no line numbers of inlined bodies.  */
+      else if (NOTE_LINE_NUMBER (insn) > 0
+	       && (flag_inline_debugging || ! RTX_INTEGRATED_P (insn)))
 	/* This note is a line-number.  */
 	{
 	  register rtx note;

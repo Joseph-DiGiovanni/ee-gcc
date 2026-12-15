@@ -626,6 +626,11 @@ int flag_devstudio;
 
 int flag_abslineno;
 
+/* -finline-debugging (on by default): line notes of inlined bodies are
+   output (final.c).  */
+
+int flag_inline_debugging = 1;
+
 /* -fforce-link-once: one-only sections also with debugging information
    (ee.h's SUPPORTS_ONE_ONLY).  */
 
@@ -987,6 +992,8 @@ lang_independent_options f_options[] =
    "optimise stabs debug info" },
   {"rel-stabs", &flag_rel_stabs, 1,
    "release mode (i.e. no source) stabs debug info" },
+  {"inline-debugging", &flag_inline_debugging, 1,
+   "Generate debugging information for inlined functions" },
   {"force-link-once", &flag_force_link_once, 1,
    "Force generation of link_once sections" },
   {"static-dtors", &flag_static_dtors, 1,
