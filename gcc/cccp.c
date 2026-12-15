@@ -273,6 +273,13 @@ static int no_output;
 /* Nonzero means we should look for header.gcc files that remap file names.  */
 static int remap;
 
+/* Nonzero means print the position of a message as `FILE(LINE) : ', the
+   form Microsoft's Developer Studio reads, instead of `FILE:LINE: '.  */
+static int devstudio_format;
+
+/* The format of the line number in a message's position.  */
+#define LINE_FORMAT (devstudio_format ? "(%d) : " : ":%d: ")
+
 /* Nonzero means this file was included with a -imacros or -include
    command line and should not be recorded as an include file.  */
 
@@ -1185,6 +1192,7 @@ print_help ()
   printf ("  -P                        Do not generate #line directives\n");
   printf ("  -$                        Do not include '$' in identifiers\n");
   printf ("  -remap                    Remap file names when including files.\n");
+  printf ("  -fdevstudio               Issue errors and warnings in MS dev studio format.\n");
   printf ("  -h or --help              Display this information\n");
 }
 
@@ -1534,6 +1542,8 @@ main (argc, argv)
 	  user_label_prefix = "_";
 	else if (!strcmp (argv[i], "-fno-leading-underscore"))
 	  user_label_prefix = "";
+	else if (!strcmp (argv[i], "-fdevstudio"))
+	  devstudio_format = 1;
 	break;
 
       case 'M':
@@ -9334,7 +9344,7 @@ verror (msgid, args)
 
   if (ip != NULL) {
     eprint_string (ip->nominal_fname, ip->nominal_fname_len);
-    fprintf (stderr, ":%d: ", ip->lineno);
+    fprintf (stderr, LINE_FORMAT, ip->lineno);
   }
   vnotice (msgid, args);
   fprintf (stderr, "\n");
@@ -9361,7 +9371,7 @@ error_from_errno (name)
 
   if (ip != NULL) {
     eprint_string (ip->nominal_fname, ip->nominal_fname_len);
-    fprintf (stderr, ":%d: ", ip->lineno);
+    fprintf (stderr, LINE_FORMAT, ip->lineno);
   }
 
   fprintf (stderr, "%s: %s\n", name, my_strerror (e));
@@ -9413,7 +9423,7 @@ vwarning (msgid, args)
 
   if (ip != NULL) {
     eprint_string (ip->nominal_fname, ip->nominal_fname_len);
-    fprintf (stderr, ":%d: ", ip->lineno);
+    fprintf (stderr, LINE_FORMAT, ip->lineno);
   }
   notice ("warning: ");
   vnotice (msgid, args);
@@ -9460,7 +9470,7 @@ verror_with_line (line, msgid, args)
 
   if (ip != NULL) {
     eprint_string (ip->nominal_fname, ip->nominal_fname_len);
-    fprintf (stderr, ":%d: ", line);
+    fprintf (stderr, LINE_FORMAT, line);
   }
   vnotice (msgid, args);
   fprintf (stderr, "\n");
@@ -9512,7 +9522,7 @@ vwarning_with_line (line, msgid, args)
 
   if (ip != NULL) {
     eprint_string (ip->nominal_fname, ip->nominal_fname_len);
-    fprintf (stderr, line ? ":%d: " : ": ", line);
+    fprintf (stderr, line ? LINE_FORMAT : ": ", line);
   }
   notice ("warning: ");
   vnotice (msgid, args);
@@ -9594,7 +9604,7 @@ pedwarn_with_file_and_line VPROTO ((const char *file, size_t file_len, int line,
  
   if (file) {
     eprint_string (file, file_len);
-    fprintf (stderr, ":%d: ", line);
+    fprintf (stderr, LINE_FORMAT, line);
   }
   if (pedantic_errors)
     errors++;

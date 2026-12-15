@@ -4298,12 +4298,16 @@ print_template_context (err)
 
   for (; p; p = p->next)
     {
-      fprintf (stderr, "%s:%d:   instantiated from `%s'\n", file, line,
-	       decl_as_string (p->decl, 0));
+      fprintf (stderr, (flag_devstudio
+			? "%s(%d) : error :  instantiated from `%s'\n"
+			: "%s:%d:   instantiated from `%s'\n"),
+	       file, line, decl_as_string (p->decl, 0));
       line = p->line;
       file = p->file;
     }
-  fprintf (stderr, "%s:%d:   instantiated from here\n", file, line);
+  fprintf (stderr, (flag_devstudio
+		    ? "%s(%d) : error :  instantiated from here\n"
+		    : "%s:%d:   instantiated from here\n"), file, line);
 }
 
 /* Called from cp_thing to print the template context for an error.  */

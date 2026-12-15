@@ -1,5 +1,10 @@
 2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* pt.c (print_template_context): With -fdevstudio, write each place
+	as `FILE(LINE) : error :  instantiated from ...'.
+
+2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* decl2.c (lang_decode_option): Handle -Wsoftware-math-library and
 	-Wsoftware-extern-library.
 

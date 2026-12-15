@@ -593,6 +593,11 @@ int flag_byte_bool;
 
 int flag_default_single_float;
 
+/* Nonzero means messages are written as Microsoft Developer Studio
+   reads them: `FILE(LINE) : ' (-fdevstudio).  */
+
+int flag_devstudio;
+
 /* Nonzero means just do syntax checking; don't output anything.  */
 
 int flag_syntax_only = 0;
@@ -866,6 +871,8 @@ lang_independent_options f_options[] =
    "Perform a number of minor, expensive optimisations" },
   {"thread-jumps", &flag_thread_jumps, 1,
    "Perform jump threading optimisations"},
+  {"devstudio", &flag_devstudio, 1,
+   "Produce errors and warnings in devstudio format" },
   {"strength-reduce", &flag_strength_reduce, 1,
    "Perform strength reduction optimisations" },
   {"unroll-loops", &flag_unroll_loops, 1,
@@ -1615,12 +1622,27 @@ report_error_function (file)
   if (input_file_stack && input_file_stack->next != 0
       && input_file_stack_tick != last_error_tick)
     {
-      for (p = input_file_stack->next; p; p = p->next)
-	notice ((p == input_file_stack->next
-		 ?    "In file included from %s:%d"
-		 : ",\n                 from %s:%d"),
-		p->name, p->line);
-      fprintf (stderr, ":\n");
+      if (flag_devstudio)
+	/* Each place on a line of its own; ` :' after each of a list of
+	   several, two spaces before it for the middle ones.  */
+	for (p = input_file_stack->next; p; p = p->next)
+	  {
+	    int first = p == input_file_stack->next;
+
+	    notice ((first
+		     ?    "In file included from \n%s(%d)"
+		     : ",\n                 from \n%s(%d)"),
+		    p->name, p->line);
+	    fputs (first && p->next == 0 ? ":"
+		   : first || p->next == 0 ? " :" : "  :", stderr);
+	  }
+      else
+	for (p = input_file_stack->next; p; p = p->next)
+	  notice ((p == input_file_stack->next
+		   ?    "In file included from %s:%d"
+		   : ",\n                 from %s:%d"),
+		  p->name, p->line);
+      fprintf (stderr, flag_devstudio ? "\n" : ":\n");
       last_error_tick = input_file_stack_tick;
     }
 
@@ -1684,10 +1706,29 @@ report_file_and_line (file, line, warn)
      int line;
      int warn;
 {
-  if (file)
+  /* With -fdevstudio, where the last error was: an error at the same
+     line gets no `error: ', as it continues that one.  */
+  static char *error_file;
+  static int error_line;
+
+  if (file == 0)
+    fprintf (stderr, flag_devstudio ? "%s : " : "%s: ", progname);
+  else if (! flag_devstudio)
     fprintf (stderr, "%s:%d: ", file, line);
   else
-    fprintf (stderr, "%s: ", progname);
+    {
+      fprintf (stderr, "%s(%d) : ", file, line);
+      if (! warn
+	  && (error_file == 0 || line != error_line
+	      || strcmp (file, error_file) != 0))
+	{
+	  notice ("error: ");
+	  if (error_file)
+	    free (error_file);
+	  error_file = xstrdup (file);
+	  error_line = line;
+	}
+    }
 
   if (warn)
     notice ("warning: ");
@@ -2252,9 +2293,10 @@ vsorry (msgid, ap)
 {
   sorrycount++;
   if (input_filename)
-    fprintf (stderr, "%s:%d: ", input_filename, lineno);
+    fprintf (stderr, flag_devstudio ? "%s(%d) : " : "%s:%d: ",
+	     input_filename, lineno);
   else
-    fprintf (stderr, "%s: ", progname);
+    fprintf (stderr, flag_devstudio ? "%s : " : "%s: ", progname);
   notice ("sorry, not implemented: ");
   vnotice (stderr, msgid, ap);
   fputc ('\n', stderr);

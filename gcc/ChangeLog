@@ -1,5 +1,21 @@
 2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* cccp.c (devstudio_format, LINE_FORMAT): New.
+	(print_help): Document -fdevstudio.
+	(main): Accept -fdevstudio.
+	(verror, error_from_errno, vwarning, verror_with_line)
+	(vwarning_with_line, pedwarn_with_file_and_line): Use LINE_FORMAT.
+	* toplev.c (flag_devstudio): New variable.
+	(f_options): Add -fdevstudio.
+	(report_error_function): With -fdevstudio, write each place of the
+	include stack on a line of its own.
+	(report_file_and_line): With -fdevstudio, write `FILE(LINE) : ' and
+	`error: ' before an error not at the place of the previous one.
+	(vsorry): With -fdevstudio, write `FILE(LINE) : '.
+	* flags.h (flag_devstudio): Declare.
+
+2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* toplev.c (warn_software_math_library)
 	(warn_software_extern_library): New variables.
 	(documented_lang_options): Add -Wsoftware-math-library and

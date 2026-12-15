@@ -301,6 +301,10 @@ extern int flag_byte_bool;
 
 extern int flag_default_single_float;
 
+/* -fdevstudio.  */
+
+extern int flag_devstudio;
+
 /* Nonzero allows GCC to violate some IEEE or ANSI rules regarding math
    operations in the interest of optimization.  For example it allows
    GCC to assume arguments to sqrt are nonnegative numbers, allowing
