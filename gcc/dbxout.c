@@ -1626,7 +1626,9 @@ print_int_cst_octal (c)
 		  << (HOST_BITS_PER_WIDE_INT / 3 * 3))
 		 - 1);
 
-      fprintf (asmfile, "%o%01o", (int)beg, (int)middle);
+      /* All of BEG, in as many digits as END.  */
+      print_octal (beg, HOST_BITS_PER_WIDE_INT / 3);
+      fprintf (asmfile, "%01o", (int)middle);
       print_octal (end, HOST_BITS_PER_WIDE_INT / 3);
     }
 }

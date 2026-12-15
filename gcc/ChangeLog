@@ -1,3 +1,8 @@
+2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
+	* dbxout.c (print_int_cst_octal): Print the high part in full, in
+	as many digits as the low part.
+
 2026-12-13  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
 	* config/mips/ee.h (MAKE_DECL_ONE_ONLY, UNIQUE_SECTION_P):
