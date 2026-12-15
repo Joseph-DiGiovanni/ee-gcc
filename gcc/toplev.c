@@ -1099,6 +1099,7 @@ documented_lang_options[] =
   { "-fno-short-enums", "" },
   { "-fshort-wchar", "Override the underlying type for wchar_t to `unsigned short'" },
   { "-fno-short-wchar", "" },
+  { "-fnew-returns-null", "new may return null to indicate allocation failure" },
 
   { "-Wall", "Enable most warning messages" },
   { "-Wbad-function-cast",

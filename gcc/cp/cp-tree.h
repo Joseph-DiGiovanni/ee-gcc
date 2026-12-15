@@ -567,6 +567,10 @@ extern int flag_permissive;
 
 extern int flag_access_control;
 
+/* Nonzero if new may return a null pointer (-fnew-returns-null).  */
+
+extern int flag_new_returns_null;
+
 
 /* C++ language-specific tree codes.  */
 #define DEFTREECODE(SYM, NAME, TYPE, LENGTH) SYM,

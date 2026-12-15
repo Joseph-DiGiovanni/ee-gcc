@@ -435,6 +435,12 @@ int flag_operator_names;
 
 int flag_check_new;
 
+/* Nonzero if new may return a null pointer (-fnew-returns-null):
+   constructors set up the virtual function table pointers only when
+   `this' is not null.  */
+
+int flag_new_returns_null;
+
 /* Nonzero if we want the new ANSI rules for pushing a new scope for `for'
    initialization variables.
    0: Old rules, set by -fno-for-scope.
@@ -671,6 +677,11 @@ lang_decode_option (argc, argv)
           found = 1;
           cp_deprecated ("-fhandle-signatures");
         }
+      else if (!strcmp (p, "new-returns-null"))
+	{
+	  flag_new_returns_null = 1;
+	  found = 1;
+	}
       else if (!strcmp (p, "new-abi"))
 	{
 	  flag_new_abi = 1;

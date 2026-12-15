@@ -685,8 +685,14 @@ emit_base_init (t, immediately)
     expand_indirect_vtbls_init (t_binfo, current_class_ref, current_class_ptr);
 
   /* Initialize all the virtual function table fields that
-     do not come from virtual base classes.  */
+     do not come from virtual base classes, if `this' is not null when
+     new may return null.  */
+  if (flag_new_returns_null)
+    expand_start_cond (build_binary_op (NE_EXPR, current_class_ptr,
+					integer_zero_node), 0);
   expand_direct_vtbls_init (t_binfo, t_binfo, 1, 1, current_class_ptr);
+  if (flag_new_returns_null)
+    expand_end_cond ();
 
   for (member = TYPE_FIELDS (t); member; member = TREE_CHAIN (member))
     {

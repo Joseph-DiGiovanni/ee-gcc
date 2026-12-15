@@ -2795,11 +2795,17 @@ expand_indirect_vtbls_init (binfo, true_exp, decl_ptr)
 
 	  addr = convert_pointer_to_vbase (TREE_TYPE (vbases), vi.decl_ptr);
 
-	  /* Do all vtables from this virtual base.  */
+	  /* Do all vtables from this virtual base (if `this' is not null
+	     when new may return null).  */
 	  /* This assumes that virtual bases can never serve as parent
 	     binfos.  (in the CLASSTYPE_VFIELD_PARENT sense)  */
+	  if (flag_new_returns_null)
+	    expand_start_cond (build_binary_op (NE_EXPR, current_class_ptr,
+						integer_zero_node), 0);
 	  expand_direct_vtbls_init (vbases, TYPE_BINFO (BINFO_TYPE (vbases)),
 				    1, 0, addr);
+	  if (flag_new_returns_null)
+	    expand_end_cond ();
 
 	  /* Now we adjust the offsets for virtual functions that
 	     cross virtual boundaries on an implicit upcast on vf call

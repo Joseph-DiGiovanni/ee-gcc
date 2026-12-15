@@ -1,5 +1,9 @@
 2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* toplev.c (documented_lang_options): Add -fnew-returns-null.
+
+2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* toplev.c (flag_static_dtors): New variable, 1 by default.
 	(f_options): Add -fstatic-dtors.
 	(f_option_in_language): New function.

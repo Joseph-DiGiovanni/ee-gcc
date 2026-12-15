@@ -1,5 +1,15 @@
 2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* decl2.c (flag_new_returns_null): New variable.
+	(lang_decode_option): Set it for -fnew-returns-null.
+	* cp-tree.h (flag_new_returns_null): Declare.
+	* init.c (emit_base_init): With it, set up the virtual function
+	table pointers not of virtual bases only if `this' is not null.
+	* search.c (expand_indirect_vtbls_init): With it, those of each
+	virtual base likewise.
+
+2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* decl2.c (do_static_destruction): Nothing to do with
 	-fno-static-dtors.
 	(generate_ctor_and_dtor_functions_for_priority): No destructor
