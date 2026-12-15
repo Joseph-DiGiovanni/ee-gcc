@@ -1,5 +1,18 @@
 2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* expr.c (expand_builtin): Emit a CONST around CONSTANT_P_RTX.
+	(emit_move_insn): No special case for CONSTANT_P_RTX.
+	* cse.c (fold_rtx): Fold a CONST of a CONSTANT_P_RTX to 0 or 1,
+	instead of a CONSTANT_P_RTX alone.
+	(cse_insn): Never prefer (const (constant_p_rtx)).
+	* regclass.c (reg_scan_mark_refs): Scan the operand of a
+	CONSTANT_P_RTX inside a CONST.
+	* recog.c (immediate_operand): Do not accept CONSTANT_P_RTX.
+	* rtl.h (CONSTANT_P): Remove CONSTANT_P_RTX.
+	* rtl.def (CONSTANT_P_RTX): Only as the operand of a CONST.
+
+2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* cppexp.c (parse_charconst): Merge the characters in an int and
 	do not sign-extend them.  Give a wide constant one character,
 	the low byte of its value.
