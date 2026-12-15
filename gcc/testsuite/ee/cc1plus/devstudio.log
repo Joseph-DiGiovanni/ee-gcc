@@ -1,0 +1,32 @@
+devstudio.c: In function `int f(int)':
+devstudio.c(4) : error: `z' undeclared (first use this function)
+devstudio.c(4) : (Each undeclared identifier is reported only once
+devstudio.c(4) : for each function it appears in.)
+devstudio.c(4) : warning: unused variable `int y'
+devstudio.c(4) : warning: control reaches end of non-void function `f(int)'
+devstudio.c: In function `void g()':
+devstudio.c(6) : error: `struct S' has no member named `b'
+devstudio.c(6) : warning: initialization to `int' from `double'
+devstudio.c(6) : warning: unused variable `int q'
+devstudio.c: In function `void g2()':
+devstudio.c(6) : `s' undeclared (first use this function)
+In file included from 
+devstudio.c(7):
+b.h: In function `int b2(int)':
+b.h(1) : error: `u4' undeclared (first use this function)
+b.h(1) : warning: control reaches end of non-void function `b2(int)'
+In file included from 
+b.h(2) :,
+                 from 
+devstudio.c(7) :
+c.h: In function `int b3(int)':
+c.h(1) : error: `u5' undeclared (first use this function)
+c.h(1) : initialization to `int *' from `int' lacks a cast
+c.h(1) : `u6' undeclared (first use this function)
+c.h(1) : warning: unused variable `int * q'
+c.h(1) : warning: unused variable `int * p'
+c.h(1) : warning: control reaches end of non-void function `b3(int)'
+devstudio.c: At top level:
+devstudio.c(10) : error: redefinition of `int k'
+devstudio.c(9) : error: `int k' previously declared here
+exit 33

@@ -1,0 +1,3 @@
+anon-struct.c:6: abstract declarator `{anonymous struct}' used as declaration
+anon-struct.c:6: anonymous struct not inside named type
+exit 33

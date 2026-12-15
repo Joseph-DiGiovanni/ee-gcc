@@ -1,0 +1,2 @@
+cc1.exe: Only MIPS-III or MIPS-IV CPUs can support 64 bit gp registers
+exit 33

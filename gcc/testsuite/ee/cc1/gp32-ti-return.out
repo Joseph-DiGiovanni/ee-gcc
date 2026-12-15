@@ -1,0 +1,48 @@
+	.file	1 "gp32-ti-return.c"
+gcc2_compiled.:
+__gnu_compiled_c:
+	.text
+	.align	3
+	.globl	f
+	.ent	f
+f:
+	.frame	$sp,0,$31		# vars= 0, regs= 0/0, args= 0, extra= 0
+	.mask	0x00000000,0
+	.fmask	0x00000000,0
+	lq $3,0($5)
+	move	$2,$4
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	sq $3,0($4)
+	.set	macro
+	.set	reorder
+
+	.end	f
+	.align	3
+	.globl	k
+	.ent	k
+k:
+	.frame	$sp,0,$31		# vars= 0, regs= 0/0, args= 0, extra= 0
+	.mask	0x00000000,0
+	.fmask	0x00000000,0
+	lw	$2,0($4)
+	lw	$3,4($4)
+	j	$31
+	.end	k
+	.align	3
+	.globl	m
+	.ent	m
+m:
+	.frame	$sp,0,$31		# vars= 0, regs= 0/0, args= 0, extra= 0
+	.mask	0x00000000,0
+	.fmask	0x00000000,0
+	move	$2,$4
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	sq $5,0($2)
+	.set	macro
+	.set	reorder
+
+	.end	m

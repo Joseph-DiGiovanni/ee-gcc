@@ -1,0 +1,256 @@
+	.file	1 "min-max.c"
+gcc2_compiled.:
+__gnu_compiled_cplusplus:
+	.text
+	.align	3
+	.globl	f__Fff
+$LFB1:
+	.ent	f__Fff
+f__Fff:
+	.frame	$sp,0,$31		# vars= 0, regs= 0/0, args= 0, extra= 0
+	.mask	0x00000000,0
+	.fmask	0x00000000,0
+	mov.s	$f0,$f12
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	max.s	$f0,$f0,$f13
+	.set	macro
+	.set	reorder
+
+	.end	f__Fff
+$LFE1:
+	.align	3
+	.globl	g__Fff
+$LFB2:
+	.ent	g__Fff
+g__Fff:
+	.frame	$sp,0,$31		# vars= 0, regs= 0/0, args= 0, extra= 0
+	.mask	0x00000000,0
+	.fmask	0x00000000,0
+	mov.s	$f0,$f12
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	min.s	$f0,$f0,$f13
+	.set	macro
+	.set	reorder
+
+	.end	g__Fff
+$LFE2:
+	.align	3
+	.globl	h__Ffff
+$LFB3:
+	.ent	h__Ffff
+h__Ffff:
+	.frame	$sp,0,$31		# vars= 0, regs= 0/0, args= 0, extra= 0
+	.mask	0x00000000,0
+	.fmask	0x00000000,0
+	max.s	$f12,$f12,$f13
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	mul.s	$f0,$f12,$f14
+	.set	macro
+	.set	reorder
+
+	.end	h__Ffff
+$LFE3:
+	.align	3
+	.globl	i1__Fii
+$LFB4:
+	.ent	i1__Fii
+i1__Fii:
+	.frame	$sp,0,$31		# vars= 0, regs= 0/0, args= 0, extra= 0
+	.mask	0x00000000,0
+	.fmask	0x00000000,0
+	slt	$3,$4,$5
+	move	$2,$5
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	movz	$2,$4,$3
+	.set	macro
+	.set	reorder
+
+	.end	i1__Fii
+$LFE4:
+	.align	3
+	.globl	k__Fff
+$LFB5:
+	.ent	k__Fff
+k__Fff:
+	.frame	$sp,0,$31		# vars= 0, regs= 0/0, args= 0, extra= 0
+	.mask	0x00000000,0
+	.fmask	0x00000000,0
+	max.s	$f13,$f12,$f13
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	add.s	$f0,$f13,$f12
+	.set	macro
+	.set	reorder
+
+	.end	k__Fff
+$LFE5:
+	.align	3
+	.globl	k2__Fff
+$LFB6:
+	.ent	k2__Fff
+k2__Fff:
+	.frame	$sp,0,$31		# vars= 0, regs= 0/0, args= 0, extra= 0
+	.mask	0x00000000,0
+	.fmask	0x00000000,0
+	max.s	$f12,$f12,$f13
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	add.s	$f0,$f12,$f13
+	.set	macro
+	.set	reorder
+
+	.end	k2__Fff
+$LFE6:
+	.align	3
+	.globl	k3__Fff
+$LFB7:
+	.ent	k3__Fff
+k3__Fff:
+	.frame	$sp,0,$31		# vars= 0, regs= 0/0, args= 0, extra= 0
+	.mask	0x00000000,0
+	.fmask	0x00000000,0
+	li.s	$f0,1.00000000000000000000e0
+	min.s	$f12,$f12,$f13
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	add.s	$f0,$f12,$f0
+	.set	macro
+	.set	reorder
+
+	.end	k3__Fff
+$LFE7:
+	.align	3
+	.globl	k4__Ff
+$LFB8:
+	.ent	k4__Ff
+k4__Ff:
+	.frame	$sp,0,$31		# vars= 0, regs= 0/0, args= 0, extra= 0
+	.mask	0x00000000,0
+	.fmask	0x00000000,0
+	mtc1	$0,$f1
+	mov.s	$f0,$f12
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	max.s	$f0,$f0,$f1
+	.set	macro
+	.set	reorder
+
+	.end	k4__Ff
+$LFE8:
+	.align	3
+	.globl	k5__Fff
+$LFB9:
+	.ent	k5__Fff
+k5__Fff:
+	.frame	$sp,0,$31		# vars= 0, regs= 0/0, args= 0, extra= 0
+	.mask	0x00000000,0
+	.fmask	0x00000000,0
+	mov.s	$f0,$f13
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	max.s	$f0,$f0,$f12
+	.set	macro
+	.set	reorder
+
+	.end	k5__Fff
+$LFE9:
+
+	.data
+	.align	2
+	.globl	_GLOBAL_$F$f__Fff
+_GLOBAL_$F$f__Fff:
+__FRAME_BEGIN__:
+	.4byte	$LECIE1-$LSCIE1
+$LSCIE1:
+	.4byte	0x0
+	.byte	0x1
+	.byte	0x0
+	.byte	0x1
+	.byte	0x78
+	.byte	0x40
+	.byte	0xc
+	.byte	0x1d
+	.byte	0x0
+	.byte	0x9
+	.byte	0x40
+	.byte	0x1f
+	.align	2
+$LECIE1:
+	.4byte	$LEFDE1-$LSFDE1
+$LSFDE1:
+	.4byte	$LSFDE1-__FRAME_BEGIN__
+	.4byte	$LFB1
+	.4byte	$LFE1-$LFB1
+	.align	2
+$LEFDE1:
+	.4byte	$LEFDE3-$LSFDE3
+$LSFDE3:
+	.4byte	$LSFDE3-__FRAME_BEGIN__
+	.4byte	$LFB2
+	.4byte	$LFE2-$LFB2
+	.align	2
+$LEFDE3:
+	.4byte	$LEFDE5-$LSFDE5
+$LSFDE5:
+	.4byte	$LSFDE5-__FRAME_BEGIN__
+	.4byte	$LFB3
+	.4byte	$LFE3-$LFB3
+	.align	2
+$LEFDE5:
+	.4byte	$LEFDE7-$LSFDE7
+$LSFDE7:
+	.4byte	$LSFDE7-__FRAME_BEGIN__
+	.4byte	$LFB4
+	.4byte	$LFE4-$LFB4
+	.align	2
+$LEFDE7:
+	.4byte	$LEFDE9-$LSFDE9
+$LSFDE9:
+	.4byte	$LSFDE9-__FRAME_BEGIN__
+	.4byte	$LFB5
+	.4byte	$LFE5-$LFB5
+	.align	2
+$LEFDE9:
+	.4byte	$LEFDE11-$LSFDE11
+$LSFDE11:
+	.4byte	$LSFDE11-__FRAME_BEGIN__
+	.4byte	$LFB6
+	.4byte	$LFE6-$LFB6
+	.align	2
+$LEFDE11:
+	.4byte	$LEFDE13-$LSFDE13
+$LSFDE13:
+	.4byte	$LSFDE13-__FRAME_BEGIN__
+	.4byte	$LFB7
+	.4byte	$LFE7-$LFB7
+	.align	2
+$LEFDE13:
+	.4byte	$LEFDE15-$LSFDE15
+$LSFDE15:
+	.4byte	$LSFDE15-__FRAME_BEGIN__
+	.4byte	$LFB8
+	.4byte	$LFE8-$LFB8
+	.align	2
+$LEFDE15:
+	.4byte	$LEFDE17-$LSFDE17
+$LSFDE17:
+	.4byte	$LSFDE17-__FRAME_BEGIN__
+	.4byte	$LFB9
+	.4byte	$LFE9-$LFB9
+	.align	2
+$LEFDE17:
+	.4byte	0x0
+	.align	0

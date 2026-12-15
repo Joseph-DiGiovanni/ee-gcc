@@ -1,0 +1,10 @@
+unnamed-members.c:4: warning: ANSI C Doesn't Support unnamed structs/unions
+unnamed-members.c:5: warning: ANSI C Doesn't Support unnamed structs/unions
+unnamed-members.c:6: warning: ANSI C Doesn't Support unnamed structs/unions
+unnamed-members.c:7: warning: ANSI C Doesn't Support unnamed structs/unions
+unnamed-members.c:8: warning: ANSI C forbids member declarations with no members
+unnamed-members.c:8: warning: useless keyword or type name in empty declaration
+unnamed-members.c:8: warning: empty declaration
+unnamed-members.c:10: warning: ANSI C Doesn't Support unnamed structs/unions
+unnamed-members.c:11: warning: ANSI C Doesn't Support unnamed structs/unions
+exit 0

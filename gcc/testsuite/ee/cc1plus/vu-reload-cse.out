@@ -1,0 +1,68 @@
+	.file	1 "vu-reload-cse.c"
+gcc2_compiled.:
+__gnu_compiled_cplusplus:
+	.text
+	.align	3
+	.globl	f__FPxT0
+	.ent	f__FPxT0
+f__FPxT0:
+	.frame	$sp,176,$31		# vars= 32, regs= 18/0, args= 0, extra= 0
+	.mask	0x80ff0000,-16
+	.fmask	0x00000000,0
+	subu	$sp,$sp,176
+	sq $31,160($sp)
+	sq $23,144($sp)
+	sq $22,128($sp)
+	sq $21,112($sp)
+	sq $20,96($sp)
+	sq $19,80($sp)
+	sq $18,64($sp)
+	sq $17,48($sp)
+	sq $16,32($sp)
+	lq $4,0($4)
+	sq $4,0($sp)
+	lqc2 vf1,0($5)
+	.set	noreorder
+	.set	nomacro
+	jal	g__Fv
+	sqc2 vf1,16($sp)
+	.set	macro
+	.set	reorder
+
+ #APP
+ #NO_APP
+	lqc2 vf1,16($sp)
+	move	$4,$0
+	lqc2 vf3,0($sp)
+	move	$5,$0
+ #APP
+	vmul vf1, vf3, vf1
+	vadd vf2, vf3, vf1
+ #NO_APP
+	lq $8,0($sp)
+	qmfc2 $9, vf1
+	move	$6,$0
+	.set	noreorder
+	.set	nomacro
+	jal	h__Fiiiixx
+	move	$7,$0
+	.set	macro
+	.set	reorder
+
+	lq $31,160($sp)
+	lq $23,144($sp)
+	lq $22,128($sp)
+	lq $21,112($sp)
+	lq $20,96($sp)
+	lq $19,80($sp)
+	lq $18,64($sp)
+	lq $17,48($sp)
+	lq $16,32($sp)
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	addu	$sp,$sp,176
+	.set	macro
+	.set	reorder
+
+	.end	f__FPxT0

@@ -1,0 +1,253 @@
+	.file	1 "struct-return.c"
+gcc2_compiled.:
+__gnu_compiled_c:
+	.text
+	.align	3
+	.globl	rv
+	.ent	rv
+rv:
+	.frame	$sp,32,$31		# vars= 0, regs= 4/0, args= 0, extra= 0
+	.mask	0x80010000,-16
+	.fmask	0x00000000,0
+	subu	$sp,$sp,32
+	li	$6,16			# 0x10
+	sq $16,0($sp)
+	sq $31,16($sp)
+	.set	noreorder
+	.set	nomacro
+	jal	memcpy
+	move	$16,$4
+	.set	macro
+	.set	reorder
+
+	move	$2,$16
+	lq $31,16($sp)
+	lq $16,0($sp)
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	addu	$sp,$sp,32
+	.set	macro
+	.set	reorder
+
+	.end	rv
+	.align	3
+	.globl	ri2
+	.ent	ri2
+ri2:
+	.frame	$sp,0,$31		# vars= 0, regs= 0/0, args= 0, extra= 0
+	.mask	0x00000000,0
+	.fmask	0x00000000,0
+	dli	$3,0xffffffff00000000		# 0
+	lwu	$6,0($4)
+	and	$2,$2,$3
+	lwu	$5,4($4)
+	or	$2,$2,$6
+	dli	$3,0xffffffff		# -1
+	dsll	$5,$5,32
+	and	$2,$2,$3
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	or	$2,$2,$5
+	.set	macro
+	.set	reorder
+
+	.end	ri2
+	.align	3
+	.globl	ri3
+	.ent	ri3
+ri3:
+	.frame	$sp,32,$31		# vars= 0, regs= 4/0, args= 0, extra= 0
+	.mask	0x80010000,-16
+	.fmask	0x00000000,0
+	subu	$sp,$sp,32
+	li	$6,12			# 0xc
+	sq $16,0($sp)
+	sq $31,16($sp)
+	.set	noreorder
+	.set	nomacro
+	jal	memcpy
+	move	$16,$4
+	.set	macro
+	.set	reorder
+
+	move	$2,$16
+	lq $31,16($sp)
+	lq $16,0($sp)
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	addu	$sp,$sp,32
+	.set	macro
+	.set	reorder
+
+	.end	ri3
+	.align	3
+	.globl	ri4
+	.ent	ri4
+ri4:
+	.frame	$sp,32,$31		# vars= 0, regs= 4/0, args= 0, extra= 0
+	.mask	0x80010000,-16
+	.fmask	0x00000000,0
+	subu	$sp,$sp,32
+	li	$6,16			# 0x10
+	sq $16,0($sp)
+	sq $31,16($sp)
+	.set	noreorder
+	.set	nomacro
+	jal	memcpy
+	move	$16,$4
+	.set	macro
+	.set	reorder
+
+	move	$2,$16
+	lq $31,16($sp)
+	lq $16,0($sp)
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	addu	$sp,$sp,32
+	.set	macro
+	.set	reorder
+
+	.end	ri4
+	.align	3
+	.globl	rl2
+	.ent	rl2
+rl2:
+	.frame	$sp,32,$31		# vars= 0, regs= 4/0, args= 0, extra= 0
+	.mask	0x80010000,-16
+	.fmask	0x00000000,0
+	subu	$sp,$sp,32
+	li	$6,16			# 0x10
+	sq $16,0($sp)
+	sq $31,16($sp)
+	.set	noreorder
+	.set	nomacro
+	jal	memcpy
+	move	$16,$4
+	.set	macro
+	.set	reorder
+
+	move	$2,$16
+	lq $31,16($sp)
+	lq $16,0($sp)
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	addu	$sp,$sp,32
+	.set	macro
+	.set	reorder
+
+	.end	rl2
+	.align	3
+	.globl	rf2
+	.ent	rf2
+rf2:
+	.frame	$sp,0,$31		# vars= 0, regs= 0/0, args= 0, extra= 0
+	.mask	0x00000000,0
+	.fmask	0x00000000,0
+	dli	$3,0xffffffff00000000		# 0
+	lwu	$6,0($4)
+	and	$2,$2,$3
+	lwu	$5,4($4)
+	or	$2,$2,$6
+	dli	$3,0xffffffff		# -1
+	dsll	$5,$5,32
+	and	$2,$2,$3
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	or	$2,$2,$5
+	.set	macro
+	.set	reorder
+
+	.end	rf2
+	.align	3
+	.globl	rf1
+	.ent	rf1
+rf1:
+	.frame	$sp,0,$31		# vars= 0, regs= 0/0, args= 0, extra= 0
+	.mask	0x00000000,0
+	.fmask	0x00000000,0
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	l.s	$f0,0($4)
+	.set	macro
+	.set	reorder
+
+	.end	rf1
+	.align	3
+	.globl	rc3
+	.ent	rc3
+rc3:
+	.frame	$sp,0,$31		# vars= 0, regs= 0/0, args= 0, extra= 0
+	.mask	0x00000000,0
+	.fmask	0x00000000,0
+	lbu	$7,0($4)
+	dli	$3,0xffffffffffffff00		# -256
+	and	$2,$2,$3
+	lbu	$5,1($4)
+	or	$2,$2,$7
+	dli	$6,0xffffffffffff00ff		# -65281
+	lbu	$3,2($4)
+	dsll	$5,$5,8
+	and	$2,$2,$6
+	dli	$4,0xffffffffff00ffff		# -16711681
+	or	$2,$2,$5
+	dsll	$3,$3,16
+	and	$2,$2,$4
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	or	$2,$3,$2
+	.set	macro
+	.set	reorder
+
+	.end	rc3
+	.align	3
+	.globl	ri5
+	.ent	ri5
+ri5:
+	.frame	$sp,32,$31		# vars= 0, regs= 4/0, args= 0, extra= 0
+	.mask	0x80010000,-16
+	.fmask	0x00000000,0
+	subu	$sp,$sp,32
+	li	$6,20			# 0x14
+	sq $16,0($sp)
+	sq $31,16($sp)
+	.set	noreorder
+	.set	nomacro
+	jal	memcpy
+	move	$16,$4
+	.set	macro
+	.set	reorder
+
+	move	$2,$16
+	lq $31,16($sp)
+	lq $16,0($sp)
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	addu	$sp,$sp,32
+	.set	macro
+	.set	reorder
+
+	.end	ri5
+	.align	3
+	.globl	rt
+	.ent	rt
+rt:
+	.frame	$sp,0,$31		# vars= 0, regs= 0/0, args= 0, extra= 0
+	.mask	0x00000000,0
+	.fmask	0x00000000,0
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	lq $2,0($4)
+	.set	macro
+	.set	reorder
+
+	.end	rt

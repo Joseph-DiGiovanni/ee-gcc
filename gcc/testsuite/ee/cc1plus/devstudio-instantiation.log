@@ -1,0 +1,8 @@
+devstudio-instantiation.c: In instantiation of `A<int>':
+devstudio-instantiation.c(6) : error :  instantiated from `B<int>'
+devstudio-instantiation.c(7) : error :  instantiated from here
+devstudio-instantiation.c(4) : error: `int' is not a class, struct, or union type
+devstudio-instantiation.c: In function `void f<int>(int)':
+devstudio-instantiation.c(7) : error :  instantiated from here
+devstudio-instantiation.c(5) : error: request for member `nope' in `t', which is of non-aggregate type `int'
+exit 33

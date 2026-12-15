@@ -1,0 +1,19 @@
+software-both-library.c: In function `float t1(float)':
+software-both-library.c:4: warning: external software library call
+software-both-library.c: In function `double t2(float)':
+software-both-library.c:5: warning: external software library call
+software-both-library.c: In function `int t3()':
+software-both-library.c:6: warning: external software library call
+software-both-library.c: In function `int t4()':
+software-both-library.c:7: warning: external software library call
+software-both-library.c: In function `long int t5(long int, long int)':
+software-both-library.c:8: warning: external software library call
+software-both-library.c: In function `unsigned int t6(float)':
+software-both-library.c:9: warning: external software library call
+software-both-library.c: In function `void t7()':
+software-both-library.c:10: warning: external software library call
+software-both-library.c: In function `void t8()':
+software-both-library.c:11: warning: external software library call
+software-both-library.c: In function `void t10()':
+software-both-library.c:13: warning: external software library call
+exit 0

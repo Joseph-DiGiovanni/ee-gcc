@@ -1,0 +1,213 @@
+	.file	1 "stabs.c"
+	#@stabs
+gcc2_compiled.:
+__gnu_compiled_c:
+.stabs "DIR/",100,0,0,$Ltext0
+.stabs "stabs.c",100,0,0,$Ltext0
+	.text
+$Ltext0:
+ .stabs "int:t1=r1;00000000000000000000000000000000020000000000;00000000000000000000000000000000017777777777;",128,0,0,0
+ .stabs "char:t2=r2;0;127;",128,0,0,0
+ .stabs "long int:t3=r1;00000000000000000000001000000000000000000000;00000000000000000000000777777777777777777777;",128,0,0,0
+ .stabs "unsigned int:t4=r1;00000000000000000000000000000000000000000000;00000000000000000000000000000000037777777777;",128,0,0,0
+ .stabs "long unsigned int:t5=r1;00000000000000000000000000000000000000000000;00000000000000000000001777777777777777777777;",128,0,0,0
+ .stabs "long long int:t6=r1;02000000000000000000000000000000000000000000;01777777777777777777777777777777777777777777;",128,0,0,0
+ .stabs "long long unsigned int:t7=r1;00000000000000000000000000000000000000000000;03777777777777777777777777777777777777777777;",128,0,0,0
+ .stabs "short int:t8=r8;-32768;32767;",128,0,0,0
+ .stabs "short unsigned int:t9=r9;0;65535;",128,0,0,0
+ .stabs "signed char:t10=r10;-128;127;",128,0,0,0
+ .stabs "unsigned char:t11=r11;0;255;",128,0,0,0
+ .stabs "float:t12=r1;4;0;",128,0,0,0
+ .stabs "double:t13=r1;8;0;",128,0,0,0
+ .stabs "long double:t14=r1;8;0;",128,0,0,0
+ .stabs "complex int:t15=s8real:1,0,32;imag:1,32,32;;",128,0,0,0
+ .stabs "complex float:t16=r16;4;0;",128,0,0,0
+ .stabs "complex double:t17=r17;8;0;",128,0,0,0
+ .stabs "complex long double:t18=r18;8;0;",128,0,0,0
+ .stabs "void:t19=19",128,0,0,0
+	.globl	gv
+	.sdata
+ .stabs "gv:G1",32,0,6,0
+	.align	2
+	.type	 gv,@object
+	.size	 gv,4
+gv:
+	.word	1
+ .stabs "sv:S1",38,0,7,sv
+	.align	2
+	.type	 sv,@object
+	.size	 sv,4
+sv:
+	.word	2
+ .stabs "myint:t20=1",128,0,9,0
+ .stabs "E:T21=eA:0,B:1,;",128,0,0,0
+ .stabs "S:T22=s8a:1,0,32;n:23=*22,32,32;;",128,0,0,0
+	.align	2
+	.type	 ls.3,@object
+	.size	 ls.3,4
+ls.3:
+	.word	3
+	.text
+	.align	3
+	.globl	f
+.stabs "stabs.c",132,0,0,$Ltext0
+	.ent	f
+$LM1:
+	.stabn 68,0,16,$LM1
+f:
+	.frame	$fp,112,$31		# vars= 48, regs= 8/0, args= 0, extra= 0
+	.mask	0xc0030000,-16
+	.fmask	0x00000000,0
+	subu	$sp,$sp,112
+	sq $31,96($sp)
+	sq $fp,80($sp)
+	sq $17,64($sp)
+	sq $16,48($sp)
+	move	$fp,$sp
+$LM2:
+	.stabn 68,0,16,$LM2
+	sw	$4,0($fp)
+	move	$16,$5
+$LM3:
+	.stabn 68,0,17,$LM3
+$LBB2:
+	lw	$2,0($fp)
+	addu	$17,$16,$2
+$LM4:
+	.stabn 68,0,19,$LM4
+	sw	$17,4($fp)
+$LM5:
+	.stabn 68,0,22,$LM5
+$LBB3:
+	lw	$2,4($fp)
+	sw	$2,32($fp)
+$LM6:
+	.stabn 68,0,23,$LM6
+	lw	$2,32($fp)
+	sw	$2,16($fp)
+$LM7:
+	.stabn 68,0,24,$LM7
+$LBE3:
+$LM8:
+	.stabn 68,0,25,$LM8
+	.p2align 3
+$L3:
+	move	$4,$17
+	jal	g
+	bne	$2,$0,$L5
+	b	$L4
+	.p2align 2
+$L5:
+$LM9:
+	.stabn 68,0,26,$LM9
+	b	$L3
+	.p2align 2
+$L4:
+$LM10:
+	.stabn 68,0,27,$LM10
+	.p2align 3
+$L6:
+	lw	$4,4($fp)
+	jal	g
+	bne	$2,$0,$L8
+	b	$L7
+	.p2align 2
+$L8:
+$LM11:
+	.stabn 68,0,29,$LM11
+	lw	$2,4($fp)
+	addu	$3,$2,1
+	sw	$3,4($fp)
+$LM12:
+	.stabn 68,0,30,$LM12
+	b	$L6
+	.p2align 2
+$L7:
+$LM13:
+	.stabn 68,0,31,$LM13
+	lw	$2,16($fp)
+	lw	$4,ls.3
+	addu	$3,$2,$4
+	lw	$2,sv
+	addu	$3,$3,$2
+	move	$2,$3
+	b	$L2
+$LM14:
+	.stabn 68,0,32,$LM14
+$LBE2:
+$LM15:
+	.stabn 68,0,32,$LM15
+$L2:
+	move	$sp,$fp
+	lq $31,96($sp)
+	lq $fp,80($sp)
+	lq $17,64($sp)
+	lq $16,48($sp)
+	addu	$sp,$sp,112
+	j	$31
+	.end	f
+.stabs "f:F1",36,0,16,f
+.stabs "p:p1",160,0,15,-112
+.stabs "r:P1",64,0,15,16
+ .stabs "q:r1",64,0,17,17
+ .stabs "ls:V1",38,0,18,ls.3
+ .stabs "m:20",128,0,19,-108
+ .stabs "s:22",128,0,20,-96
+.stabn 192,0,0,$LBB2
+ .stabs "inner:1",128,0,22,-80
+.stabn 192,0,0,$LBB3
+.stabn 224,0,0,$LBE3
+.stabn 224,0,0,$LBE2
+$Lscope0:
+.stabs "",36,0,0,$Lscope0-f
+ .stabs " :T24=eX:0,Y:1,;",128,0,0,0
+	.align	3
+	.globl	k
+.stabs "stabs.c",132,0,0,$Ltext0
+	.ent	k
+$LM16:
+	.stabn 68,0,36,$LM16
+k:
+	.frame	$fp,32,$31		# vars= 16, regs= 2/0, args= 0, extra= 0
+	.mask	0x40000000,-16
+	.fmask	0x00000000,0
+	subu	$sp,$sp,32
+	sq $fp,16($sp)
+	move	$fp,$sp
+$LM17:
+	.stabn 68,0,37,$LM17
+	sw	$4,0($fp)
+$LM18:
+	.stabn 68,0,38,$LM18
+$LBB4:
+	li	$2,1			# 0x1
+	sw	$2,4($fp)
+$LM19:
+	.stabn 68,0,39,$LM19
+	lw	$2,0($fp)
+	lw	$4,4($fp)
+	addu	$3,$2,$4
+	move	$2,$3
+	b	$L9
+$LM20:
+	.stabn 68,0,40,$LM20
+$LBE4:
+$LM21:
+	.stabn 68,0,40,$LM21
+	.p2align 2
+$L9:
+	move	$sp,$fp
+	lq $fp,16($sp)
+	addu	$sp,$sp,32
+	j	$31
+	.end	k
+.stabs "k:F1",36,0,36,k
+.stabs "p:p1",160,0,36,-32
+ .stabs "e:24",128,0,38,-28
+.stabn 192,0,0,$LBB4
+.stabn 224,0,0,$LBE4
+$Lscope1:
+.stabs "",36,0,0,$Lscope1-k
+ .stabs "cv:G1",32,0,8,0
+
+	.comm	cv,4,4

@@ -1,0 +1,2 @@
+default-single-float.c:7: both `f' and `l' in floating constant
+exit 33

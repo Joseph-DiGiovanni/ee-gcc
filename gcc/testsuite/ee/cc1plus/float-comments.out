@@ -1,0 +1,106 @@
+	.file	1 "float-comments.c"
+gcc2_compiled.:
+__gnu_compiled_cplusplus:
+	.globl	v0
+	.data
+	.align	2
+	.type	 v0,@object
+	.size	 v0,4
+v0:
+	.word	0x7149f2ca		# 1.00000001505e+030 (float)
+	.globl	v1
+	.align	2
+	.type	 v1,@object
+	.size	 v1,4
+v1:
+	.word	0x72fc6f7c		# 9.99999984824e+030 (float)
+	.globl	v2
+	.align	2
+	.type	 v2,@object
+	.size	 v2,4
+v2:
+	.word	0x749dc5ae		# 1.00000003318e+032 (float)
+	.globl	v3
+	.align	2
+	.type	 v3,@object
+	.size	 v3,4
+v3:
+	.word	0x76453719		# 9.99999994496e+032 (float)
+	.globl	v4
+	.align	2
+	.type	 v4,@object
+	.size	 v4,4
+v4:
+	.word	0x77f684df		# 9.99999979021e+033 (float)
+	.globl	v5
+	.align	2
+	.type	 v5,@object
+	.size	 v5,4
+v5:
+	.word	0x799a130c		# 1.00000004092e+035 (float)
+	.globl	v6
+	.align	2
+	.type	 v6,@object
+	.size	 v6,4
+v6:
+	.word	0x7b4097ce		# 9.9999996169e+035 (float)
+	.globl	v7
+	.align	2
+	.type	 v7,@object
+	.size	 v7,4
+v7:
+	.word	0x7cf0bdc2		# 9.99999993382e+036 (float)
+	.globl	v8
+	.align	2
+	.type	 v8,@object
+	.size	 v8,4
+v8:
+	.word	0x7e967699		# 9.99999968029e+037 (float)
+	.globl	v9
+	.align	2
+	.type	 v9,@object
+	.size	 v9,4
+v9:
+	.word	0x7f61b1e6		# 3.0000000055e+038 (float)
+	.globl	v10
+	.align	2
+	.type	 v10,@object
+	.size	 v10,4
+v10:
+	.word	0x02081cea		# 9.99999991098e-038 (float)
+	.globl	v11
+	.align	2
+	.type	 v11,@object
+	.size	 v11,4
+v11:
+	.word	0x006ce3ee		# 9.99999935046e-039 (float)
+	.globl	v12
+	.align	2
+	.type	 v12,@object
+	.size	 v12,4
+v12:
+	.word	0x000ae398		# 1.00000021531e-039 (float)
+	.globl	v13
+	.align	2
+	.type	 v13,@object
+	.size	 v13,4
+v13:
+	.word	0x00000007		# 9.80908925027e-045 (float)
+	.globl	v14
+	.align	2
+	.type	 v14,@object
+	.size	 v14,4
+v14:
+	.word	0x501502f9		# 10000000000 (float)
+	.globl	v15
+	.align	2
+	.type	 v15,@object
+	.size	 v15,4
+v15:
+	.word	0x60ad78ec		# 1.00000002004e+020 (float)
+	.globl	v16
+	.align	2
+	.type	 v16,@object
+	.size	 v16,4
+v16:
+	.word	0x6fa18f08		# 1.00000001505e+029 (float)

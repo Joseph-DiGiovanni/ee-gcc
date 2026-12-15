@@ -1,0 +1,189 @@
+	.file	1 "ti-data.c"
+gcc2_compiled.:
+__gnu_compiled_cplusplus:
+	.globl	g1
+	.data
+	.align	4
+	.type	 g1,@object
+	.size	 g1,16
+g1:
+	.octa	0x5
+	.globl	g2
+	.align	4
+	.type	 g2,@object
+	.size	 g2,16
+g2:
+	.octa	0xffffffffffffffff
+	.globl	g3
+	.align	4
+	.type	 g3,@object
+	.size	 g3,16
+g3:
+	.octa	0x123456789ab
+	.globl	g4
+	.align	4
+	.type	 g4,@object
+	.size	 g4,16
+g4:
+	.octa	0xfffffedcba987655
+	.globl	g5
+	.align	4
+	.type	 g5,@object
+	.size	 g5,32
+g5:
+	.octa	0x1
+	.octa	0xfffffffffffffffe
+	.rdata
+	.align	4
+$LC0:
+	.octa	0xffffffffffffffff
+	.text
+	.align	3
+	.globl	v3__FPx
+$LFB1:
+	.ent	v3__FPx
+v3__FPx:
+	.frame	$sp,0,$31		# vars= 0, regs= 0/0, args= 0, extra= 0
+	.mask	0x00000000,0
+	.fmask	0x00000000,0
+	lui	$2,%hi($LC0) # high
+	addiu	$2,$2,%lo($LC0) # low
+	lqc2 vf1,0($2)
+ #APP
+	#vf1
+ #NO_APP
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	sqc2 vf1,0($4)
+	.set	macro
+	.set	reorder
+
+	.end	v3__FPx
+$LFE1:
+	.rdata
+	.align	4
+$LC1:
+	.octa	0x12345678
+	.text
+	.align	3
+	.globl	v4__FPx
+$LFB2:
+	.ent	v4__FPx
+v4__FPx:
+	.frame	$sp,0,$31		# vars= 0, regs= 0/0, args= 0, extra= 0
+	.mask	0x00000000,0
+	.fmask	0x00000000,0
+	lui	$2,%hi($LC1) # high
+	addiu	$2,$2,%lo($LC1) # low
+	lqc2 vf1,0($2)
+ #APP
+	#vf1
+ #NO_APP
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	sqc2 vf1,0($4)
+	.set	macro
+	.set	reorder
+
+	.end	v4__FPx
+$LFE2:
+	.align	3
+	.globl	z__FPx
+$LFB3:
+	.ent	z__FPx
+z__FPx:
+	.frame	$sp,0,$31		# vars= 0, regs= 0/0, args= 0, extra= 0
+	.mask	0x00000000,0
+	.fmask	0x00000000,0
+	por $2,$0,$0
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	sq $2,0($4)
+	.set	macro
+	.set	reorder
+
+	.end	z__FPx
+$LFE3:
+	.rdata
+	.align	4
+$LC2:
+	.octa	0x0
+	.text
+	.align	3
+	.globl	v2__FPx
+$LFB4:
+	.ent	v2__FPx
+v2__FPx:
+	.frame	$sp,0,$31		# vars= 0, regs= 0/0, args= 0, extra= 0
+	.mask	0x00000000,0
+	.fmask	0x00000000,0
+	lui	$2,%hi($LC2) # high
+	addiu	$2,$2,%lo($LC2) # low
+	lqc2 vf1,0($2)
+ #APP
+	#vf1
+ #NO_APP
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	sqc2 vf1,0($4)
+	.set	macro
+	.set	reorder
+
+	.end	v2__FPx
+$LFE4:
+
+	.data
+	.align	2
+	.globl	_GLOBAL_$F$g1
+_GLOBAL_$F$g1:
+__FRAME_BEGIN__:
+	.4byte	$LECIE1-$LSCIE1
+$LSCIE1:
+	.4byte	0x0
+	.byte	0x1
+	.byte	0x0
+	.byte	0x1
+	.byte	0x78
+	.byte	0x40
+	.byte	0xc
+	.byte	0x1d
+	.byte	0x0
+	.byte	0x9
+	.byte	0x40
+	.byte	0x1f
+	.align	2
+$LECIE1:
+	.4byte	$LEFDE1-$LSFDE1
+$LSFDE1:
+	.4byte	$LSFDE1-__FRAME_BEGIN__
+	.4byte	$LFB1
+	.4byte	$LFE1-$LFB1
+	.align	2
+$LEFDE1:
+	.4byte	$LEFDE3-$LSFDE3
+$LSFDE3:
+	.4byte	$LSFDE3-__FRAME_BEGIN__
+	.4byte	$LFB2
+	.4byte	$LFE2-$LFB2
+	.align	2
+$LEFDE3:
+	.4byte	$LEFDE5-$LSFDE5
+$LSFDE5:
+	.4byte	$LSFDE5-__FRAME_BEGIN__
+	.4byte	$LFB3
+	.4byte	$LFE3-$LFB3
+	.align	2
+$LEFDE5:
+	.4byte	$LEFDE7-$LSFDE7
+$LSFDE7:
+	.4byte	$LSFDE7-__FRAME_BEGIN__
+	.4byte	$LFB4
+	.4byte	$LFE4-$LFB4
+	.align	2
+$LEFDE7:
+	.4byte	0x0
+	.align	0

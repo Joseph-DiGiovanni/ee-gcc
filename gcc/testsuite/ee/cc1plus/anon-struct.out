@@ -1,0 +1,54 @@
+	.file	1 "anon-struct.c"
+gcc2_compiled.:
+__gnu_compiled_cplusplus:
+	.text
+	.align	3
+	.globl	f__FP1A
+	.ent	f__FP1A
+f__FP1A:
+	.frame	$sp,0,$31		# vars= 0, regs= 0/0, args= 0, extra= 0
+	.mask	0x00000000,0
+	.fmask	0x00000000,0
+	lw	$2,0($4)
+	lw	$3,4($4)
+	lw	$6,8($4)
+	addu	$2,$2,$3
+	lw	$5,16($4)
+	addu	$2,$2,$6
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	addu	$2,$2,$5
+	.set	macro
+	.set	reorder
+
+	.end	f__FP1A
+	.align	3
+	.globl	g__FP1B
+	.ent	g__FP1B
+g__FP1B:
+	.frame	$sp,0,$31		# vars= 0, regs= 0/0, args= 0, extra= 0
+	.mask	0x00000000,0
+	.fmask	0x00000000,0
+	lw	$3,4($4)
+	lw	$2,0($4)
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	addu	$2,$2,$3
+	.set	macro
+	.set	reorder
+
+	.end	g__FP1B
+	.data
+	.align	2
+	.type	 z,@object
+	.size	 z,4
+z:
+	.space	4
+	.globl	un
+	.align	3
+	.type	 un,@object
+	.size	 un,4
+un:
+	.space	4

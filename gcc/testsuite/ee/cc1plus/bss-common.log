@@ -1,0 +1,3 @@
+bss-common.c: In function `int use()':
+bss-common.c:14: warning: return to `int' from `float'
+exit 0

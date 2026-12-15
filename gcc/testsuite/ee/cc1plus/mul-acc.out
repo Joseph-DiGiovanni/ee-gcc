@@ -1,0 +1,312 @@
+	.file	1 "mul-acc.c"
+gcc2_compiled.:
+__gnu_compiled_cplusplus:
+	.text
+	.align	3
+	.globl	a1__Fiii
+$LFB1:
+	.ent	a1__Fiii
+a1__Fiii:
+	.frame	$sp,0,$31		# vars= 0, regs= 0/0, args= 0, extra= 0
+	.mask	0x00000000,0
+	.fmask	0x00000000,0
+	mult	$3,$4,$5	 # 37	mulsi3_mult3_r5900/1	[length = 1]
+	.set	noreorder
+	.set	nomacro
+	j	$31	 # 42	return	[length = 1]
+	addu	$2,$3,$6	 # 38	addsi3_internal	[length = 1]
+	.set	macro
+	.set	reorder
+
+	.end	a1__Fiii
+$LFE1:
+	.align	3
+	.globl	a2__Fiiii
+$LFB2:
+	.ent	a2__Fiiii
+a2__Fiiii:
+	.frame	$sp,0,$31		# vars= 0, regs= 0/0, args= 0, extra= 0
+	.mask	0x00000000,0
+	.fmask	0x00000000,0
+	move	$3,$4	 # 5	movsi_internal2/1	[length = 1]
+	addu	$4,$6,$7	 # 19	addsi3_internal	[length = 1]
+	slt	$7,$7,4	 # 23	slt_si	[length = 1]
+	.set	noreorder
+	.set	nomacro
+	bne	$7,$0,$L7	 # 24	branch_zero	[length = 1]
+	mult	$6,$3,$5	 # 63	mulsi3_mult3_r5900/1	[length = 1]
+	.set	macro
+	.set	reorder
+
+	sll	$2,$4,3	 # 31	ashlsi3_internal1	[length = 1]
+	subu	$2,$2,$4	 # 33	subsi3_internal	[length = 1]
+	addu	$4,$2,2	 # 35	addsi3_internal	[length = 1]
+$L7:
+	.set	noreorder
+	.set	nomacro
+	j	$31	 # 68	return	[length = 1]
+	addu	$2,$6,$4	 # 64	addsi3_internal	[length = 1]
+	.set	macro
+	.set	reorder
+
+	.end	a2__Fiiii
+$LFE2:
+	.align	3
+	.globl	b1__Fiiii
+$LFB3:
+	.ent	b1__Fiiii
+b1__Fiiii:
+	.frame	$sp,0,$31		# vars= 0, regs= 0/0, args= 0, extra= 0
+	.mask	0x00000000,0
+	.fmask	0x00000000,0
+	mult	$4,$4,$5	 # 21	mulsi3_mult3_r5900/1	[length = 1]
+	addu	$2,$6,$7	 # 18	addsi3_internal	[length = 1]
+	.set	noreorder
+	.set	nomacro
+	j	$31	 # 45	return	[length = 1]
+	addu	$2,$4,$2	 # 25	addsi3_internal	[length = 1]
+	.set	macro
+	.set	reorder
+
+	.end	b1__Fiiii
+$LFE3:
+	.align	3
+	.globl	b2__FiiPi
+$LFB4:
+	.ent	b2__FiiPi
+b2__FiiPi:
+	.frame	$sp,0,$31		# vars= 0, regs= 0/0, args= 0, extra= 0
+	.mask	0x00000000,0
+	.fmask	0x00000000,0
+	mult	$4,$4,$5	 # 16	mulsi3_mult3_r5900/1	[length = 1]
+	lw	$2,0($6)	 # 18	movsi_internal2/5	[length = 1]
+	.set	noreorder
+	.set	nomacro
+	j	$31	 # 42	return	[length = 1]
+	addu	$2,$4,$2	 # 22	addsi3_internal	[length = 1]
+	.set	macro
+	.set	reorder
+
+	.end	b2__FiiPi
+$LFE4:
+	.align	3
+	.globl	b3__Fiiii
+$LFB5:
+	.ent	b3__Fiiii
+b3__Fiiii:
+	.frame	$sp,0,$31		# vars= 0, regs= 0/0, args= 0, extra= 0
+	.mask	0x00000000,0
+	.fmask	0x00000000,0
+	mult	$4,$4,$5	 # 18	mulsi3_mult3_r5900/1	[length = 1]
+	mult	$2,$6,$7	 # 20	mulsi3_mult3_r5900/1	[length = 1]
+	.set	noreorder
+	.set	nomacro
+	j	$31	 # 44	return	[length = 1]
+	addu	$2,$4,$2	 # 24	addsi3_internal	[length = 1]
+	.set	macro
+	.set	reorder
+
+	.end	b3__Fiiii
+$LFE5:
+	.align	3
+	.globl	b4__FiiiiPi
+$LFB6:
+	.ent	b4__FiiiiPi
+b4__FiiiiPi:
+	.frame	$sp,0,$31		# vars= 0, regs= 0/0, args= 0, extra= 0
+	.mask	0x00000000,0
+	.fmask	0x00000000,0
+	mult	$3,$4,$5	 # 50	mulsi3_mult3_r5900/1	[length = 1]
+	addu	$6,$6,$7	 # 21	addsi3_internal	[length = 1]
+	sw	$6,0($8)	 # 25	movsi_internal2/7	[length = 1]
+	.set	noreorder
+	.set	nomacro
+	j	$31	 # 55	return	[length = 1]
+	addu	$2,$3,$6	 # 51	addsi3_internal	[length = 1]
+	.set	macro
+	.set	reorder
+
+	.end	b4__FiiiiPi
+$LFE6:
+	.align	3
+	.globl	c1__Fiiii
+$LFB7:
+	.ent	c1__Fiiii
+c1__Fiiii:
+	.frame	$sp,0,$31		# vars= 0, regs= 0/0, args= 0, extra= 0
+	.mask	0x00000000,0
+	.fmask	0x00000000,0
+	mult	$5,$6	 # 22	mulsi3_internal	[length = 1]
+	mflo	$2	 # 43	movsi_internal2/12	[length = 1]
+	#nop
+	#nop
+	mult	$3,$2,$7	 # 44	mulsi3_mult3_r5900/1	[length = 1]
+	.set	noreorder
+	.set	nomacro
+	j	$31	 # 49	return	[length = 1]
+	addu	$2,$3,$4	 # 45	addsi3_internal	[length = 1]
+	.set	macro
+	.set	reorder
+
+	.end	c1__Fiiii
+$LFE7:
+	.align	3
+	.globl	d1__FiiiPi
+$LFB8:
+	.ent	d1__FiiiPi
+d1__FiiiPi:
+	.frame	$sp,0,$31		# vars= 0, regs= 0/0, args= 0, extra= 0
+	.mask	0x00000000,0
+	.fmask	0x00000000,0
+	mult	$2,$4,$5	 # 44	mulsi3_mult3_r5900/1	[length = 1]
+	addu	$4,$2,$6	 # 45	addsi3_internal	[length = 1]
+	move	$2,$0	 # 27	movsi_internal2/3	[length = 1]
+	.set	noreorder
+	.set	nomacro
+	j	$31	 # 49	return	[length = 1]
+	sw	$4,0($7)	 # 24	movsi_internal2/7	[length = 1]
+	.set	macro
+	.set	reorder
+
+	.end	d1__FiiiPi
+$LFE8:
+	.align	3
+	.globl	d2__FiiiPi
+$LFB9:
+	.ent	d2__FiiiPi
+d2__FiiiPi:
+	.frame	$sp,0,$31		# vars= 0, regs= 0/0, args= 0, extra= 0
+	.mask	0x00000000,0
+	.fmask	0x00000000,0
+	mult	$2,$4,$5	 # 41	mulsi3_mult3_r5900/1	[length = 1]
+	addu	$4,$2,$6	 # 42	addsi3_internal	[length = 1]
+	sw	$4,4($7)	 # 27	movsi_internal2/7	[length = 1]
+	.set	noreorder
+	.set	nomacro
+	j	$31	 # 46	return	[length = 1]
+	sw	$4,0($7)	 # 24	movsi_internal2/7	[length = 1]
+	.set	macro
+	.set	reorder
+
+	.end	d2__FiiiPi
+$LFE9:
+	.align	3
+	.globl	d3__FiiPi
+$LFB10:
+	.ent	d3__FiiPi
+d3__FiiPi:
+	.frame	$sp,16,$31		# vars= 16, regs= 0/0, args= 0, extra= 0
+	.mask	0x00000000,0
+	.fmask	0x00000000,0
+	mult	$2,$4,$5	 # 37	mulsi3_mult3_r5900/1	[length = 1]
+	subu	$sp,$sp,16	 # 40	subsi3_internal	[length = 1]
+$LCFI0:
+	addu	$4,$2,$sp	 # 38	addsi3_internal	[length = 1]
+	sw	$4,0($6)	 # 23	movsi_internal2/7	[length = 1]
+	.set	noreorder
+	.set	nomacro
+	j	$31	 # 46	return_internal	[length = 1]
+	addu	$sp,$sp,16	 # 45	addsi3_internal	[length = 1]
+	.set	macro
+	.set	reorder
+
+	.end	d3__FiiPi
+$LFE10:
+
+	.data
+	.align	2
+	.globl	_GLOBAL_$F$a1__Fiii
+_GLOBAL_$F$a1__Fiii:
+__FRAME_BEGIN__:
+	.4byte	$LECIE1-$LSCIE1
+$LSCIE1:
+	.4byte	0x0
+	.byte	0x1
+	.byte	0x0
+	.byte	0x1
+	.byte	0x78
+	.byte	0x40
+	.byte	0xc
+	.byte	0x1d
+	.byte	0x0
+	.byte	0x9
+	.byte	0x40
+	.byte	0x1f
+	.align	2
+$LECIE1:
+	.4byte	$LEFDE1-$LSFDE1
+$LSFDE1:
+	.4byte	$LSFDE1-__FRAME_BEGIN__
+	.4byte	$LFB1
+	.4byte	$LFE1-$LFB1
+	.align	2
+$LEFDE1:
+	.4byte	$LEFDE3-$LSFDE3
+$LSFDE3:
+	.4byte	$LSFDE3-__FRAME_BEGIN__
+	.4byte	$LFB2
+	.4byte	$LFE2-$LFB2
+	.align	2
+$LEFDE3:
+	.4byte	$LEFDE5-$LSFDE5
+$LSFDE5:
+	.4byte	$LSFDE5-__FRAME_BEGIN__
+	.4byte	$LFB3
+	.4byte	$LFE3-$LFB3
+	.align	2
+$LEFDE5:
+	.4byte	$LEFDE7-$LSFDE7
+$LSFDE7:
+	.4byte	$LSFDE7-__FRAME_BEGIN__
+	.4byte	$LFB4
+	.4byte	$LFE4-$LFB4
+	.align	2
+$LEFDE7:
+	.4byte	$LEFDE9-$LSFDE9
+$LSFDE9:
+	.4byte	$LSFDE9-__FRAME_BEGIN__
+	.4byte	$LFB5
+	.4byte	$LFE5-$LFB5
+	.align	2
+$LEFDE9:
+	.4byte	$LEFDE11-$LSFDE11
+$LSFDE11:
+	.4byte	$LSFDE11-__FRAME_BEGIN__
+	.4byte	$LFB6
+	.4byte	$LFE6-$LFB6
+	.align	2
+$LEFDE11:
+	.4byte	$LEFDE13-$LSFDE13
+$LSFDE13:
+	.4byte	$LSFDE13-__FRAME_BEGIN__
+	.4byte	$LFB7
+	.4byte	$LFE7-$LFB7
+	.align	2
+$LEFDE13:
+	.4byte	$LEFDE15-$LSFDE15
+$LSFDE15:
+	.4byte	$LSFDE15-__FRAME_BEGIN__
+	.4byte	$LFB8
+	.4byte	$LFE8-$LFB8
+	.align	2
+$LEFDE15:
+	.4byte	$LEFDE17-$LSFDE17
+$LSFDE17:
+	.4byte	$LSFDE17-__FRAME_BEGIN__
+	.4byte	$LFB9
+	.4byte	$LFE9-$LFB9
+	.align	2
+$LEFDE17:
+	.4byte	$LEFDE19-$LSFDE19
+$LSFDE19:
+	.4byte	$LSFDE19-__FRAME_BEGIN__
+	.4byte	$LFB10
+	.4byte	$LFE10-$LFB10
+	.byte	0x4
+	.4byte	$LCFI0-$LFB10
+	.byte	0xe
+	.byte	0x10
+	.align	2
+$LEFDE19:
+	.4byte	0x0
+	.align	0

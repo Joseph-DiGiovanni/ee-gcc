@@ -1,0 +1,183 @@
+	.file	1 "ti-moves.c"
+gcc2_compiled.:
+__gnu_compiled_cplusplus:
+	.text
+	.align	3
+	.globl	c0__FPx
+	.ent	c0__FPx
+c0__FPx:
+	.frame	$sp,0,$31		# vars= 0, regs= 0/0, args= 0, extra= 0
+	.mask	0x00000000,0
+	.fmask	0x00000000,0
+	por $2,$0,$0
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	sq $2,0($4)
+	.set	macro
+	.set	reorder
+
+	.end	c0__FPx
+	.align	3
+	.globl	c1__FPx
+	.ent	c1__FPx
+c1__FPx:
+	.frame	$sp,0,$31		# vars= 0, regs= 0/0, args= 0, extra= 0
+	.mask	0x00000000,0
+	.fmask	0x00000000,0
+	por	$2,$0,$0
+	li	$2,2 			# ori
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	sq $2,0($4)
+	.set	macro
+	.set	reorder
+
+	.end	c1__FPx
+	.align	3
+	.globl	c2__FPx
+	.ent	c2__FPx
+c2__FPx:
+	.frame	$sp,0,$31		# vars= 0, regs= 0/0, args= 0, extra= 0
+	.mask	0x00000000,0
+	.fmask	0x00000000,0
+	dli	$2,-1
+	pcpyld	$2,$2,$0
+	dli	$2,-1
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	sq $2,0($4)
+	.set	macro
+	.set	reorder
+
+	.end	c2__FPx
+	.align	3
+	.globl	c3__FPx
+	.ent	c3__FPx
+c3__FPx:
+	.frame	$sp,0,$31		# vars= 0, regs= 0/0, args= 0, extra= 0
+	.mask	0x00000000,0
+	.fmask	0x00000000,0
+	por	$2,$0,$0
+	dli	$2,0x12345678 			# general li macro
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	sq $2,0($4)
+	.set	macro
+	.set	reorder
+
+	.end	c3__FPx
+	.align	3
+	.globl	c4__FPx
+	.ent	c4__FPx
+c4__FPx:
+	.frame	$sp,0,$31		# vars= 0, regs= 0/0, args= 0, extra= 0
+	.mask	0x00000000,0
+	.fmask	0x00000000,0
+	por	$2,$0,$0
+	dli	$2,0x80000000 			# general li macro
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	sq $2,0($4)
+	.set	macro
+	.set	reorder
+
+	.end	c4__FPx
+	.align	3
+	.globl	r0__Fxx
+	.ent	r0__Fxx
+r0__Fxx:
+	.frame	$sp,0,$31		# vars= 0, regs= 0/0, args= 0, extra= 0
+	.mask	0x00000000,0
+	.fmask	0x00000000,0
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	por $2,$0,$5
+	.set	macro
+	.set	reorder
+
+	.end	r0__Fxx
+	.align	3
+	.globl	r1__Fv
+	.ent	r1__Fv
+r1__Fv:
+	.frame	$sp,0,$31		# vars= 0, regs= 0/0, args= 0, extra= 0
+	.mask	0x00000000,0
+	.fmask	0x00000000,0
+	por	$2,$0,$0
+	li	$2,5 			# ori
+	j	$31
+	.end	r1__Fv
+	.align	3
+	.globl	v0__FPxT0
+	.ent	v0__FPxT0
+v0__FPxT0:
+	.frame	$sp,0,$31		# vars= 0, regs= 0/0, args= 0, extra= 0
+	.mask	0x00000000,0
+	.fmask	0x00000000,0
+	lqc2 vf1,0($5)
+ #APP
+	#vf1
+	#vf1 vf1
+ #NO_APP
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	sqc2 vf1,0($4)
+	.set	macro
+	.set	reorder
+
+	.end	v0__FPxT0
+	.align	3
+	.globl	m0__FPxx
+	.ent	m0__FPxx
+m0__FPxx:
+	.frame	$sp,0,$31		# vars= 0, regs= 0/0, args= 0, extra= 0
+	.mask	0x00000000,0
+	.fmask	0x00000000,0
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	sq $5,0($4)
+	.set	macro
+	.set	reorder
+
+	.end	m0__FPxx
+	.align	3
+	.globl	m1__FPx
+	.ent	m1__FPx
+m1__FPx:
+	.frame	$sp,0,$31		# vars= 0, regs= 0/0, args= 0, extra= 0
+	.mask	0x00000000,0
+	.fmask	0x00000000,0
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	lq $2,48($4)
+	.set	macro
+	.set	reorder
+
+	.end	m1__FPx
+	.align	3
+	.globl	m2__FPx
+	.ent	m2__FPx
+m2__FPx:
+	.frame	$sp,0,$31		# vars= 0, regs= 0/0, args= 0, extra= 0
+	.mask	0x00000000,0
+	.fmask	0x00000000,0
+ #APP
+	#vf1
+ #NO_APP
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	sqc2 vf1,32($4)
+	.set	macro
+	.set	reorder
+
+	.end	m2__FPx

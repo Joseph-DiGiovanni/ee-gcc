@@ -1,0 +1,4 @@
+cc1.exe: -mabi=32 does not support -mips4
+cc1.exe: The -mabi=32 support does not work yet.
+cc1.exe: The -mabi=32 support does not work yet.
+exit 33

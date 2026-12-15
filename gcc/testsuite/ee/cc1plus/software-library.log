@@ -1,0 +1,17 @@
+software-library.c: In function `float t1(float)':
+software-library.c:5: warning: software math library call!
+software-library.c: In function `double t2(float)':
+software-library.c:6: warning: software math library call!
+software-library.c: In function `int t4()':
+software-library.c:8: warning: software math library call!
+software-library.c: In function `long int t5(long int, long int)':
+software-library.c:9: warning: software math library call!
+software-library.c: In function `unsigned int t6(float)':
+software-library.c:10: warning: software math library call!
+software-library.c: In function `void t7()':
+software-library.c:11: warning: software math library call!
+software-library.c: In function `void t8()':
+software-library.c:12: warning: software math library call!
+software-library.c: In function `void t10()':
+software-library.c:14: warning: software math library call!
+exit 0

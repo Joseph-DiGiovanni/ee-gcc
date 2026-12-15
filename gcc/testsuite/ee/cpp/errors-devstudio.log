@@ -1,0 +1,9 @@
+errors-devstudio.c(2) : #error first
+errors-devstudio.c(3) : warning: ANSI C does not allow `#warning'
+errors-devstudio.c(3) : warning: #warning second
+errors-devstudio.c(4) : parse error
+errors-devstudio.c(7) : warning: `A' redefined
+errors-devstudio.c(6) : warning: this is the location of the previous definition
+errors-devstudio.c(8) : nonexistent.h: No such file or directory
+other.c(99) : #error at99
+exit 33

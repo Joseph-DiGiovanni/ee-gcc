@@ -1,0 +1,134 @@
+	.file	1 "float-comment-rounding.c"
+gcc2_compiled.:
+__gnu_compiled_c:
+	.globl	a
+	.data
+	.align	2
+	.type	 a,@object
+	.size	 a,4
+a:
+	.word	0x3f352800		# 0.707641601563 (float)
+	.globl	b
+	.align	2
+	.type	 b,@object
+	.size	 b,4
+b:
+	.word	0x3f800800		# 1.00024414063 (float)
+	.globl	c
+	.align	2
+	.type	 c,@object
+	.size	 c,4
+c:
+	.word	0x3f7fffff		# 0.999999940395 (float)
+	.globl	d
+	.align	2
+	.type	 d,@object
+	.size	 d,4
+d:
+	.word	0x0da24260		# 1.00000000317e-030 (float)
+	.globl	e
+	.align	2
+	.type	 e,@object
+	.size	 e,4
+e:
+	.word	0x4ceb79a3		# 123456792 (float)
+	.globl	f
+	.align	3
+	.type	 f,@object
+	.size	 f,8
+f:
+	.word	0x60000000		# 6.2831854820251465
+	.word	0x401921fb
+	.globl	g
+	.align	3
+	.type	 g,@object
+	.size	 g,8
+g:
+	.word	0x00000000		# 0.5
+	.word	0x3fe00000
+	.globl	h
+	.align	3
+	.type	 h,@object
+	.size	 h,8
+h:
+	.word	0x8800759c		# 1.0000000000000001e+300
+	.word	0x7e37e43c
+	.globl	i
+	.align	3
+	.type	 i,@object
+	.size	 i,8
+i:
+	.word	0xeb1c432d		# -2.5000000000000001e-005
+	.word	0xbefa36e2
+	.text
+	.align	3
+	.globl	k
+	.ent	k
+k:
+	.frame	$sp,0,$31		# vars= 0, regs= 0/0, args= 0, extra= 0
+	.mask	0x00000000,0
+	.fmask	0x00000000,0
+	li.s	$f1,6.28318548202514648438e0
+	li.s	$f0,7.07641601562500000000e-1
+	mul.s	$f12,$f12,$f1
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	add.s	$f0,$f12,$f0
+	.set	macro
+	.set	reorder
+
+	.end	k
+
+=== rtl
+
+;; Function k
+
+(note 2 0 4 "" NOTE_INSN_DELETED)
+
+(insn 4 2 5 (set (reg/v:SF 116)
+        (reg:SF 44 $f12)) -1 (nil)
+    (nil))
+
+(note 5 4 6 "" NOTE_INSN_FUNCTION_BEG)
+
+(note 6 5 8 "" NOTE_INSN_DELETED)
+
+(note 8 6 10 "" NOTE_INSN_DELETED)
+
+(insn 10 8 12 (set (reg:SF 118)
+        (const_double:SF (const_int 0 [0x0]) 1610612736 [0x401921fb60000000] 0 [0x0] [6.283185482025147])) -1 (nil)
+    (expr_list:REG_EQUAL (const_double:SF (const_int 0 [0x0]) 1610612736 [0x401921fb60000000] 0 [0x0] [6.283185482025147])
+        (nil)))
+
+(insn 12 10 14 (set (reg:SF 119)
+        (mult:SF (reg/v:SF 116)
+            (reg:SF 118))) -1 (nil)
+    (nil))
+
+(insn 14 12 15 (set (reg:SF 120)
+        (const_double:SF (const_int 0 [0x0]) 0 [0x3fe6a50000000000] 0 [0x0] [0.7076416015625])) -1 (nil)
+    (expr_list:REG_EQUAL (const_double:SF (const_int 0 [0x0]) 0 [0x3fe6a50000000000] 0 [0x0] [0.7076416015625])
+        (nil)))
+
+(insn 15 14 17 (set (reg:SF 117)
+        (plus:SF (reg:SF 119)
+            (reg:SF 120))) -1 (nil)
+    (nil))
+
+(insn 17 15 18 (set (reg/i:SF 32 $f0)
+        (reg:SF 117)) -1 (nil)
+    (nil))
+
+(insn 18 17 19 (use (reg/i:SF 32 $f0)) -1 (nil)
+    (nil))
+
+(jump_insn 19 18 20 (set (pc)
+        (label_ref 23)) -1 (nil)
+    (nil))
+
+(barrier 20 19 21)
+
+(note 21 20 23 "" NOTE_INSN_FUNCTION_END)
+
+(code_label 23 21 0 2 "" [num uses: 0])

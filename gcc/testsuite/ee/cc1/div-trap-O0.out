@@ -1,0 +1,195 @@
+	.file	1 "div-trap-O0.c"
+gcc2_compiled.:
+__gnu_compiled_c:
+	.text
+	.align	3
+	.globl	a
+	.ent	a
+a:
+	.frame	$fp,32,$31		# vars= 16, regs= 2/0, args= 0, extra= 0
+	.mask	0x40000000,-16
+	.fmask	0x00000000,0
+	subu	$sp,$sp,32
+	sq $fp,16($sp)
+	move	$fp,$sp
+	sw	$4,0($fp)
+	sw	$5,4($fp)
+	lw	$2,0($fp)
+	lw	$3,4($fp)
+	div	$0,$2,$3
+	mflo	$2
+	move	$4,$0
+	.set	noreorder
+	beql	$3,$4,1f
+	break	7
+1:
+	.set	reorder
+	b	$L2
+	.p2align 2
+$L2:
+	move	$sp,$fp
+	lq $fp,16($sp)
+	addu	$sp,$sp,32
+	j	$31
+	.end	a
+	.align	3
+	.globl	b
+	.ent	b
+b:
+	.frame	$fp,32,$31		# vars= 16, regs= 2/0, args= 0, extra= 0
+	.mask	0x40000000,-16
+	.fmask	0x00000000,0
+	subu	$sp,$sp,32
+	sq $fp,16($sp)
+	move	$fp,$sp
+	sw	$4,0($fp)
+	sw	$5,4($fp)
+	lw	$2,0($fp)
+	lw	$3,4($fp)
+	div	$0,$2,$3
+	mfhi	$2
+	move	$4,$0
+	.set	noreorder
+	beql	$3,$4,1f
+	break	7
+1:
+	.set	reorder
+	b	$L3
+	.p2align 2
+$L3:
+	move	$sp,$fp
+	lq $fp,16($sp)
+	addu	$sp,$sp,32
+	j	$31
+	.end	b
+	.align	3
+	.globl	c
+	.ent	c
+c:
+	.frame	$fp,32,$31		# vars= 16, regs= 2/0, args= 0, extra= 0
+	.mask	0x40000000,-16
+	.fmask	0x00000000,0
+	subu	$sp,$sp,32
+	sq $fp,16($sp)
+	move	$fp,$sp
+	sw	$4,0($fp)
+	sw	$5,4($fp)
+	lw	$2,0($fp)
+	lw	$3,4($fp)
+	divu	$0,$2,$3
+	mflo	$2
+	move	$4,$0
+	.set	noreorder
+	beql	$3,$4,1f
+	break	7
+1:
+	.set	reorder
+	b	$L4
+	.p2align 2
+$L4:
+	move	$sp,$fp
+	lq $fp,16($sp)
+	addu	$sp,$sp,32
+	j	$31
+	.end	c
+	.align	3
+	.globl	d
+	.ent	d
+d:
+	.frame	$fp,32,$31		# vars= 16, regs= 2/0, args= 0, extra= 0
+	.mask	0x40000000,-16
+	.fmask	0x00000000,0
+	subu	$sp,$sp,32
+	sq $fp,16($sp)
+	move	$fp,$sp
+	sw	$4,0($fp)
+	sw	$5,4($fp)
+	lw	$2,0($fp)
+	lw	$3,4($fp)
+	divu	$0,$2,$3
+	mfhi	$2
+	move	$4,$0
+	.set	noreorder
+	beql	$3,$4,1f
+	break	7
+1:
+	.set	reorder
+	b	$L5
+	.p2align 2
+$L5:
+	move	$sp,$fp
+	lq $fp,16($sp)
+	addu	$sp,$sp,32
+	j	$31
+	.end	d
+	.align	3
+	.globl	e
+	.ent	e
+e:
+	.frame	$fp,32,$31		# vars= 16, regs= 2/0, args= 0, extra= 0
+	.mask	0x40000000,-16
+	.fmask	0x00000000,0
+	subu	$sp,$sp,32
+	sq $fp,16($sp)
+	move	$fp,$sp
+	sw	$4,0($fp)
+	lw	$2,0($fp)
+	li	$3,3			# 0x3
+	div	$0,$2,$3
+	mflo	$2
+	move	$4,$0
+	.set	noreorder
+	beql	$3,$4,1f
+	break	7
+1:
+	.set	reorder
+	b	$L6
+	.p2align 2
+$L6:
+	move	$sp,$fp
+	lq $fp,16($sp)
+	addu	$sp,$sp,32
+	j	$31
+	.end	e
+	.align	3
+	.globl	f
+	.ent	f
+f:
+	.frame	$fp,32,$31		# vars= 16, regs= 2/0, args= 0, extra= 0
+	.mask	0x40000000,-16
+	.fmask	0x00000000,0
+	subu	$sp,$sp,32
+	sq $fp,16($sp)
+	move	$fp,$sp
+	sw	$4,0($fp)
+	sw	$5,4($fp)
+	lw	$3,0($fp)
+	lw	$2,4($fp)
+	div	$0,$3,$2
+	mflo	$3
+	move	$4,$0
+	.set	noreorder
+	beql	$2,$4,1f
+	break	7
+1:
+	.set	reorder
+	lw	$2,0($fp)
+	lw	$4,4($fp)
+	div	$0,$2,$4
+	mfhi	$2
+	move	$5,$0
+	.set	noreorder
+	beql	$4,$5,1f
+	break	7
+1:
+	.set	reorder
+	addu	$3,$3,$2
+	move	$2,$3
+	b	$L7
+	.p2align 2
+$L7:
+	move	$sp,$fp
+	lq $fp,16($sp)
+	addu	$sp,$sp,32
+	j	$31
+	.end	f

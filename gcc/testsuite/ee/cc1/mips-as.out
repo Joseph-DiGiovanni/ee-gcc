@@ -1,0 +1,119 @@
+	.file	1 "mips-as.c"
+	.set	nobopt
+gcc2_compiled.:
+__gnu_compiled_c:
+	.text
+	.align	3
+	.globl	f
+	.ent	f
+f:
+	.frame	$sp,0,$31		# vars= 0, regs= 0/0, args= 0, extra= 0
+	.mask	0x00000000,0
+	.fmask	0x00000000,0
+	lui	$6,%hi(calls) # high
+	lui	$5,%hi(g) # high
+	lw	$3,%lo(calls)($6)
+	lw	$2,%lo(g)($5)
+	addu	$3,$3,1
+	sw	$3,%lo(calls)($6)
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	addu	$2,$4,$2
+	.set	macro
+	.set	reorder
+
+	.end	f
+	.align	3
+	.globl	sw
+	.ent	sw
+sw:
+	.frame	$sp,0,$31		# vars= 0, regs= 0/0, args= 0, extra= 0
+	.mask	0x00000000,0
+	.fmask	0x00000000,0
+	sltu	$2,$4,5
+	.set	noreorder
+	.set	nomacro
+	beq	$2,$0,$L10
+	lui	$2,%hi($L11) # high
+	.set	macro
+	.set	reorder
+
+	sll	$3,$4,2
+	addiu	$2,$2,%lo($L11) # low
+	addu	$3,$3,$2
+	lw	$4,0($3)
+	#nop
+	j	$4
+	.p2align 2
+	.rdata
+	.align	4
+$L11:
+	.word	$L5
+	.word	$L6
+	.word	$L7
+	.word	$L8
+	.word	$L9
+	.text
+	.p2align 2
+$L5:
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	li	$2,1			# 0x1
+	.set	macro
+	.set	reorder
+
+	.p2align 2
+$L6:
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	li	$2,5			# 0x5
+	.set	macro
+	.set	reorder
+
+	.p2align 2
+$L7:
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	li	$2,7			# 0x7
+	.set	macro
+	.set	reorder
+
+	.p2align 2
+$L8:
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	li	$2,9			# 0x9
+	.set	macro
+	.set	reorder
+
+	.p2align 2
+$L9:
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	li	$2,11			# 0xb
+	.set	macro
+	.set	reorder
+
+	.p2align 2
+$L10:
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	move	$2,$0
+	.set	macro
+	.set	reorder
+
+	.end	sw
+
+	.comm	g,4,4
+	.section	.bss
+calls:
+	.align	2
+	.space	4
+	.previous

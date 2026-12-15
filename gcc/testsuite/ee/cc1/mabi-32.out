@@ -1,0 +1,5 @@
+	.file	1 "mabi-32.c"
+gcc2_compiled.:
+__gnu_compiled_c:
+
+	.comm	x,4,4

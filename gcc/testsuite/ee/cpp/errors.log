@@ -1,0 +1,9 @@
+errors.c:2: #error first
+errors.c:3: warning: ANSI C does not allow `#warning'
+errors.c:3: warning: #warning second
+errors.c:4: parse error
+errors.c:7: warning: `A' redefined
+errors.c:6: warning: this is the location of the previous definition
+errors.c:8: nonexistent.h: No such file or directory
+other.c:99: #error at99
+exit 33

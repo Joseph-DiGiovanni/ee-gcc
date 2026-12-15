@@ -21,3 +21,8 @@ install-compilers: native cpp0$(exeext)
 	  rm -f $(libsubdir)/$$file; \
 	  $(INSTALL_PROGRAM) $$file $(libsubdir)/$$file; \
 	done
+
+# `make check-ee' runs the ee regression tests on the programs that
+# `make install' installed.
+check-ee:
+	$(SHELL) $(srcdir)/testsuite/ee/run.sh $(libsubdir)

@@ -1,0 +1,207 @@
+	.file	1 "wide-integer.c"
+gcc2_compiled.:
+__gnu_compiled_cplusplus:
+	.text
+	.align	3
+	.globl	f__FUl
+$LFB1:
+	.ent	f__FUl
+f__FUl:
+	.frame	$sp,0,$31		# vars= 0, regs= 0/0, args= 0, extra= 0
+	.mask	0x00000000,0
+	.fmask	0x00000000,0
+	dli	$2,0xfffffff0ffffffff		# -1
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	and	$2,$4,$2
+	.set	macro
+	.set	reorder
+
+	.end	f__FUl
+$LFE1:
+	.align	3
+	.globl	k__Fx
+$LFB2:
+	.ent	k__Fx
+k__Fx:
+	.frame	$sp,0,$31		# vars= 0, regs= 0/0, args= 0, extra= 0
+	.mask	0x00000000,0
+	.fmask	0x00000000,0
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	por $2,$0,$4
+	.set	macro
+	.set	reorder
+
+	.end	k__Fx
+$LFE2:
+	.align	3
+	.globl	n__Fxx
+$LFB3:
+	.ent	n__Fxx
+n__Fxx:
+	.frame	$sp,0,$31		# vars= 0, regs= 0/0, args= 0, extra= 0
+	.mask	0x00000000,0
+	.fmask	0x00000000,0
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	daddu	$2,$5,$4
+	.set	macro
+	.set	reorder
+
+	.end	n__Fxx
+$LFE3:
+	.align	3
+	.globl	p__Fl
+$LFB4:
+	.ent	p__Fl
+p__Fl:
+	.frame	$sp,0,$31		# vars= 0, regs= 0/0, args= 0, extra= 0
+	.mask	0x00000000,0
+	.fmask	0x00000000,0
+	move	$2,$4
+	move	$3,$2
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	por $2,$0,$3
+	.set	macro
+	.set	reorder
+
+	.end	p__Fl
+$LFE4:
+	.align	3
+	.globl	q__Fx
+$LFB5:
+	.ent	q__Fx
+q__Fx:
+	.frame	$sp,0,$31		# vars= 0, regs= 0/0, args= 0, extra= 0
+	.mask	0x00000000,0
+	.fmask	0x00000000,0
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	move	$2,$4
+	.set	macro
+	.set	reorder
+
+	.end	q__Fx
+$LFE5:
+	.globl	v
+	.data
+	.align	4
+	.type	 v,@object
+	.size	 v,16
+v:
+	.octa	0xf
+	.text
+	.align	3
+	.globl	w__Fv
+$LFB6:
+	.ent	w__Fv
+w__Fv:
+	.frame	$sp,0,$31		# vars= 0, regs= 0/0, args= 0, extra= 0
+	.mask	0x00000000,0
+	.fmask	0x00000000,0
+	por	$2,$0,$0
+	li	$2,21 			# ori
+	j	$31
+	.end	w__Fv
+$LFE6:
+	.align	3
+	.globl	x__Fx
+$LFB7:
+	.ent	x__Fx
+x__Fx:
+	.frame	$sp,0,$31		# vars= 0, regs= 0/0, args= 0, extra= 0
+	.mask	0x00000000,0
+	.fmask	0x00000000,0
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	andi	$2,$4,0x00ff
+	.set	macro
+	.set	reorder
+
+	.end	x__Fx
+$LFE7:
+	.globl	q2
+	.data
+	.align	4
+	.type	 q2,@object
+	.size	 q2,32
+q2:
+	.octa	0x10000000000000000000000000
+	.octa	0xffffffffffffffff
+	.text
+	.align	3
+	.globl	r__Fx
+$LFB8:
+	.ent	r__Fx
+r__Fx:
+	.frame	$sp,0,$31		# vars= 0, regs= 0/0, args= 0, extra= 0
+	.mask	0x00000000,0
+	.fmask	0x00000000,0
+	dsll	$2,$4,32
+	dsra	$2,$2,32
+	j	$31
+	.end	r__Fx
+$LFE8:
+	.align	3
+	.globl	u__Fx
+$LFB9:
+	.ent	u__Fx
+u__Fx:
+	.frame	$sp,0,$31		# vars= 0, regs= 0/0, args= 0, extra= 0
+	.mask	0x00000000,0
+	.fmask	0x00000000,0
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	por $2,$0,$4
+	.set	macro
+	.set	reorder
+
+	.end	u__Fx
+$LFE9:
+	.align	3
+	.globl	v2__FPxT0
+$LFB10:
+	.ent	v2__FPxT0
+v2__FPxT0:
+	.frame	$sp,0,$31		# vars= 0, regs= 0/0, args= 0, extra= 0
+	.mask	0x00000000,0
+	.fmask	0x00000000,0
+	subu	$2,$4,$5
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	sra	$2,$2,4
+	.set	macro
+	.set	reorder
+
+	.end	v2__FPxT0
+$LFE10:
+	.align	3
+	.globl	w2__Fxi
+$LFB11:
+	.ent	w2__Fxi
+w2__Fxi:
+	.frame	$sp,0,$31		# vars= 0, regs= 0/0, args= 0, extra= 0
+	.mask	0x00000000,0
+	.fmask	0x00000000,0
+	.set	noreorder
+	.set	nomacro
+	beq	$5,$0,$L16
+	por $2,$0,$0
+	.set	macro
+	.set	reorder
+
+	por $2,$0,$4
+$L16:
+	j	$31
+	.end	w2__Fxi
+$LFE11:

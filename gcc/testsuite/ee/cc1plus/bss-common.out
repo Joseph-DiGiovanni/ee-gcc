@@ -1,0 +1,217 @@
+	.file	1 "bss-common.c"
+gcc2_compiled.:
+__gnu_compiled_cplusplus:
+	.text
+	.align	3
+	.globl	use__Fv
+	.text
+$LFB1:
+	.ent	use__Fv
+use__Fv:
+	.frame	$sp,16,$31		# vars= 0, regs= 2/0, args= 0, extra= 0
+	.mask	0x80000000,-16
+	.fmask	0x00000000,0
+	lb	$5,b
+	lui	$6,%hi(d+4) # high
+	lw	$4,a
+	lui	$7,%hi(f+12) # high
+	lb	$2,c+1
+	subu	$sp,$sp,16
+$LCFI0:
+	lh	$3,%lo(d+4)($6)
+	addu	$4,$4,$5
+	addu	$4,$4,$2
+	ld	$5,e
+	addu	$4,$4,$3
+	lw	$2,%lo(f+12)($7)
+	daddu	$4,$4,$5
+	sq $31,0($sp)
+$LCFI1:
+	.set	noreorder
+	.set	nomacro
+	jal	__floatdisf
+	daddu	$4,$4,$2
+	.set	macro
+	.set	reorder
+
+	l.s	$f2,g
+	l.s	$f3,i
+	cvt.s.w	$f3,$f3
+	lb	$2,j+1
+	add.s	$f0,$f0,$f2
+	lq $31,0($sp)
+	mtc1	$2,$f1
+	cvt.s.w	$f1,$f1
+	add.s	$f0,$f0,$f3
+	add.s	$f0,$f0,$f1
+	cvt.w.s $f1,$f0
+	mfc1	$2,$f1
+	#nop
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	addu	$sp,$sp,16
+	.set	macro
+	.set	reorder
+
+	.end	use__Fv
+$LFE1:
+	.align	3
+	.globl	use2__Fv
+	.text
+$LFB2:
+	.ent	use2__Fv
+use2__Fv:
+	.frame	$sp,0,$31		# vars= 0, regs= 0/0, args= 0, extra= 0
+	.mask	0x00000000,0
+	.fmask	0x00000000,0
+	lui	$3,%hi(h) # high
+	addiu	$3,$3,%lo(h) # low
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	lq $2,0($3)
+	.set	macro
+	.set	reorder
+
+	.end	use2__Fv
+$LFE2:
+	.align	3
+	.globl	use3__Fv
+	.text
+$LFB3:
+	.ent	use3__Fv
+use3__Fv:
+	.frame	$sp,0,$31		# vars= 0, regs= 0/0, args= 0, extra= 0
+	.mask	0x00000000,0
+	.fmask	0x00000000,0
+	lui	$3,%hi(k) # high
+	addiu	$3,$3,%lo(k) # low
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	lq $2,0($3)
+	.set	macro
+	.set	reorder
+
+	.end	use3__Fv
+$LFE3:
+	.sdata
+	.align	2
+	.type	 l,@object
+	.size	 l,4
+l:
+	.word	0
+	.section	.sbss
+a:
+	.align	2
+	.space	4
+	.previous
+	.section	.sbss
+b:
+	.align	0
+	.space	1
+	.previous
+	.section	.sbss
+c:
+	.align	3
+	.space	3
+	.previous
+	.section	.bss
+d:
+	.align	3
+	.space	10
+	.previous
+	.section	.sbss
+e:
+	.align	3
+	.space	8
+	.previous
+	.section	.bss
+f:
+	.align	3
+	.space	400
+	.previous
+	.section	.sbss
+g:
+	.align	6
+	.space	4
+	.previous
+	.section	.bss
+h:
+	.align	4
+	.space	16
+	.previous
+	.globl	i
+	.align	2
+	.type	 i,@object
+	.size	 i,4
+i:
+	.space	4
+	.globl	j
+	.align	3
+	.type	 j,@object
+	.size	 j,7
+j:
+	.space	7
+	.globl	k
+	.data
+	.align	4
+	.type	 k,@object
+	.size	 k,16
+k:
+	.space	16
+
+	.data
+	.align	2
+	.globl	_GLOBAL_$F$use__Fv
+_GLOBAL_$F$use__Fv:
+__FRAME_BEGIN__:
+	.4byte	$LECIE1-$LSCIE1
+$LSCIE1:
+	.4byte	0x0
+	.byte	0x1
+	.byte	0x0
+	.byte	0x1
+	.byte	0x78
+	.byte	0x40
+	.byte	0xc
+	.byte	0x1d
+	.byte	0x0
+	.byte	0x9
+	.byte	0x40
+	.byte	0x1f
+	.align	2
+$LECIE1:
+	.4byte	$LEFDE1-$LSFDE1
+$LSFDE1:
+	.4byte	$LSFDE1-__FRAME_BEGIN__
+	.4byte	$LFB1
+	.4byte	$LFE1-$LFB1
+	.byte	0x4
+	.4byte	$LCFI0-$LFB1
+	.byte	0xe
+	.byte	0x10
+	.byte	0x4
+	.4byte	$LCFI1-$LCFI0
+	.byte	0x5
+	.byte	0x40
+	.byte	0x2
+	.align	2
+$LEFDE1:
+	.4byte	$LEFDE3-$LSFDE3
+$LSFDE3:
+	.4byte	$LSFDE3-__FRAME_BEGIN__
+	.4byte	$LFB2
+	.4byte	$LFE2-$LFB2
+	.align	2
+$LEFDE3:
+	.4byte	$LEFDE5-$LSFDE5
+$LSFDE5:
+	.4byte	$LSFDE5-__FRAME_BEGIN__
+	.4byte	$LFB3
+	.4byte	$LFE3-$LFB3
+	.align	2
+$LEFDE5:
+	.4byte	0x0
+	.align	0

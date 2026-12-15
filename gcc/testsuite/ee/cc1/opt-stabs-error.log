@@ -1,0 +1,3 @@
+opt-stabs-error.c: In function `mul':
+opt-stabs-error.c:8: unsupported wide integer operation
+exit 33

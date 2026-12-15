@@ -1,0 +1,351 @@
+	.file	1 "mult-lo-output.c"
+gcc2_compiled.:
+__gnu_compiled_cplusplus:
+	.text
+	.align	3
+	.globl	cp__FP1DP1P
+$LFB1:
+	.ent	cp__FP1DP1P
+cp__FP1DP1P:
+	.frame	$sp,208,$31		# vars= 48, regs= 20/0, args= 0, extra= 0
+	.mask	0xc0ff0000,-16
+	.fmask	0x00000000,0
+	subu	$sp,$sp,208
+$LCFI0:
+	move	$6,$4
+	sq $31,192($sp)
+$LCFI1:
+	li	$2,268369920			# 0xfff0000
+	sq $fp,176($sp)
+$LCFI2:
+	ori	$2,$2,0xffff
+	sq $23,160($sp)
+$LCFI3:
+	sq $22,144($sp)
+$LCFI4:
+	sq $21,128($sp)
+$LCFI5:
+	sq $20,112($sp)
+$LCFI6:
+	sq $19,96($sp)
+$LCFI7:
+	sq $18,80($sp)
+$LCFI8:
+	sq $17,64($sp)
+$LCFI9:
+	sq $16,48($sp)
+$LCFI10:
+	sw	$5,0($sp)
+	lw	$4,8($5)
+	lw	$3,8($6)
+	sw	$4,24($sp)
+	and	$4,$4,$2
+	and	$8,$3,$2
+	lw	$5,0($6)
+	sw	$4,20($sp)
+	lw	$2,24($sp)
+	lw	$3,24($sp)
+	lw	$4,24($sp)
+	addu	$2,$2,1
+	sw	$2,28($sp)
+	addu	$3,$3,2
+	addu	$4,$4,3
+	sw	$3,32($sp)
+	li	$2,3			# 0x3
+	.set	noreorder
+	.set	nomacro
+	beq	$5,$2,$L4
+	sw	$4,36($sp)
+	.set	macro
+	.set	reorder
+
+	lw	$4,4($6)
+	#nop
+	.set	noreorder
+	.set	nomacro
+	bne	$4,$0,$L3
+	lw	$3,0($sp)
+	.set	macro
+	.set	reorder
+
+$L4:
+	lw	$3,0($sp)
+	li	$5,384			# 0x180
+	lw	$4,4($6)
+	lw	$2,4($3)
+	#nop
+	mult	$6,$2,$5
+	sra	$2,$6,4
+	sw	$6,8($sp)
+	.set	noreorder
+	.set	nomacro
+	beq	$4,$0,$L5
+	sw	$2,16($sp)
+	.set	macro
+	.set	reorder
+
+	sra	$2,$4,4
+	mult	$3,$2,$5
+	.set	noreorder
+	.set	nomacro
+	b	$L6
+	sw	$3,12($sp)
+	.set	macro
+	.set	reorder
+
+	.p2align 2
+$L5:
+	lw	$4,8($sp)
+	#nop
+	sw	$4,12($sp)
+$L6:
+	li	$6,1			# 0x1
+	.set	noreorder
+	.set	nomacro
+	b	$L7
+	sw	$6,4($sp)
+	.set	macro
+	.set	reorder
+
+	.p2align 2
+$L3:
+	sra	$4,$4,4
+	li	$5,384			# 0x180
+	lw	$2,4($3)
+	li	$3,192			# 0xc0
+	mult	$6,$4,$3
+	sra	$2,$2,1
+	mult	$2,$5
+	li	$4,2			# 0x2
+	sw	$4,4($sp)
+	sw	$6,12($sp)
+	mflo	$3
+	#nop
+	#nop
+	sra	$6,$3,4
+	sw	$3,8($sp)
+	sw	$6,16($sp)
+$L7:
+	lw	$2,4($sp)
+	#nop
+	.set	noreorder
+	.set	nomacro
+	beq	$2,$0,$L18
+	move	$3,$0
+	.set	macro
+	.set	reorder
+
+	.p2align 3
+$L11:
+	lw	$4,0($sp)
+	move	$17,$8
+	addu	$6,$17,6144
+	addu	$3,$3,1
+	lw	$2,0($4)
+	move	$20,$0
+	sw	$6,44($sp)
+	.set	noreorder
+	.set	nomacro
+	blez	$2,$L13
+	sw	$3,40($sp)
+	.set	macro
+	.set	reorder
+
+	li	$fp,268435456			# 0x10000000
+	li	$16,268435456			# 0x10000000
+	li	$23,268435456			# 0x10000000
+	li	$22,268435456			# 0x10000000
+	li	$21,268435456			# 0x10000000
+	li	$19,268435456			# 0x10000000
+	li	$18,268435456			# 0x10000000
+	ori	$fp,$fp,0xd080
+	ori	$16,$16,0xd010
+	ori	$23,$23,0xd020
+	ori	$22,$22,0xd030
+	ori	$21,$21,0xd031
+	ori	$19,$19,0xd032
+	ori	$18,$18,0xd033
+	.p2align 3
+$L15:
+	.set	noreorder
+	.set	nomacro
+	jal	di__Fv
+	addu	$20,$20,1
+	.set	macro
+	.set	reorder
+
+	#.set	volatile
+	sw	$0,0($fp)
+	#.set	novolatile
+	lw	$2,20($sp)
+	#nop
+	#.set	volatile
+	sw	$2,0($16)
+	#.set	novolatile
+	lw	$3,16($sp)
+	#nop
+	#.set	volatile
+	sw	$3,0($23)
+	#.set	novolatile
+	lw	$4,8($sp)
+	#nop
+	addu	$2,$2,$4
+	.set	noreorder
+	.set	nomacro
+	jal	ei__Fv
+	sw	$2,20($sp)
+	.set	macro
+	.set	reorder
+
+	jal	di__Fv
+	#.set	volatile
+	sw	$17,0($16)
+	#.set	novolatile
+	lw	$6,24($sp)
+	#nop
+	#.set	volatile
+	sw	$6,0($22)
+	#.set	novolatile
+	addu	$6,$6,1
+	lw	$3,28($sp)
+	lw	$2,12($sp)
+	#.set	volatile
+	sw	$3,0($21)
+	#.set	novolatile
+	sw	$6,24($sp)
+	addu	$3,$3,2
+	lw	$4,32($sp)
+	addu	$17,$17,$2
+	#.set	volatile
+	sw	$4,0($19)
+	#.set	novolatile
+	sw	$3,28($sp)
+	addu	$4,$4,3
+	lw	$6,36($sp)
+	#nop
+	#.set	volatile
+	sw	$6,0($18)
+	#.set	novolatile
+	addu	$6,$6,4
+	sw	$4,32($sp)
+	.set	noreorder
+	.set	nomacro
+	jal	ei__Fv
+	sw	$6,36($sp)
+	.set	macro
+	.set	reorder
+
+	lw	$3,0($sp)
+	#nop
+	lw	$2,0($3)
+	#nop
+	slt	$2,$20,$2
+	bne	$2,$0,$L15
+$L13:
+	lw	$3,40($sp)
+	lw	$4,4($sp)
+	#nop
+	slt	$2,$3,$4
+	.set	noreorder
+	.set	nomacro
+	bne	$2,$0,$L11
+	lw	$8,44($sp)
+	.set	macro
+	.set	reorder
+
+$L18:
+	lq $31,192($sp)
+	lq $fp,176($sp)
+	lq $23,160($sp)
+	lq $22,144($sp)
+	lq $21,128($sp)
+	lq $20,112($sp)
+	lq $19,96($sp)
+	lq $18,80($sp)
+	lq $17,64($sp)
+	lq $16,48($sp)
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	addu	$sp,$sp,208
+	.set	macro
+	.set	reorder
+
+	.end	cp__FP1DP1P
+$LFE1:
+
+	.data
+	.align	2
+	.globl	_GLOBAL_$F$cp__FP1DP1P
+_GLOBAL_$F$cp__FP1DP1P:
+__FRAME_BEGIN__:
+	.4byte	$LECIE1-$LSCIE1
+$LSCIE1:
+	.4byte	0x0
+	.byte	0x1
+	.byte	0x0
+	.byte	0x1
+	.byte	0x78
+	.byte	0x40
+	.byte	0xc
+	.byte	0x1d
+	.byte	0x0
+	.byte	0x9
+	.byte	0x40
+	.byte	0x1f
+	.align	2
+$LECIE1:
+	.4byte	$LEFDE1-$LSFDE1
+$LSFDE1:
+	.4byte	$LSFDE1-__FRAME_BEGIN__
+	.4byte	$LFB1
+	.4byte	$LFE1-$LFB1
+	.byte	0x4
+	.4byte	$LCFI0-$LFB1
+	.byte	0xe
+	.byte	0xd0,0x1
+	.byte	0x4
+	.4byte	$LCFI1-$LCFI0
+	.byte	0x5
+	.byte	0x40
+	.byte	0x2
+	.byte	0x4
+	.4byte	$LCFI2-$LCFI1
+	.byte	0x9e
+	.byte	0x4
+	.byte	0x4
+	.4byte	$LCFI3-$LCFI2
+	.byte	0x97
+	.byte	0x6
+	.byte	0x4
+	.4byte	$LCFI4-$LCFI3
+	.byte	0x96
+	.byte	0x8
+	.byte	0x4
+	.4byte	$LCFI5-$LCFI4
+	.byte	0x95
+	.byte	0xa
+	.byte	0x4
+	.4byte	$LCFI6-$LCFI5
+	.byte	0x94
+	.byte	0xc
+	.byte	0x4
+	.4byte	$LCFI7-$LCFI6
+	.byte	0x93
+	.byte	0xe
+	.byte	0x4
+	.4byte	$LCFI8-$LCFI7
+	.byte	0x92
+	.byte	0x10
+	.byte	0x4
+	.4byte	$LCFI9-$LCFI8
+	.byte	0x91
+	.byte	0x12
+	.byte	0x4
+	.4byte	$LCFI10-$LCFI9
+	.byte	0x90
+	.byte	0x14
+	.align	2
+$LEFDE1:
+	.4byte	0x0
+	.align	0

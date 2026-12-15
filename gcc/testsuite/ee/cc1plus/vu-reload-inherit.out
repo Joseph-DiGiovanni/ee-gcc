@@ -1,0 +1,186 @@
+	.file	1 "vu-reload-inherit.c"
+gcc2_compiled.:
+__gnu_compiled_cplusplus:
+	.text
+	.align	3
+	.globl	f1__FPx
+	.ent	f1__FPx
+f1__FPx:
+	.frame	$sp,48,$31		# vars= 16, regs= 4/0, args= 0, extra= 0
+	.mask	0x80010000,-16
+	.fmask	0x00000000,0
+	subu	$sp,$sp,48
+	sq $16,16($sp)
+	move	$16,$4
+	sq $31,32($sp)
+ #APP
+	vsub.xyzw vf1, vf0, vf0
+ #NO_APP
+	.set	noreorder
+	.set	nomacro
+	jal	g__Fv
+	sqc2 vf1,0($sp)
+	.set	macro
+	.set	reorder
+
+	lqc2 vf2,0($sp)
+ #APP
+	vadd.xyzw vf1, vf2, vf2
+ #NO_APP
+	qmfc2 $2, vf2
+	lq $31,32($sp)
+	sqc2 vf1,16($16)
+	sq $2,0($16)
+	lq $16,16($sp)
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	addu	$sp,$sp,48
+	.set	macro
+	.set	reorder
+
+	.end	f1__FPx
+	.align	3
+	.globl	f3__FPx
+	.ent	f3__FPx
+f3__FPx:
+	.frame	$sp,32,$31		# vars= 16, regs= 2/0, args= 0, extra= 0
+	.mask	0x80000000,-16
+	.fmask	0x00000000,0
+	subu	$sp,$sp,32
+	sq $31,16($sp)
+ #APP
+	vsub.xyzw vf1, vf0, vf0
+ #NO_APP
+	.set	noreorder
+	.set	nomacro
+	jal	g__Fv
+	sqc2 vf1,0($sp)
+	.set	macro
+	.set	reorder
+
+	lqc2 vf1,0($sp)
+ #APP
+	qmfc2 $0, vf1
+ #NO_APP
+	qmfc2 $2, vf1
+ #APP
+	sq $2, 0($4)
+ #NO_APP
+	lq $31,16($sp)
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	addu	$sp,$sp,32
+	.set	macro
+	.set	reorder
+
+	.end	f3__FPx
+	.align	3
+	.globl	f4__FPx
+	.ent	f4__FPx
+f4__FPx:
+	.frame	$sp,32,$31		# vars= 16, regs= 2/0, args= 0, extra= 0
+	.mask	0x80000000,-16
+	.fmask	0x00000000,0
+	subu	$sp,$sp,32
+	sq $31,16($sp)
+ #APP
+	vsub.xyzw vf1, vf0, vf0
+ #NO_APP
+	.set	noreorder
+	.set	nomacro
+	jal	g__Fv
+	sqc2 vf1,0($sp)
+	.set	macro
+	.set	reorder
+
+	lq $2,0($sp)
+ #APP
+	sq $2, 0($4)
+ #NO_APP
+	lqc2 vf1,0($sp)
+ #APP
+	qmfc2 $0, vf1
+ #NO_APP
+	lq $31,16($sp)
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	addu	$sp,$sp,32
+	.set	macro
+	.set	reorder
+
+	.end	f4__FPx
+	.align	3
+	.globl	f5__FPx
+	.ent	f5__FPx
+f5__FPx:
+	.frame	$sp,32,$31		# vars= 16, regs= 2/0, args= 0, extra= 0
+	.mask	0x80000000,-16
+	.fmask	0x00000000,0
+	subu	$sp,$sp,32
+	sq $31,16($sp)
+ #APP
+	vsub.xyzw vf1, vf0, vf0
+ #NO_APP
+	.set	noreorder
+	.set	nomacro
+	jal	g__Fv
+	sqc2 vf1,0($sp)
+	.set	macro
+	.set	reorder
+
+	lq $8,0($sp)
+ #APP
+	sq $8, 0($4)
+ #NO_APP
+	qmtc2 $8, vf1
+ #APP
+	qmfc2 $0, vf1
+ #NO_APP
+	lq $31,16($sp)
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	addu	$sp,$sp,32
+	.set	macro
+	.set	reorder
+
+	.end	f5__FPx
+	.align	3
+	.globl	f6__FPx
+	.ent	f6__FPx
+f6__FPx:
+	.frame	$sp,32,$31		# vars= 16, regs= 2/0, args= 0, extra= 0
+	.mask	0x80000000,-16
+	.fmask	0x00000000,0
+	subu	$sp,$sp,32
+	sq $31,16($sp)
+ #APP
+	vsub.xyzw vf1, vf0, vf0
+ #NO_APP
+	.set	noreorder
+	.set	nomacro
+	jal	g__Fv
+	sqc2 vf1,0($sp)
+	.set	macro
+	.set	reorder
+
+	lqc2 vf1,0($sp)
+ #APP
+	qmfc2 $0, vf1
+ #NO_APP
+	qmfc2 $8, vf1
+ #APP
+	sq $8, 0($4)
+ #NO_APP
+	lq $31,16($sp)
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	addu	$sp,$sp,32
+	.set	macro
+	.set	reorder
+
+	.end	f6__FPx

@@ -1,0 +1,24 @@
+devstudio.c: In function `a1':
+devstudio.c(3) : error: `u1' undeclared (first use in this function)
+devstudio.c(3) : (Each undeclared identifier is reported only once
+devstudio.c(3) : for each function it appears in.)
+devstudio.c(3) : warning: control reaches end of non-void function
+devstudio.c: In function `a2':
+devstudio.c(3) : `u2' undeclared (first use in this function)
+devstudio.c(3) : warning: control reaches end of non-void function
+devstudio.c: In function `b1':
+devstudio.c(4) : warning: initialization makes pointer from integer without a cast
+devstudio.c(4) : error: `u3' undeclared (first use in this function)
+devstudio.c(4) : warning: unused variable `p'
+devstudio.c(4) : warning: control reaches end of non-void function
+In file included from 
+devstudio.c(5):
+b.h: In function `d1':
+b.h(1) : error: `u6' undeclared (first use in this function)
+b.h(1) : warning: control reaches end of non-void function
+devstudio.c: In function `e1':
+devstudio.c(6) : error: `u7' undeclared (first use in this function)
+devstudio.c(6) : warning: control reaches end of non-void function
+devstudio.c: In function `bad':
+devstudio.c(7) : warning: `return' with no value, in function returning non-void
+exit 33

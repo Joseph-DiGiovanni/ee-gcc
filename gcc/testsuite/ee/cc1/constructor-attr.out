@@ -1,0 +1,32 @@
+	.file	1 "constructor-attr.c"
+gcc2_compiled.:
+__gnu_compiled_c:
+	.text
+	.align	3
+	.globl	f
+	.ent	f
+f:
+	.frame	$sp,0,$31		# vars= 0, regs= 0/0, args= 0, extra= 0
+	.mask	0x00000000,0
+	.fmask	0x00000000,0
+	j	$31
+	.end	f
+	.align	3
+	.globl	_GLOBAL_$I$f
+	.ent	_GLOBAL_$I$f
+_GLOBAL_$I$f:
+	.frame	$sp,16,$31		# vars= 0, regs= 2/0, args= 0, extra= 0
+	.mask	0x80000000,-16
+	.fmask	0x00000000,0
+	subu	$sp,$sp,16
+	sq $31,0($sp)
+	jal	f
+	lq $31,0($sp)
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	addu	$sp,$sp,16
+	.set	macro
+	.set	reorder
+
+	.end	_GLOBAL_$I$f

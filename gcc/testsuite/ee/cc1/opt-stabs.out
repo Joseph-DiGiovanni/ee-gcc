@@ -1,0 +1,84 @@
+	.file	1 "opt-stabs.c"
+	#@stabs
+gcc2_compiled.:
+__gnu_compiled_c:
+.stabs "DIR/",100,0,0,$Ltext0
+.stabs "opt-stabs.c",100,0,0,$Ltext0
+	.text
+$Ltext0:
+ .stabs "int:t1=r1;00000000000000000000000000000000020000000000;00000000000000000000000000000000017777777777;",128,0,0,0
+ .stabs "char:t2=r2;0;127;",128,0,0,0
+#.stabs "long int:t3=r1;00000000000000000000001000000000000000000000;00000000000000000000000777777777777777777777;",128,0,0,0
+#.stabs "unsigned int:t4=r1;00000000000000000000000000000000000000000000;00000000000000000000000000000000037777777777;",128,0,0,0
+#.stabs "long unsigned int:t5=r1;00000000000000000000000000000000000000000000;00000000000000000000001777777777777777777777;",128,0,0,0
+#.stabs "long long int:t6=r1;02000000000000000000000000000000000000000000;01777777777777777777777777777777777777777777;",128,0,0,0
+#.stabs "long long unsigned int:t7=r1;00000000000000000000000000000000000000000000;03777777777777777777777777777777777777777777;",128,0,0,0
+#.stabs "short int:t8=r8;-32768;32767;",128,0,0,0
+ .stabs "short unsigned int:t9=r9;0;65535;",128,0,0,0
+#.stabs "signed char:t10=r10;-128;127;",128,0,0,0
+#.stabs "unsigned char:t11=r11;0;255;",128,0,0,0
+ .stabs "float:t12=r1;4;0;",128,0,0,0
+ .stabs "double:t13=r1;8;0;",128,0,0,0
+#.stabs "long double:t14=r1;8;0;",128,0,0,0
+#.stabs "complex int:t15=s8real:1,0,32;imag:1,32,32;;",128,0,0,0
+#.stabs "complex float:t16=r16;4;0;",128,0,0,0
+#.stabs "complex double:t17=r17;8;0;",128,0,0,0
+#.stabs "complex long double:t18=r18;8;0;",128,0,0,0
+#.stabs "void:t19=19",128,0,0,0
+ .stabs "node_t:t20=21=xsnode:",128,0,4,0
+ .stabs "node:T21=s8next:22=*20,0,32;v:1,32,32;;",128,0,0,0
+ .stabs "myint:t23=1",128,0,6,0
+#.stabs "my2:t24=23",128,0,7,0
+ .stabs "cp:t25=26=*2",128,0,8,0
+#.stabs "unused:T27=s16l:3,0,64;d:13,64,64;;",128,0,0,0
+#.stabs "color:T28=eRED:0,GREEN:1,;",128,0,0,0
+	.align	3
+	.globl	scale
+.stabs "opt-stabs.c",132,0,0,$Ltext0
+	.ent	scale
+$LM1:
+	.stabn 68,0,28,$LM1
+scale:
+	.frame	$sp,16,$31		# vars= 0, regs= 2/0, args= 0, extra= 0
+	.mask	0x80000000,-16
+	.fmask	0x00000000,0
+$LM2:
+	.stabn 68,0,28,$LM2
+	andi	$4,$4,0xffff
+	subu	$sp,$sp,16
+	mtc1	$4,$f0
+	cvt.s.w	$f0,$f0
+	sq $31,0($sp)
+	.set	noreorder
+	.set	nomacro
+	jal	fptodp
+	mul.s	$f12,$f12,$f0
+	.set	macro
+	.set	reorder
+
+	lq $31,0($sp)
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	addu	$sp,$sp,16
+	.set	macro
+	.set	reorder
+
+	.end	scale
+.stabs "scale:F13",36,0,28,scale
+.stabs "x:P12",64,0,28,50
+.stabs "n:P9",64,0,28,4
+$Lscope0:
+.stabs "",36,0,0,$Lscope0-scale
+ .stabs "head:G22",32,0,11,0
+
+	.comm	head,4,4
+ .stabs "count:G23",32,0,12,0
+
+	.comm	count,4,4
+ .stabs "name:G26",32,0,13,0
+
+	.comm	name,4,4
+ .stabs "big:G29=s48field_with_a_long_name_1:1,0,32;field_with_a_long_name_2:1,32,32;field_with_a_long_name_3:1,64,32;field_with_a_long_name_4:1,96,32;field_with_a_long_name_5:1,128,32;field_with_a_long_name_6:1,160,32;field_with_a_long_name_7:1,192,32;field_with_a_long_name_8:1,224,32;field_with_a_long_name_9:1,256,32;field_with_a_long_name_10:1,288,32;field_with_a_long_name_11:1,320,32;field_with_a_long_name_12:1,352,32;;",32,0,27,0
+
+	.comm	big,48,8

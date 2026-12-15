@@ -1,0 +1,184 @@
+	.file	1 "opt-stabs.c"
+	#@stabs
+gcc2_compiled.:
+__gnu_compiled_cplusplus:
+.stabs "DIR/",100,0,0,$Ltext0
+.stabs "opt-stabs.c",100,0,0,$Ltext0
+	.text
+$Ltext0:
+ .stabs "int:t1=r1;00000000000000000000000000000000020000000000;00000000000000000000000000000000017777777777;",128,0,0,0
+ .stabs "char:t2=r2;0;127;",128,0,0,0
+#.stabs "long int:t3=r1;00000000000000000000001000000000000000000000;00000000000000000000000777777777777777777777;",128,0,0,0
+#.stabs "unsigned int:t4=r1;00000000000000000000000000000000000000000000;00000000000000000000000000000000037777777777;",128,0,0,0
+#.stabs "long unsigned int:t5=r1;00000000000000000000000000000000000000000000;00000000000000000000001777777777777777777777;",128,0,0,0
+#.stabs "long long int:t6=r1;02000000000000000000000000000000000000000000;01777777777777777777777777777777777777777777;",128,0,0,0
+#.stabs "long long unsigned int:t7=r1;00000000000000000000000000000000000000000000;03777777777777777777777777777777777777777777;",128,0,0,0
+#.stabs "short int:t8=r8;-32768;32767;",128,0,0,0
+#.stabs "short unsigned int:t9=r9;0;65535;",128,0,0,0
+#.stabs "signed char:t10=r10;-128;127;",128,0,0,0
+#.stabs "unsigned char:t11=r11;0;255;",128,0,0,0
+#.stabs "__int128_t:t12=r1;02000000000000000000000000000000000000000000;01777777777777777777777777777777777777777777;",128,0,0,0
+#.stabs "__uint128_t:t13=r1;00000000000000000000000000000000000000000000;03777777777777777777777777777777777777777777;",128,0,0,0
+#.stabs "float:t14=r1;4;0;",128,0,0,0
+#.stabs "double:t15=r1;8;0;",128,0,0,0
+#.stabs "long double:t16=r1;8;0;",128,0,0,0
+#.stabs "complex int:t17=s8real:1,0,32;imag:1,32,32;;",128,0,0,0
+#.stabs "complex float:t18=r18;4;0;",128,0,0,0
+#.stabs "complex double:t19=r19;8;0;",128,0,0,0
+#.stabs "complex long double:t20=r20;8;0;",128,0,0,0
+#.stabs "bool:t21=@s32;-16;",128,0,0,0
+ .stabs "void:t22=22",128,0,0,0
+#.stabs "__wchar_t:t23=r1;00000000000000000000000000000000020000000000;00000000000000000000000000000000017777777777;",128,0,0,0
+#.stabs "__vtbl_ptr_type:t24=s8__delta:8,0,16;__index:8,16,16;__pfn:25=*22,32,32;__delta2:8,32,16;;",128,0,0,0
+ .stabs "E:T26=s4code:1,0,32;__as::27=##28=&26;:RC1E;2A.;E::29=##30=*26;:RC1E;2A.31=##30;:i;2A.;;",128,0,0,0
+ .stabs "E:Tt26",128,0,5,0
+#.stabs "U:Tt32=s4u:1,0,32;__as::33=##34=&32;:RC1U;2A.;U::35=##36=*32;:RC1U;2A.37=##36;:;2A.;;",128,0,6,0
+ .stabs "Test:t39=s4x:1,0,32;__as::40=#39,41=&39,42=*39,43=&39,22;:__as__3$_0RC3$_0;2A.;$_0::44=#39,42,42,43,22;:__3$_0RC3$_0;2A.45=#39,42,42,22;:__3$_0;2A.;;",128,0,7,0
+	.align	3
+	.globl	get__FPCC4Test
+$LFB1:
+.stabs "opt-stabs.c",132,0,0,$Ltext0
+	.ent	get__FPCC4Test
+$LM1:
+	.stabn 68,0,8,$LM1
+get__FPCC4Test:
+	.frame	$sp,0,$31		# vars= 0, regs= 0/0, args= 0, extra= 0
+	.mask	0x00000000,0
+	.fmask	0x00000000,0
+$LBB2:
+$LM2:
+	.stabn 68,0,8,$LM2
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	lw	$2,0($4)
+	.set	macro
+	.set	reorder
+
+$LBE2:
+	.end	get__FPCC4Test
+$LFE1:
+.stabs "get__FPCC4Test:F1",36,0,8,get__FPCC4Test
+.stabs "t:P46=*39",64,0,8,4
+.stabn 192,0,0,$LBB2
+.stabn 224,0,0,$LBE2
+$Lscope0:
+.stabs "",36,0,0,$Lscope0-get__FPCC4Test
+ .stabs "C:Tt47=s1__as::48=##49=&47;:RC1C;2A.;C::50=##51=*47;:RC1C;2A.52=##51;:;2A.;f::53=##1;:;2A.;;",128,0,10,0
+ .stabs "D:Tt54=s4i:1,0,32;__as::55=##56=&54;:Q31C7f__1C.0_1DRCQ31C7f__1C.0_1D;2A.;D::57=##58=*54;:__Q31C7f__1C.0_1DRCQ31C7f__1C.0_1D;2A.59=##58;:__Q31C7f__1C.0_1D;2A.;;",128,0,10,0
+	.align	3
+	.globl	h__FP1CG1E
+$LFB2:
+.stabs "opt-stabs.c",132,0,0,$Ltext0
+	.ent	h__FP1CG1E
+$LM3:
+	.stabn 68,0,11,$LM3
+h__FP1CG1E:
+	.frame	$sp,48,$31		# vars= 16, regs= 4/0, args= 0, extra= 0
+	.mask	0x80010000,-16
+	.fmask	0x00000000,0
+$LBB3:
+$LBB4:
+$LBB5:
+$LBE5:
+$LBE4:
+	subu	$sp,$sp,48
+$LCFI0:
+	sq $16,16($sp)
+$LCFI1:
+$LM4:
+	.stabn 68,0,10,$LM4
+	move	$4,$sp
+$LM5:
+	.stabn 68,0,11,$LM5
+	sq $31,32($sp)
+$LCFI2:
+$LM6:
+	.stabn 68,0,10,$LM6
+	.set	noreorder
+	.set	nomacro
+	jal	g__FPv
+	move	$16,$5
+	.set	macro
+	.set	reorder
+
+	lw	$2,0($sp)
+$LM7:
+	.stabn 68,0,11,$LM7
+	lq $31,32($sp)
+	addu	$2,$2,$16
+	lq $16,16($sp)
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	addu	$sp,$sp,48
+	.set	macro
+	.set	reorder
+
+$LBE3:
+	.end	h__FP1CG1E
+$LFE2:
+.stabs "h__FP1CG1E:F1",36,0,11,h__FP1CG1E
+.stabs "c:P51",64,0,11,4
+.stabs "e:P26",64,0,11,16
+.stabn 192,0,0,$LBB3
+.stabn 192,0,0,$LBB4
+ .stabs "d:54",128,0,10,-48
+ .stabs "D:t54",128,0,10,0
+.stabn 192,0,0,$LBB5
+.stabn 224,0,0,$LBE5
+.stabn 224,0,0,$LBE4
+.stabn 224,0,0,$LBE3
+$Lscope1:
+.stabs "",36,0,0,$Lscope1-h__FP1CG1E
+
+	.data
+	.align	2
+	.globl	_GLOBAL_$F$get__FPCC4Test
+_GLOBAL_$F$get__FPCC4Test:
+__FRAME_BEGIN__:
+	.4byte	$LECIE1-$LSCIE1
+$LSCIE1:
+	.4byte	0x0
+	.byte	0x1
+	.byte	0x0
+	.byte	0x1
+	.byte	0x78
+	.byte	0x40
+	.byte	0xc
+	.byte	0x1d
+	.byte	0x0
+	.byte	0x9
+	.byte	0x40
+	.byte	0x1f
+	.align	2
+$LECIE1:
+	.4byte	$LEFDE1-$LSFDE1
+$LSFDE1:
+	.4byte	$LSFDE1-__FRAME_BEGIN__
+	.4byte	$LFB1
+	.4byte	$LFE1-$LFB1
+	.align	2
+$LEFDE1:
+	.4byte	$LEFDE3-$LSFDE3
+$LSFDE3:
+	.4byte	$LSFDE3-__FRAME_BEGIN__
+	.4byte	$LFB2
+	.4byte	$LFE2-$LFB2
+	.byte	0x4
+	.4byte	$LCFI0-$LFB2
+	.byte	0xe
+	.byte	0x30
+	.byte	0x4
+	.4byte	$LCFI1-$LCFI0
+	.byte	0x90
+	.byte	0x4
+	.byte	0x4
+	.4byte	$LCFI2-$LCFI1
+	.byte	0x5
+	.byte	0x40
+	.byte	0x2
+	.align	2
+$LEFDE3:
+	.4byte	0x0
+	.align	0

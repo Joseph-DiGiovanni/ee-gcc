@@ -1,0 +1,54 @@
+# 1 "include-names.c"
+ 
+
+
+
+
+
+# 1 "include-names.c" 1
+ 
+
+
+
+# 13 "include-names.c"
+
+# 7 "include-names.c" 2
+
+# 1 "include-names.c" 1
+ 
+
+
+
+# 13 "include-names.c"
+
+# 8 "include-names.c" 2
+
+# 1 "./include-names.c" 1
+ 
+
+
+
+# 13 "./include-names.c"
+
+# 9 "include-names.c" 2
+
+# 1 "././include-names.c" 1
+ 
+
+
+
+# 13 "././include-names.c"
+
+# 10 "include-names.c" 2
+
+# 1 "include-names.c" 1
+ 
+
+
+
+# 13 "include-names.c"
+
+# 11 "include-names.c" 2
+
+int x;
+

@@ -1,0 +1,7 @@
+anon-struct-pedantic.c:2: warning: ISO C++ prohibits anonymous structs
+anon-struct-pedantic.c:4: warning: ISO C++ prohibits anonymous structs
+anon-struct-pedantic.c:6: warning: ISO C++ prohibits anonymous structs
+anon-struct-pedantic.c:6: abstract declarator `{anonymous struct}' used as declaration
+anon-struct-pedantic.c:6: anonymous struct not inside named type
+anon-struct-pedantic.c:7: warning: ISO C++ prohibits anonymous structs
+exit 33

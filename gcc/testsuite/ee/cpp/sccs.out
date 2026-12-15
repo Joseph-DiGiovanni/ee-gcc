@@ -1,0 +1,7 @@
+# 1 "sccs.c"
+ 
+
+#sccs "@(#)sccs.c"
+#sccs
+#unknown directive
+int x;

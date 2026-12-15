@@ -1,0 +1,22 @@
+	.file	1 "short-wchar.c"
+gcc2_compiled.:
+__gnu_compiled_c:
+	.globl	w
+	.data
+	.align	2
+	.type	 w,@object
+	.size	 w,4
+w:
+	.word	6
+	.globl	wc
+	.align	2
+	.type	 wc,@object
+	.size	 wc,4
+wc:
+	.word	2
+	.globl	m
+	.align	2
+	.type	 m,@object
+	.size	 m,4
+m:
+	.word	1

@@ -1,0 +1,106 @@
+	.file	1 "r4000-divide.c"
+gcc2_compiled.:
+__gnu_compiled_c:
+	.text
+	.align	3
+	.globl	div7
+	.ent	div7
+div7:
+	.frame	$sp,32,$31		# vars= 0, regs= 4/0, args= 0, extra= 0
+	.mask	0x80010000,-16
+	.fmask	0x00000000,0
+	subu	$sp,$sp,32
+	dli	$5,0xffffffff92492493		# -1840700269
+	sq $16,0($sp)
+	move	$16,$4
+	sq $31,16($sp)
+	.set	noreorder
+	.set	nomacro
+	jal	__muldi3
+	move	$4,$16
+	.set	macro
+	.set	reorder
+
+	dsra	$2,$2,32
+	sra	$3,$16,31
+	addu	$2,$2,$16
+	lq $31,16($sp)
+	lq $16,0($sp)
+	sra	$2,$2,2
+	subu	$2,$2,$3
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	addu	$sp,$sp,32
+	.set	macro
+	.set	reorder
+
+	.end	div7
+	.align	3
+	.globl	udiv7
+	.ent	udiv7
+udiv7:
+	.frame	$sp,0,$31		# vars= 0, regs= 0/0, args= 0, extra= 0
+	.mask	0x00000000,0
+	.fmask	0x00000000,0
+	dsll	$5,$4,32
+	dsrl	$5,$5,32
+	dsll	$2,$5,3
+	daddu	$2,$2,$5
+	dsll	$3,$2,6
+	daddu	$2,$2,$3
+	dsll	$2,$2,3
+	daddu	$2,$2,$5
+	dsll	$3,$2,15
+	daddu	$2,$2,$3
+	dsll	$2,$2,2
+	daddu	$2,$2,$5
+	dsra	$2,$2,32
+	subu	$4,$4,$2
+	srl	$4,$4,1
+	addu	$2,$2,$4
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	srl	$2,$2,2
+	.set	macro
+	.set	reorder
+
+	.end	udiv7
+	.align	3
+	.globl	mod7
+	.ent	mod7
+mod7:
+	.frame	$sp,32,$31		# vars= 0, regs= 4/0, args= 0, extra= 0
+	.mask	0x80010000,-16
+	.fmask	0x00000000,0
+	subu	$sp,$sp,32
+	dli	$5,0xffffffff92492493		# -1840700269
+	sq $16,0($sp)
+	move	$16,$4
+	sq $31,16($sp)
+	.set	noreorder
+	.set	nomacro
+	jal	__muldi3
+	move	$4,$16
+	.set	macro
+	.set	reorder
+
+	dsra	$2,$2,32
+	sra	$4,$16,31
+	addu	$2,$2,$16
+	lq $31,16($sp)
+	sra	$2,$2,2
+	subu	$2,$2,$4
+	sll	$3,$2,3
+	subu	$3,$3,$2
+	subu	$2,$16,$3
+	lq $16,0($sp)
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	addu	$sp,$sp,32
+	.set	macro
+	.set	reorder
+
+	.end	mod7

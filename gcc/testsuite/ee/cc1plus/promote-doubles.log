@@ -1,0 +1,10 @@
+promote-doubles.c: In function `void t1()':
+promote-doubles.c:6: warning: constant promoted to double
+promote-doubles.c:6: warning: constant promoted to double
+promote-doubles.c: In function `void t2()':
+promote-doubles.c:7: warning: constant promoted to double
+promote-doubles.c: At top level:
+promote-doubles.c:8: warning: constant promoted to double
+promote-doubles.c: In function `void t4()':
+promote-doubles.c:10: warning: constant promoted to double
+exit 0

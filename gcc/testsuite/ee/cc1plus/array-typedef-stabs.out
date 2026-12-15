@@ -1,0 +1,75 @@
+	.file	1 "array-typedef-stabs.c"
+	#@stabs
+gcc2_compiled.:
+__gnu_compiled_cplusplus:
+.stabs "DIR/",100,0,0,$Ltext0
+.stabs "array-typedef-stabs.c",100,0,0,$Ltext0
+	.text
+$Ltext0:
+ .stabs "int:t1=r1;00000000000000000000000000000000020000000000;00000000000000000000000000000000017777777777;",128,0,0,0
+ .stabs "char:t2=r2;0;127;",128,0,0,0
+ .stabs "long int:t3=r1;00000000000000000000001000000000000000000000;00000000000000000000000777777777777777777777;",128,0,0,0
+ .stabs "unsigned int:t4=r1;00000000000000000000000000000000000000000000;00000000000000000000000000000000037777777777;",128,0,0,0
+ .stabs "long unsigned int:t5=r1;00000000000000000000000000000000000000000000;00000000000000000000001777777777777777777777;",128,0,0,0
+ .stabs "long long int:t6=r1;02000000000000000000000000000000000000000000;01777777777777777777777777777777777777777777;",128,0,0,0
+ .stabs "long long unsigned int:t7=r1;00000000000000000000000000000000000000000000;03777777777777777777777777777777777777777777;",128,0,0,0
+ .stabs "short int:t8=r8;-32768;32767;",128,0,0,0
+ .stabs "short unsigned int:t9=r9;0;65535;",128,0,0,0
+ .stabs "signed char:t10=r10;-128;127;",128,0,0,0
+ .stabs "unsigned char:t11=r11;0;255;",128,0,0,0
+ .stabs "__int128_t:t12=r1;02000000000000000000000000000000000000000000;01777777777777777777777777777777777777777777;",128,0,0,0
+ .stabs "__uint128_t:t13=r1;00000000000000000000000000000000000000000000;03777777777777777777777777777777777777777777;",128,0,0,0
+ .stabs "float:t14=r1;4;0;",128,0,0,0
+ .stabs "double:t15=r1;8;0;",128,0,0,0
+ .stabs "long double:t16=r1;8;0;",128,0,0,0
+ .stabs "complex int:t17=s8real:1,0,32;imag:1,32,32;;",128,0,0,0
+ .stabs "complex float:t18=r18;4;0;",128,0,0,0
+ .stabs "complex double:t19=r19;8;0;",128,0,0,0
+ .stabs "complex long double:t20=r20;8;0;",128,0,0,0
+ .stabs "bool:t21=@s32;-16;",128,0,0,0
+ .stabs "void:t22=22",128,0,0,0
+ .stabs "__wchar_t:t23=r1;00000000000000000000000000000000020000000000;00000000000000000000000000000000017777777777;",128,0,0,0
+ .stabs "__vtbl_ptr_type:t24=s8__delta:8,0,16;__index:8,16,16;__pfn:25=*22,32,32;__delta2:8,32,16;;",128,0,0,0
+ .stabs "int_array:t26=27=ar1;0;19;1",128,0,5,0
+ .stabs "cia:t28=29=ar1;0;2;1",128,0,7,0
+	.globl	ia1
+	.data
+ .stabs "ia1:G26",32,0,6,0
+	.align	3
+	.type	 ia1,@object
+	.size	 ia1,80
+ia1:
+	.space	80
+	.rdata
+ .stabs "x:S29",38,0,8,x
+	.align	3
+	.type	 x,@object
+	.size	 x,12
+x:
+	.word	1
+	.word	2
+	.word	3
+
+	.data
+	.align	2
+	.globl	_GLOBAL_$F$ia1
+_GLOBAL_$F$ia1:
+__FRAME_BEGIN__:
+	.4byte	$LECIE1-$LSCIE1
+$LSCIE1:
+	.4byte	0x0
+	.byte	0x1
+	.byte	0x0
+	.byte	0x1
+	.byte	0x78
+	.byte	0x40
+	.byte	0xc
+	.byte	0x1d
+	.byte	0x0
+	.byte	0x9
+	.byte	0x40
+	.byte	0x1f
+	.align	2
+$LECIE1:
+	.4byte	0x0
+	.align	0

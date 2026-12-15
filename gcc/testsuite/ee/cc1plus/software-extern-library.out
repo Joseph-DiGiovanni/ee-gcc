@@ -1,0 +1,537 @@
+	.file	1 "software-extern-library.c"
+gcc2_compiled.:
+__gnu_compiled_cplusplus:
+	.text
+	.align	3
+	.globl	t1__Ff
+$LFB1:
+	.ent	t1__Ff
+t1__Ff:
+	.frame	$sp,16,$31		# vars= 0, regs= 2/0, args= 0, extra= 0
+	.mask	0x80000000,-16
+	.fmask	0x00000000,0
+	subu	$sp,$sp,16
+$LCFI0:
+	sq $31,0($sp)
+$LCFI1:
+	jal	fptodp
+	move	$4,$2
+	.set	noreorder
+	.set	nomacro
+	jal	dpadd
+	move	$5,$4
+	.set	macro
+	.set	reorder
+
+	.set	noreorder
+	.set	nomacro
+	jal	dptofp
+	move	$4,$2
+	.set	macro
+	.set	reorder
+
+	lq $31,0($sp)
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	addu	$sp,$sp,16
+	.set	macro
+	.set	reorder
+
+	.end	t1__Ff
+$LFE1:
+	.align	3
+	.globl	t2__Ff
+$LFB2:
+	.ent	t2__Ff
+t2__Ff:
+	.frame	$sp,16,$31		# vars= 0, regs= 2/0, args= 0, extra= 0
+	.mask	0x80000000,-16
+	.fmask	0x00000000,0
+	subu	$sp,$sp,16
+$LCFI2:
+	sq $31,0($sp)
+$LCFI3:
+	jal	fptodp
+	lq $31,0($sp)
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	addu	$sp,$sp,16
+	.set	macro
+	.set	reorder
+
+	.end	t2__Ff
+$LFE2:
+	.align	3
+	.globl	t3__Fv
+$LFB3:
+	.ent	t3__Fv
+t3__Fv:
+	.frame	$sp,16,$31		# vars= 0, regs= 2/0, args= 0, extra= 0
+	.mask	0x80000000,-16
+	.fmask	0x00000000,0
+	lui	$3,%hi(e) # high
+	lui	$2,%hi(d) # high
+	subu	$sp,$sp,16
+$LCFI4:
+	ld	$5,%lo(e)($3)
+	ld	$4,%lo(d)($2)
+	sq $31,0($sp)
+$LCFI5:
+	jal	dpcmp
+	dli	$3,0xffffffffffffffff		# -1
+	lq $31,0($sp)
+	slt	$3,$3,$2
+	xori	$2,$3,0x1
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	addu	$sp,$sp,16
+	.set	macro
+	.set	reorder
+
+	.end	t3__Fv
+$LFE3:
+	.align	3
+	.globl	t4__Fv
+$LFB4:
+	.ent	t4__Fv
+t4__Fv:
+	.frame	$sp,16,$31		# vars= 0, regs= 2/0, args= 0, extra= 0
+	.mask	0x80000000,-16
+	.fmask	0x00000000,0
+	lui	$3,%hi(e) # high
+	lui	$2,%hi(d) # high
+	subu	$sp,$sp,16
+$LCFI6:
+	ld	$5,%lo(e)($3)
+	ld	$4,%lo(d)($2)
+	sq $31,0($sp)
+$LCFI7:
+	jal	dpadd
+	move	$4,$2
+	.set	noreorder
+	.set	nomacro
+	jal	dpcmp
+	move	$5,$0
+	.set	macro
+	.set	reorder
+
+	slt	$2,$2,1
+	lq $31,0($sp)
+	xori	$2,$2,0x1
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	addu	$sp,$sp,16
+	.set	macro
+	.set	reorder
+
+	.end	t4__Fv
+$LFE4:
+	.align	3
+	.globl	t5__Fll
+$LFB5:
+	.ent	t5__Fll
+t5__Fll:
+	.frame	$sp,16,$31		# vars= 0, regs= 2/0, args= 0, extra= 0
+	.mask	0x80000000,-16
+	.fmask	0x00000000,0
+	subu	$sp,$sp,16
+$LCFI8:
+	sq $31,0($sp)
+$LCFI9:
+	jal	__divdi3
+	lq $31,0($sp)
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	addu	$sp,$sp,16
+	.set	macro
+	.set	reorder
+
+	.end	t5__Fll
+$LFE5:
+	.align	3
+	.globl	t6__Ff
+$LFB6:
+	.ent	t6__Ff
+t6__Ff:
+	.frame	$sp,16,$31		# vars= 0, regs= 2/0, args= 0, extra= 0
+	.mask	0x80000000,-16
+	.fmask	0x00000000,0
+	subu	$sp,$sp,16
+$LCFI10:
+	sq $31,0($sp)
+$LCFI11:
+	jal	fptoui
+	lq $31,0($sp)
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	addu	$sp,$sp,16
+	.set	macro
+	.set	reorder
+
+	.end	t6__Ff
+$LFE6:
+	.align	3
+	.globl	t7__Fv
+$LFB7:
+	.ent	t7__Fv
+t7__Fv:
+	.frame	$sp,48,$31		# vars= 0, regs= 6/0, args= 0, extra= 0
+	.mask	0x80030000,-16
+	.fmask	0x00000000,0
+	subu	$sp,$sp,48
+$LCFI12:
+	lui	$2,%hi(e) # high
+	sq $17,16($sp)
+$LCFI13:
+	sq $16,0($sp)
+$LCFI14:
+	ld	$17,%lo(e)($2)
+	lui	$16,%hi(d) # high
+	ld	$4,%lo(d)($16)
+	sq $31,32($sp)
+$LCFI15:
+	.set	noreorder
+	.set	nomacro
+	jal	dpmul
+	move	$5,$17
+	.set	macro
+	.set	reorder
+
+	move	$5,$17
+	move	$4,$2
+	.set	noreorder
+	.set	nomacro
+	jal	dpadd
+	sd	$2,%lo(d)($16)
+	.set	macro
+	.set	reorder
+
+	sd	$2,%lo(d)($16)
+	lq $31,32($sp)
+	lq $17,16($sp)
+	lq $16,0($sp)
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	addu	$sp,$sp,48
+	.set	macro
+	.set	reorder
+
+	.end	t7__Fv
+$LFE7:
+	.align	3
+	.globl	t8__Fv
+$LFB8:
+	.ent	t8__Fv
+t8__Fv:
+	.frame	$sp,32,$31		# vars= 0, regs= 4/0, args= 0, extra= 0
+	.mask	0x80010000,-16
+	.fmask	0x00000000,0
+	subu	$sp,$sp,32
+$LCFI16:
+	lui	$2,%hi(e) # high
+	sq $16,0($sp)
+$LCFI17:
+	lui	$16,%hi(d) # high
+	ld	$5,%lo(e)($2)
+	ld	$4,%lo(d)($16)
+	sq $31,16($sp)
+$LCFI18:
+	jal	dpmul
+	sd	$2,%lo(d)($16)
+	lq $31,16($sp)
+	lq $16,0($sp)
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	addu	$sp,$sp,32
+	.set	macro
+	.set	reorder
+
+	.end	t8__Fv
+$LFE8:
+	.align	3
+	.globl	t9__Fv
+$LFB9:
+	.ent	t9__Fv
+t9__Fv:
+	.frame	$sp,32,$31		# vars= 0, regs= 4/0, args= 0, extra= 0
+	.mask	0x80010000,-16
+	.fmask	0x00000000,0
+	subu	$sp,$sp,32
+$LCFI19:
+	lui	$2,%hi(e) # high
+	sq $16,0($sp)
+$LCFI20:
+	lui	$16,%hi(d) # high
+	ld	$5,%lo(e)($2)
+	ld	$4,%lo(d)($16)
+	sq $31,16($sp)
+$LCFI21:
+	jal	dpmul
+	sd	$2,%lo(d)($16)
+	lq $31,16($sp)
+	lq $16,0($sp)
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	addu	$sp,$sp,32
+	.set	macro
+	.set	reorder
+
+	.end	t9__Fv
+$LFE9:
+	.align	3
+	.globl	t10__Fv
+$LFB10:
+	.ent	t10__Fv
+t10__Fv:
+	.frame	$sp,32,$31		# vars= 0, regs= 4/0, args= 0, extra= 0
+	.mask	0x80010000,-16
+	.fmask	0x00000000,0
+	subu	$sp,$sp,32
+$LCFI22:
+	lui	$2,%hi(e) # high
+	sq $16,0($sp)
+$LCFI23:
+	lui	$16,%hi(d) # high
+	ld	$5,%lo(e)($2)
+	ld	$4,%lo(d)($16)
+	sq $31,16($sp)
+$LCFI24:
+	jal	dpmul
+	sd	$2,%lo(d)($16)
+	lq $31,16($sp)
+	lq $16,0($sp)
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	addu	$sp,$sp,32
+	.set	macro
+	.set	reorder
+
+	.end	t10__Fv
+$LFE10:
+	.globl	d
+	.data
+	.align	3
+	.type	 d,@object
+	.size	 d,8
+d:
+	.space	8
+	.globl	e
+	.align	3
+	.type	 e,@object
+	.size	 e,8
+e:
+	.space	8
+
+	.data
+	.align	2
+	.globl	_GLOBAL_$F$t1__Ff
+_GLOBAL_$F$t1__Ff:
+__FRAME_BEGIN__:
+	.4byte	$LECIE1-$LSCIE1
+$LSCIE1:
+	.4byte	0x0
+	.byte	0x1
+	.byte	0x0
+	.byte	0x1
+	.byte	0x78
+	.byte	0x40
+	.byte	0xc
+	.byte	0x1d
+	.byte	0x0
+	.byte	0x9
+	.byte	0x40
+	.byte	0x1f
+	.align	2
+$LECIE1:
+	.4byte	$LEFDE1-$LSFDE1
+$LSFDE1:
+	.4byte	$LSFDE1-__FRAME_BEGIN__
+	.4byte	$LFB1
+	.4byte	$LFE1-$LFB1
+	.byte	0x4
+	.4byte	$LCFI0-$LFB1
+	.byte	0xe
+	.byte	0x10
+	.byte	0x4
+	.4byte	$LCFI1-$LCFI0
+	.byte	0x5
+	.byte	0x40
+	.byte	0x2
+	.align	2
+$LEFDE1:
+	.4byte	$LEFDE3-$LSFDE3
+$LSFDE3:
+	.4byte	$LSFDE3-__FRAME_BEGIN__
+	.4byte	$LFB2
+	.4byte	$LFE2-$LFB2
+	.byte	0x4
+	.4byte	$LCFI2-$LFB2
+	.byte	0xe
+	.byte	0x10
+	.byte	0x4
+	.4byte	$LCFI3-$LCFI2
+	.byte	0x5
+	.byte	0x40
+	.byte	0x2
+	.align	2
+$LEFDE3:
+	.4byte	$LEFDE5-$LSFDE5
+$LSFDE5:
+	.4byte	$LSFDE5-__FRAME_BEGIN__
+	.4byte	$LFB3
+	.4byte	$LFE3-$LFB3
+	.byte	0x4
+	.4byte	$LCFI4-$LFB3
+	.byte	0xe
+	.byte	0x10
+	.byte	0x4
+	.4byte	$LCFI5-$LCFI4
+	.byte	0x5
+	.byte	0x40
+	.byte	0x2
+	.align	2
+$LEFDE5:
+	.4byte	$LEFDE7-$LSFDE7
+$LSFDE7:
+	.4byte	$LSFDE7-__FRAME_BEGIN__
+	.4byte	$LFB4
+	.4byte	$LFE4-$LFB4
+	.byte	0x4
+	.4byte	$LCFI6-$LFB4
+	.byte	0xe
+	.byte	0x10
+	.byte	0x4
+	.4byte	$LCFI7-$LCFI6
+	.byte	0x5
+	.byte	0x40
+	.byte	0x2
+	.align	2
+$LEFDE7:
+	.4byte	$LEFDE9-$LSFDE9
+$LSFDE9:
+	.4byte	$LSFDE9-__FRAME_BEGIN__
+	.4byte	$LFB5
+	.4byte	$LFE5-$LFB5
+	.byte	0x4
+	.4byte	$LCFI8-$LFB5
+	.byte	0xe
+	.byte	0x10
+	.byte	0x4
+	.4byte	$LCFI9-$LCFI8
+	.byte	0x5
+	.byte	0x40
+	.byte	0x2
+	.align	2
+$LEFDE9:
+	.4byte	$LEFDE11-$LSFDE11
+$LSFDE11:
+	.4byte	$LSFDE11-__FRAME_BEGIN__
+	.4byte	$LFB6
+	.4byte	$LFE6-$LFB6
+	.byte	0x4
+	.4byte	$LCFI10-$LFB6
+	.byte	0xe
+	.byte	0x10
+	.byte	0x4
+	.4byte	$LCFI11-$LCFI10
+	.byte	0x5
+	.byte	0x40
+	.byte	0x2
+	.align	2
+$LEFDE11:
+	.4byte	$LEFDE13-$LSFDE13
+$LSFDE13:
+	.4byte	$LSFDE13-__FRAME_BEGIN__
+	.4byte	$LFB7
+	.4byte	$LFE7-$LFB7
+	.byte	0x4
+	.4byte	$LCFI12-$LFB7
+	.byte	0xe
+	.byte	0x30
+	.byte	0x4
+	.4byte	$LCFI13-$LCFI12
+	.byte	0x91
+	.byte	0x4
+	.byte	0x4
+	.4byte	$LCFI14-$LCFI13
+	.byte	0x90
+	.byte	0x6
+	.byte	0x4
+	.4byte	$LCFI15-$LCFI14
+	.byte	0x5
+	.byte	0x40
+	.byte	0x2
+	.align	2
+$LEFDE13:
+	.4byte	$LEFDE15-$LSFDE15
+$LSFDE15:
+	.4byte	$LSFDE15-__FRAME_BEGIN__
+	.4byte	$LFB8
+	.4byte	$LFE8-$LFB8
+	.byte	0x4
+	.4byte	$LCFI16-$LFB8
+	.byte	0xe
+	.byte	0x20
+	.byte	0x4
+	.4byte	$LCFI17-$LCFI16
+	.byte	0x90
+	.byte	0x4
+	.byte	0x4
+	.4byte	$LCFI18-$LCFI17
+	.byte	0x5
+	.byte	0x40
+	.byte	0x2
+	.align	2
+$LEFDE15:
+	.4byte	$LEFDE17-$LSFDE17
+$LSFDE17:
+	.4byte	$LSFDE17-__FRAME_BEGIN__
+	.4byte	$LFB9
+	.4byte	$LFE9-$LFB9
+	.byte	0x4
+	.4byte	$LCFI19-$LFB9
+	.byte	0xe
+	.byte	0x20
+	.byte	0x4
+	.4byte	$LCFI20-$LCFI19
+	.byte	0x90
+	.byte	0x4
+	.byte	0x4
+	.4byte	$LCFI21-$LCFI20
+	.byte	0x5
+	.byte	0x40
+	.byte	0x2
+	.align	2
+$LEFDE17:
+	.4byte	$LEFDE19-$LSFDE19
+$LSFDE19:
+	.4byte	$LSFDE19-__FRAME_BEGIN__
+	.4byte	$LFB10
+	.4byte	$LFE10-$LFB10
+	.byte	0x4
+	.4byte	$LCFI22-$LFB10
+	.byte	0xe
+	.byte	0x20
+	.byte	0x4
+	.4byte	$LCFI23-$LCFI22
+	.byte	0x90
+	.byte	0x4
+	.byte	0x4
+	.4byte	$LCFI24-$LCFI23
+	.byte	0x5
+	.byte	0x40
+	.byte	0x2
+	.align	2
+$LEFDE19:
+	.4byte	0x0
+	.align	0

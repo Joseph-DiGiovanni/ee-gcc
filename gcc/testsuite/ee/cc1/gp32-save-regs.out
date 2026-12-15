@@ -1,0 +1,108 @@
+	.file	1 "gp32-save-regs.c"
+gcc2_compiled.:
+__gnu_compiled_c:
+	.text
+	.align	3
+	.globl	mix
+	.ent	mix
+mix:
+	.frame	$sp,96,$31		# vars= 0, regs= 24/0, args= 0, extra= 0
+	.mask	0x003f0000,-16
+	.fmask	0x00000000,0
+	subu	$sp,$sp,96
+	move	$2,$5
+	sq $21,80($sp)
+	addu	$5,$5,-1
+	sq $20,64($sp)
+	sq $19,48($sp)
+	sq $18,32($sp)
+	sq $17,16($sp)
+	sq $16,0($sp)
+	lw	$16,20($4)
+	lw	$21,0($4)
+	lw	$20,4($4)
+	lw	$19,8($4)
+	lw	$18,12($4)
+	lw	$17,16($4)
+	lw	$25,24($4)
+	lw	$24,28($4)
+	lw	$15,32($4)
+	lw	$14,36($4)
+	lw	$13,40($4)
+	lw	$12,44($4)
+	lw	$11,48($4)
+	lw	$10,52($4)
+	lw	$9,56($4)
+	lw	$8,60($4)
+	lw	$7,64($4)
+	.set	noreorder
+	.set	nomacro
+	blez	$2,$L4
+	lw	$6,68($4)
+	.set	macro
+	.set	reorder
+
+	sll	$2,$5,2
+	addu	$4,$2,$4
+	.p2align 3
+$L5:
+	addu	$21,$21,$20
+	move	$3,$5
+	xor	$20,$20,$19
+	addu	$5,$5,-1
+	subu	$19,$19,$18
+	addu	$2,$21,$20
+	addu	$18,$18,$17
+	addu	$2,$2,$19
+	xor	$17,$17,$16
+	addu	$2,$2,$18
+	addu	$16,$16,$25
+	addu	$2,$2,$17
+	subu	$25,$25,$24
+	addu	$2,$2,$16
+	addu	$24,$24,$15
+	addu	$2,$2,$25
+	xor	$15,$15,$14
+	addu	$2,$2,$24
+	addu	$14,$14,$13
+	addu	$2,$2,$15
+	subu	$13,$13,$12
+	addu	$2,$2,$14
+	addu	$12,$12,$11
+	addu	$2,$2,$13
+	xor	$11,$11,$10
+	addu	$2,$2,$12
+	addu	$10,$10,$9
+	addu	$2,$2,$11
+	subu	$9,$9,$8
+	addu	$2,$2,$10
+	addu	$8,$8,$7
+	addu	$2,$2,$9
+	xor	$7,$7,$6
+	addu	$2,$2,$8
+	addu	$2,$2,$7
+	addu	$6,$6,$21
+	addu	$2,$2,$6
+	sw	$2,0($4)
+	.set	noreorder
+	.set	nomacro
+	bgtz	$3,$L5
+	addu	$4,$4,-4
+	.set	macro
+	.set	reorder
+
+$L4:
+	lq $21,80($sp)
+	lq $20,64($sp)
+	lq $19,48($sp)
+	lq $18,32($sp)
+	lq $17,16($sp)
+	lq $16,0($sp)
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	addu	$sp,$sp,96
+	.set	macro
+	.set	reorder
+
+	.end	mix

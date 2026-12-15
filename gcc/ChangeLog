@@ -1,5 +1,11 @@
 2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* testsuite/ee: New directory.
+	* testsuite/ee/run.sh, testsuite/ee/.gitattributes: New files.
+	* config/mips/t-ee (check-ee): New rule.
+
+2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* version.c (version_string): 2.95.3 SN BUILD 1.14 for Playstation2.
 	* toplev.c (print_version): Always say "compiled by CC".
 	* cccp.c (cpp_version_string): New variable, the preprocessor's own

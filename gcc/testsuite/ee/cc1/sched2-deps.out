@@ -1,0 +1,240 @@
+	.file	1 "sched2-deps.c"
+gcc2_compiled.:
+__gnu_compiled_c:
+	.text
+	.align	3
+	.globl	f
+	.ent	f
+f:
+	.frame	$sp,0,$31		# vars= 0, regs= 0/0, args= 0, extra= 0
+	.mask	0x00000000,0
+	.fmask	0x00000000,0
+ #APP
+ #NO_APP
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	lw	$2,0($4)
+	.set	macro
+	.set	reorder
+
+	.end	f
+	.align	3
+	.globl	h
+	.ent	h
+h:
+	.frame	$sp,16,$31		# vars= 0, regs= 2/0, args= 0, extra= 0
+	.mask	0x80000000,-16
+	.fmask	0x00000000,0
+	subu	$sp,$sp,16
+	sq $31,0($sp)
+	jal	g
+	lq $31,0($sp)
+	addu	$2,$2,1
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	addu	$sp,$sp,16
+	.set	macro
+	.set	reorder
+
+	.end	h
+
+=== sched2
+
+;; Function f
+
+;;   ======================================================
+;;   -- basic block 0 from 20 to 27 -- after reload
+;;   ======================================================
+
+
+;;	Ready list (t =  1):    9
+
+;;	Ready list (t =  2):    13
+
+;;	Ready list (t =  4):    27
+;;	Ready list (final):  
+
+;;   ==================== scheduling visualization for block 0  
+;;   clock     memory                             alu                                alu                                no-unit 
+;;   =====     ==============================     ==============================     ==============================     ======= 
+;;   1         ------------------------------     ------------------------------     ------------------------------     9       
+;;   2         13   $2=[$4]                       ------------------------------     ------------------------------   
+;;       .
+;;   4         ------------------------------     27   return                        ------------------------------   
+
+;;   total time = 4
+;;   new basic block head = 20
+;;   new basic block end = 27
+
+
+
+(note 2 0 5 "" NOTE_INSN_DELETED)
+
+(note 5 2 6 "" NOTE_INSN_FUNCTION_BEG)
+
+(note 6 5 8 "" NOTE_INSN_DELETED)
+
+(note 8 6 11 "" NOTE_INSN_DELETED)
+
+(note 11 8 4 "" NOTE_INSN_DELETED)
+
+(note 4 11 20 "" NOTE_INSN_DELETED)
+
+;; Start of basic block 0, registers live: 4 [$4] 29 [$sp]
+(note 20 4 24 [bb 0] NOTE_INSN_BASIC_BLOCK)
+
+(note 24 20 9 "" NOTE_INSN_PROLOGUE_END)
+
+(insn:TI 9 24 13 (parallel[ 
+            (asm_operands/v ("") ("") 0[ ] 
+                [ ]  ("sched2-deps.c") 7)
+            (clobber (mem:BLK (scratch) 0))
+        ] ) -1 (nil)
+    (nil))
+
+(insn:TI 13 9 14 (set (reg/i:SI 2 v0)
+        (mem:SI (reg/v:SI 4 a0) 0)) 253 {movsi_internal2} (insn_list 9 (nil))
+    (expr_list:REG_DEAD (reg/v:SI 4 a0)
+        (nil)))
+
+(insn 14 13 28 (use (reg/i:SI 2 v0)) -1 (insn_list 13 (insn_list:REG_DEP_ANTI 9 (insn_list 13 (nil))))
+    (expr_list:REG_DEAD (reg/i:SI 2 v0)
+        (nil)))
+
+(note 28 14 27 "" NOTE_INSN_EPILOGUE_BEG)
+
+(jump_insn/s 27 28 25 (return) 474 {return} (insn_list:REG_DEP_ANTI 9 (insn_list 13 (nil)))
+    (nil))
+;; End of basic block 0
+
+(barrier 25 27 22)
+
+(note 22 25 23 "" NOTE_INSN_DELETED)
+
+(note 23 22 0 "" NOTE_INSN_DELETED)
+
+
+;; Function h
+
+;;   ======================================================
+;;   -- basic block 0 from 25 to 40 -- after reload
+;;   ======================================================
+
+
+;;	Ready list (t =  1):    30
+
+;;	Ready list (t =  2):    32
+
+;;	Ready list (t =  3):    12
+
+;;	Ready list (t =  4):    18  36
+
+;;	Ready list (t =  6):    37
+
+;;	Ready list (t =  7):    39
+
+;;	Ready list (t =  8):    40
+;;	Ready list (final):  
+
+;;   ==================== scheduling visualization for block 0  
+;;   clock     memory                             alu                                alu                                no-unit 
+;;   =====     ==============================     ==============================     ==============================     ======= 
+;;   1         ------------------------------     30   $sp=$sp-0x10                  ------------------------------   
+;;   2         32   [$sp+0x0]=$31                 ------------------------------     ------------------------------   
+;;   3         ------------------------------     12   $2=call [`g']                 ------------------------------   
+;;   4         36   $31=[$sp+0x0]                 18   $2=$2+0x1                     ------------------------------   
+;;       .
+;;   6         ------------------------------     ------------------------------     ------------------------------     37      
+;;   7         ------------------------------     39   $sp=$sp+0x10                  ------------------------------   
+;;   8         ------------------------------     40   {use $31;return;}             ------------------------------   
+
+;;   total time = 8
+;;   new basic block head = 25
+;;   new basic block end = 40
+
+
+
+(note 2 0 4 "" NOTE_INSN_DELETED)
+
+(note 4 2 5 "" NOTE_INSN_DELETED)
+
+(note 5 4 6 "" NOTE_INSN_FUNCTION_BEG)
+
+(note 6 5 8 "" NOTE_INSN_DELETED)
+
+(note 8 6 14 "" NOTE_INSN_DELETED)
+
+(note 14 8 16 "" NOTE_INSN_DELETED)
+
+(note 16 14 10 "" NOTE_INSN_DELETED)
+
+(note 10 16 25 "" NOTE_INSN_DELETED)
+
+;; Start of basic block 0, registers live: 4 [$4] 29 [$sp]
+(note 25 10 30 [bb 0] NOTE_INSN_BASIC_BLOCK)
+
+(insn/f:TI 30 25 32 (set (reg:SI 29 sp)
+        (minus:SI (reg:SI 29 sp)
+            (const_int 16 [0x10]))) 27 {subsi3_internal} (nil)
+    (nil))
+
+(insn/f:TI 32 30 33 (set (mem/u:TI (plus:SI (reg:SI 29 sp)
+                (const_int 0 [0x0])) 0)
+        (reg:TI 31 ra)) 238 {movti_internal} (insn_list 30 (nil))
+    (nil))
+
+(note 33 32 12 "" NOTE_INSN_PROLOGUE_END)
+
+(call_insn:TI 12 33 41 (parallel[ 
+            (set (reg:SI 2 v0)
+                (call (mem:SI (symbol_ref:SI ("g")) 0)
+                    (const_int 0 [0x0])))
+            (clobber (reg:SI 31 ra))
+        ] ) 492 {call_value_internal1} (insn_list:REG_DEP_ANTI 30 (insn_list:REG_DEP_ANTI 32 (nil)))
+    (expr_list:REG_DEAD (reg:SI 4 a0)
+        (expr_list:REG_UNUSED (reg:SI 31 ra)
+            (nil)))
+    (expr_list (use (reg:SI 4 a0))
+        (nil)))
+
+(note 41 12 36 "" NOTE_INSN_EPILOGUE_BEG)
+
+(insn:TI 36 41 18 (set (reg:TI 31 ra)
+        (mem/u:TI (plus:SI (reg:SI 29 sp)
+                (const_int 0 [0x0])) 0)) 238 {movti_internal} (insn_list 30 (insn_list 12 (insn_list:REG_DEP_ANTI 32 (nil))))
+    (nil))
+
+(insn 18 36 37 (set (reg/i:SI 2 v0)
+        (plus:SI (reg:SI 2 v0)
+            (const_int 1 [0x1]))) 3 {addsi3_internal} (insn_list 12 (insn_list 12 (nil)))
+    (nil))
+
+(insn:TI 37 18 39 (unspec_volatile[ 
+            (const_int 0 [0x0])
+        ]  0) 471 {blockage} (insn_list 30 (insn_list:REG_DEP_ANTI 32 (insn_list 36 (insn_list 18 (insn_list 12 (nil))))))
+    (nil))
+
+(insn:TI 39 37 19 (set (reg:SI 29 sp)
+        (plus:SI (reg:SI 29 sp)
+            (const_int 16 [0x10]))) 3 {addsi3_internal} (insn_list 12 (insn_list 37 (nil)))
+    (nil))
+
+(insn 19 39 40 (use (reg/i:SI 2 v0)) -1 (insn_list 37 (insn_list 18 (insn_list:REG_DEP_ANTI 12 (insn_list 18 (nil)))))
+    (expr_list:REG_DEAD (reg/i:SI 2 v0)
+        (nil)))
+
+(jump_insn/s 40 19 34 (parallel[ 
+            (use (reg:SI 31 ra))
+            (return)
+        ] ) 475 {return_internal} (insn_list:REG_DEP_ANTI 30 (insn_list:REG_DEP_ANTI 32 (insn_list:REG_DEP_ANTI 36 (insn_list:REG_DEP_ANTI 39 (insn_list 18 (insn_list:REG_DEP_ANTI 12 (insn_list 37 (nil))))))))
+    (nil))
+;; End of basic block 0
+
+(barrier 34 40 27)
+
+(note 27 34 28 "" NOTE_INSN_DELETED)
+
+(note 28 27 0 "" NOTE_INSN_DELETED)
+

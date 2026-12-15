@@ -1,0 +1,129 @@
+	.file	1 "template-asm.c"
+gcc2_compiled.:
+__gnu_compiled_cplusplus:
+	.text
+	.align	3
+	.globl	f__FPv
+$LFB1:
+	.ent	f__FPv
+f__FPv:
+	.frame	$sp,16,$31		# vars= 0, regs= 2/0, args= 0, extra= 0
+	.mask	0x80000000,-16
+	.fmask	0x00000000,0
+	subu	$sp,$sp,16
+$LCFI0:
+	sq $31,0($sp)
+$LCFI1:
+	jal	LoadVf__H1i31_PCv_v
+	jal	Wait__H1i1_v_v
+	jal	ReadVi__H1i2_v_Ui
+	lq $31,0($sp)
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	addu	$sp,$sp,16
+	.set	macro
+	.set	reorder
+
+	.end	f__FPv
+$LFE1:
+	.align	3
+$LFB2:
+	.ent	LoadVf__H1i31_PCv_v
+LoadVf__H1i31_PCv_v:
+	.frame	$sp,0,$31		# vars= 0, regs= 0/0, args= 0, extra= 0
+	.mask	0x00000000,0
+	.fmask	0x00000000,0
+ #APP
+	lqc2 $vf31, 0($4)
+ #NO_APP
+	j	$31
+	.end	LoadVf__H1i31_PCv_v
+$LFE2:
+	.align	3
+$LFB3:
+	.ent	Wait__H1i1_v_v
+Wait__H1i1_v_v:
+	.frame	$sp,0,$31		# vars= 0, regs= 0/0, args= 0, extra= 0
+	.mask	0x00000000,0
+	.fmask	0x00000000,0
+ #APP
+	vnop
+ #NO_APP
+	j	$31
+	.end	Wait__H1i1_v_v
+$LFE3:
+	.align	3
+$LFB4:
+	.ent	ReadVi__H1i2_v_Ui
+ReadVi__H1i2_v_Ui:
+	.frame	$sp,0,$31		# vars= 0, regs= 0/0, args= 0, extra= 0
+	.mask	0x00000000,0
+	.fmask	0x00000000,0
+ #APP
+	cfc2.i $2, $vi2 # two strings
+ #NO_APP
+	j	$31
+	.end	ReadVi__H1i2_v_Ui
+$LFE4:
+
+	.data
+	.align	2
+	.globl	_GLOBAL_$F$f__FPv
+_GLOBAL_$F$f__FPv:
+__FRAME_BEGIN__:
+	.4byte	$LECIE1-$LSCIE1
+$LSCIE1:
+	.4byte	0x0
+	.byte	0x1
+	.byte	0x0
+	.byte	0x1
+	.byte	0x78
+	.byte	0x40
+	.byte	0xc
+	.byte	0x1d
+	.byte	0x0
+	.byte	0x9
+	.byte	0x40
+	.byte	0x1f
+	.align	2
+$LECIE1:
+	.4byte	$LEFDE1-$LSFDE1
+$LSFDE1:
+	.4byte	$LSFDE1-__FRAME_BEGIN__
+	.4byte	$LFB1
+	.4byte	$LFE1-$LFB1
+	.byte	0x4
+	.4byte	$LCFI0-$LFB1
+	.byte	0xe
+	.byte	0x10
+	.byte	0x4
+	.4byte	$LCFI1-$LCFI0
+	.byte	0x5
+	.byte	0x40
+	.byte	0x2
+	.align	2
+$LEFDE1:
+	.4byte	$LEFDE3-$LSFDE3
+$LSFDE3:
+	.4byte	$LSFDE3-__FRAME_BEGIN__
+	.4byte	$LFB2
+	.4byte	$LFE2-$LFB2
+	.align	2
+$LEFDE3:
+	.4byte	$LEFDE5-$LSFDE5
+$LSFDE5:
+	.4byte	$LSFDE5-__FRAME_BEGIN__
+	.4byte	$LFB3
+	.4byte	$LFE3-$LFB3
+	.align	2
+$LEFDE5:
+	.4byte	$LEFDE7-$LSFDE7
+$LSFDE7:
+	.4byte	$LSFDE7-__FRAME_BEGIN__
+	.4byte	$LFB4
+	.4byte	$LFE4-$LFB4
+	.align	2
+$LEFDE7:
+	.4byte	0x0
+	.align	0

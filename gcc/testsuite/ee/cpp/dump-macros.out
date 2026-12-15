@@ -1,0 +1,2 @@
+#define Q(x) #x 
+#define __GNUC__ 2 

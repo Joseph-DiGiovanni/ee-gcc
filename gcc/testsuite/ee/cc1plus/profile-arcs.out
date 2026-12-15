@@ -1,0 +1,418 @@
+	.file	1 "profile-arcs.c"
+gcc2_compiled.:
+__gnu_compiled_cplusplus:
+	.section	.bss
+calls.3:
+	.align	2
+	.space	4
+	.previous
+	.text
+	.align	3
+	.globl	use__Fi
+$LFB1:
+	.ent	use__Fi
+use__Fi:
+	.frame	$sp,64,$31		# vars= 0, regs= 8/0, args= 0, extra= 0
+	.mask	0x80070000,-16
+	.fmask	0x00000000,0
+	subu	$sp,$sp,64
+$LCFI0:
+	lui	$3,%hi($LPBX2) # high
+	sq $31,48($sp)
+$LCFI1:
+	addiu	$3,$3,%lo($LPBX2) # low
+	sq $18,32($sp)
+$LCFI2:
+	sq $17,16($sp)
+$LCFI3:
+	move	$18,$4
+	sq $16,0($sp)
+$LCFI4:
+	lui	$16,%hi(sq__Fi) # high
+	ld	$2,0($3)
+	addiu	$16,$16,%lo(sq__Fi) # low
+	daddu	$2,$2,1
+	.set	noreorder
+	.set	nomacro
+	jal	twice__H1Zi_X01_X01
+	sd	$2,0($3)
+	.set	macro
+	.set	reorder
+
+	lui	$3,%hi($LPBX2+8) # high
+	move	$17,$2
+	addiu	$3,$3,%lo($LPBX2+8) # low
+	move	$4,$18
+	ld	$2,0($3)
+	#nop
+	daddu	$2,$2,1
+	.set	noreorder
+	.set	nomacro
+	jal	$31,$16
+	sd	$2,0($3)
+	.set	macro
+	.set	reorder
+
+	lui	$3,%hi($LPBX2+16) # high
+	move	$16,$2
+	addiu	$3,$3,%lo($LPBX2+16) # low
+	li.s	$f12,1.50000000000000000000e0
+	ld	$2,0($3)
+	#nop
+	daddu	$2,$2,1
+	.set	noreorder
+	.set	nomacro
+	jal	twice__H1Zf_X01_X01
+	sd	$2,0($3)
+	.set	macro
+	.set	reorder
+
+	cvt.w.s $f1,$f0
+	mfc1	$2,$f1
+	lui	$4,%hi($LPBX2+24) # high
+	addiu	$4,$4,%lo($LPBX2+24) # low
+	addu	$17,$17,$16
+	ld	$3,0($4)
+	addu	$2,$17,$2
+	lq $31,48($sp)
+	daddu	$3,$3,1
+	lq $18,32($sp)
+	lq $17,16($sp)
+	lq $16,0($sp)
+	sd	$3,0($4)
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	addu	$sp,$sp,64
+	.set	macro
+	.set	reorder
+
+	.end	use__Fi
+$LFE1:
+	.align	3
+	.globl	loop__Fi
+$LFB2:
+	.ent	loop__Fi
+loop__Fi:
+	.frame	$sp,0,$31		# vars= 0, regs= 0/0, args= 0, extra= 0
+	.mask	0x00000000,0
+	.fmask	0x00000000,0
+	lui	$2,%hi($LPBX2+32) # high
+	move	$5,$4
+	addiu	$2,$2,%lo($LPBX2+32) # low
+	ld	$3,0($2)
+	move	$6,$0
+	addu	$5,$5,-1
+	daddu	$3,$3,1
+	.set	noreorder
+	.set	nomacro
+	blez	$4,$L8
+	sd	$3,0($2)
+	.set	macro
+	.set	reorder
+
+	.p2align 3
+$L9:
+	andi	$2,$5,0x1
+	.set	noreorder
+	.set	nomacro
+	beq	$2,$0,$L10
+	lui	$3,%hi($LPBX2+40) # high
+	.set	macro
+	.set	reorder
+
+	addu	$6,$6,$5
+	.set	noreorder
+	.set	nomacro
+	b	$L13
+	addiu	$3,$3,%lo($LPBX2+40) # low
+	.set	macro
+	.set	reorder
+
+	.p2align 2
+$L10:
+	lui	$3,%hi($LPBX2+48) # high
+	addu	$6,$6,1
+	addiu	$3,$3,%lo($LPBX2+48) # low
+$L13:
+	ld	$2,0($3)
+	#nop
+	daddu	$2,$2,1
+	sd	$2,0($3)
+	move	$2,$5
+	.set	noreorder
+	.set	nomacro
+	bgtz	$2,$L9
+	addu	$5,$5,-1
+	.set	macro
+	.set	reorder
+
+	lui	$3,%hi($LPBX2+56) # high
+	addiu	$3,$3,%lo($LPBX2+56) # low
+	ld	$2,0($3)
+	#nop
+	daddu	$2,$2,1
+	sd	$2,0($3)
+$L8:
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	move	$2,$6
+	.set	macro
+	.set	reorder
+
+	.end	loop__Fi
+$LFE2:
+	.align	3
+	.weak	twice__H1Zi_X01_X01
+$LFB3:
+	.ent	twice__H1Zi_X01_X01
+twice__H1Zi_X01_X01:
+	.frame	$sp,0,$31		# vars= 0, regs= 0/0, args= 0, extra= 0
+	.mask	0x00000000,0
+	.fmask	0x00000000,0
+	lui	$5,%hi($LPBX2+64) # high
+	slt	$6,$4,1
+	addiu	$5,$5,%lo($LPBX2+64) # low
+	subu	$2,$0,$4
+	ld	$3,0($5)
+	sll	$4,$4,1
+	movz	$2,$4,$6
+	daddu	$3,$3,1
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	sd	$3,0($5)
+	.set	macro
+	.set	reorder
+
+	.end	twice__H1Zi_X01_X01
+$LFE3:
+	.align	3
+	.weak	twice__H1Zf_X01_X01
+$LFB4:
+	.ent	twice__H1Zf_X01_X01
+twice__H1Zf_X01_X01:
+	.frame	$sp,0,$31		# vars= 0, regs= 0/0, args= 0, extra= 0
+	.mask	0x00000000,0
+	.fmask	0x00000000,0
+	lui	$2,%hi($LPBX2+72) # high
+	mtc1	$0,$f0
+	addiu	$2,$2,%lo($LPBX2+72) # low
+	ld	$3,0($2)
+	c.lt.s	$f0,$f12
+	daddu	$3,$3,1
+	.set	noreorder
+	.set	nomacro
+	bc1f	$L18
+	sd	$3,0($2)
+	.set	macro
+	.set	reorder
+
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	add.s	$f0,$f12,$f12
+	.set	macro
+	.set	reorder
+
+	.p2align 2
+$L18:
+	lui	$3,%hi($LPBX2+80) # high
+	neg.s	$f0,$f12
+	addiu	$3,$3,%lo($LPBX2+80) # low
+	ld	$2,0($3)
+	#nop
+	daddu	$2,$2,1
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	sd	$2,0($3)
+	.set	macro
+	.set	reorder
+
+	.end	twice__H1Zf_X01_X01
+$LFE4:
+	.align	3
+	.weak	sq__Fi
+$LFB5:
+	.ent	sq__Fi
+sq__Fi:
+	.frame	$sp,0,$31		# vars= 0, regs= 0/0, args= 0, extra= 0
+	.mask	0x00000000,0
+	.fmask	0x00000000,0
+	lui	$7,%hi(calls.3) # high
+	lui	$6,%hi($LPBX2+88) # high
+	lw	$3,%lo(calls.3)($7)
+	addiu	$6,$6,%lo($LPBX2+88) # low
+	ld	$5,0($6)
+	mult	$2,$4,$4
+	addu	$3,$3,1
+	daddu	$5,$5,1
+	sw	$3,%lo(calls.3)($7)
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	sd	$5,0($6)
+	.set	macro
+	.set	reorder
+
+	.end	sq__Fi
+$LFE5:
+	.align	3
+	.globl	_GLOBAL_$I$use__FiGCOV
+$LFB6:
+	.ent	_GLOBAL_$I$use__FiGCOV
+_GLOBAL_$I$use__FiGCOV:
+	.frame	$sp,16,$31		# vars= 0, regs= 2/0, args= 0, extra= 0
+	.mask	0x80000000,-16
+	.fmask	0x00000000,0
+	subu	$sp,$sp,16
+$LCFI5:
+	lui	$5,%hi($LPBX2+96) # high
+	sq $31,0($sp)
+$LCFI6:
+	addiu	$5,$5,%lo($LPBX2+96) # low
+	lui	$6,%hi($LPBX2+104) # high
+	lui	$4,%hi($LPBX0) # high
+	ld	$3,0($5)
+	addiu	$6,$6,%lo($LPBX2+104) # low
+	addiu	$4,$4,%lo($LPBX0) # low
+	daddu	$3,$3,1
+	sd	$3,0($5)
+	ld	$2,0($6)
+	#nop
+	daddu	$2,$2,1
+	.set	noreorder
+	.set	nomacro
+	jal	__bb_init_func
+	sd	$2,0($6)
+	.set	macro
+	.set	reorder
+
+	lq $31,0($sp)
+	.set	noreorder
+	.set	nomacro
+	j	$31
+	addu	$sp,$sp,16
+	.set	macro
+	.set	reorder
+
+	.end	_GLOBAL_$I$use__FiGCOV
+$LFE6:
+
+	.data
+	.align	2
+	.globl	_GLOBAL_$F$use__Fi
+_GLOBAL_$F$use__Fi:
+__FRAME_BEGIN__:
+	.4byte	$LECIE1-$LSCIE1
+$LSCIE1:
+	.4byte	0x0
+	.byte	0x1
+	.byte	0x0
+	.byte	0x1
+	.byte	0x78
+	.byte	0x40
+	.byte	0xc
+	.byte	0x1d
+	.byte	0x0
+	.byte	0x9
+	.byte	0x40
+	.byte	0x1f
+	.align	2
+$LECIE1:
+	.4byte	$LEFDE1-$LSFDE1
+$LSFDE1:
+	.4byte	$LSFDE1-__FRAME_BEGIN__
+	.4byte	$LFB1
+	.4byte	$LFE1-$LFB1
+	.byte	0x4
+	.4byte	$LCFI0-$LFB1
+	.byte	0xe
+	.byte	0x40
+	.byte	0x4
+	.4byte	$LCFI1-$LCFI0
+	.byte	0x5
+	.byte	0x40
+	.byte	0x2
+	.byte	0x4
+	.4byte	$LCFI2-$LCFI1
+	.byte	0x92
+	.byte	0x4
+	.byte	0x4
+	.4byte	$LCFI3-$LCFI2
+	.byte	0x91
+	.byte	0x6
+	.byte	0x4
+	.4byte	$LCFI4-$LCFI3
+	.byte	0x90
+	.byte	0x8
+	.align	2
+$LEFDE1:
+	.4byte	$LEFDE3-$LSFDE3
+$LSFDE3:
+	.4byte	$LSFDE3-__FRAME_BEGIN__
+	.4byte	$LFB2
+	.4byte	$LFE2-$LFB2
+	.align	2
+$LEFDE3:
+	.4byte	$LEFDE5-$LSFDE5
+$LSFDE5:
+	.4byte	$LSFDE5-__FRAME_BEGIN__
+	.4byte	$LFB3
+	.4byte	$LFE3-$LFB3
+	.align	2
+$LEFDE5:
+	.4byte	$LEFDE7-$LSFDE7
+$LSFDE7:
+	.4byte	$LSFDE7-__FRAME_BEGIN__
+	.4byte	$LFB4
+	.4byte	$LFE4-$LFB4
+	.align	2
+$LEFDE7:
+	.4byte	$LEFDE9-$LSFDE9
+$LSFDE9:
+	.4byte	$LSFDE9-__FRAME_BEGIN__
+	.4byte	$LFB5
+	.4byte	$LFE5-$LFB5
+	.align	2
+$LEFDE9:
+	.4byte	$LEFDE11-$LSFDE11
+$LSFDE11:
+	.4byte	$LSFDE11-__FRAME_BEGIN__
+	.4byte	$LFB6
+	.4byte	$LFE6-$LFB6
+	.byte	0x4
+	.4byte	$LCFI5-$LFB6
+	.byte	0xe
+	.byte	0x10
+	.byte	0x4
+	.4byte	$LCFI6-$LCFI5
+	.byte	0x5
+	.byte	0x40
+	.byte	0x2
+	.align	2
+$LEFDE11:
+	.4byte	0x0
+	.align	0
+	.align	4
+$LPBX0:
+	.dword	0x0
+	.word	$LPBX1
+	.word	$LPBX2
+	.dword	0xe
+	.word	0
+	.word	0
+	.dword	0x58
+	.word	0
+	.word	0
+	.word	0
+	.dword	0x0
+$LPBX1:
+	.ascii	"DIR/profile-arcs.da\000"
+	.section	.bss
+$LPBX2:
+	.align	4
+	.space	112
+	.previous
