@@ -1,5 +1,11 @@
 2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* config/mips/mips.md (can_delay): New attribute: no for fdiv and
+	fsqrt.
+	(define_delay): Use it.
+
+2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* config/mips/mips.c (save_restore_insns): Save the general
 	registers lowest number first, from the top of the save area, when
 	they are saved in TImode.  Save $31 in DImode then if TARGET_64BIT.
