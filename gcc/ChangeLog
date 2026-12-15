@@ -1,5 +1,12 @@
 2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* config/mips/mips.md: Add patterns that never match, to reserve
+	insn codes.
+	(rotrdi3): New expander, never enabled.
+	(div_trap_mips16): Move after lshrdi3_internal4.
+
+2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* except.c (remove_handler): Match handlers by label number, not by
 	the label's rtx, which may have been freed and reused.
 

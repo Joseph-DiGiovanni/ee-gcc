@@ -2036,6 +2036,33 @@
    (set_attr "mode"	"SI")
    (set_attr "length"	"1")])
 
+;; Reserve insn codes, for compatibility with SN Systems' GCC 2.95.3
+;; in the numbers that -dp output and the RTL dumps give the
+;; patterns.  These patterns never match.
+(define_insn ""
+  [(unspec_volatile [(const_int 0)] 100)]
+  "0"
+  ""
+  [(set_attr "length"	"0")])
+
+(define_insn ""
+  [(unspec_volatile [(const_int 0)] 101)]
+  "0"
+  ""
+  [(set_attr "length"	"0")])
+
+(define_insn ""
+  [(unspec_volatile [(const_int 0)] 102)]
+  "0"
+  ""
+  [(set_attr "length"	"0")])
+
+(define_insn ""
+  [(unspec_volatile [(const_int 0)] 103)]
+  "0"
+  ""
+  [(set_attr "length"	"0")])
+
 (define_insn "mulsidi3_64bit_r5900"
   [(set (match_operand:DI 0 "register_operand" "=a,v")
 	(mult:DI (match_operator:DI 3 "extend_operator"
@@ -2078,6 +2105,19 @@
    (set_attr "length"	"1")])
 
 ;; _highpart patterns
+;; Reserved insn codes, as above.
+(define_insn ""
+  [(unspec_volatile [(const_int 0)] 104)]
+  "0"
+  ""
+  [(set_attr "length"	"0")])
+
+(define_insn ""
+  [(unspec_volatile [(const_int 0)] 105)]
+  "0"
+  ""
+  [(set_attr "length"	"0")])
+
 (define_expand "smulsi3_highpart"
   [(set (match_operand:SI 0 "register_operand" "=h")
 	(truncate:SI
@@ -2170,6 +2210,19 @@
   [(set_attr "type"	"imul")
    (set_attr "mode"	"SI")
    (set_attr "length"	"1")])
+
+;; Reserved insn codes, as above.
+(define_insn ""
+  [(unspec_volatile [(const_int 0)] 106)]
+  "0"
+  ""
+  [(set_attr "length"	"0")])
+
+(define_insn ""
+  [(unspec_volatile [(const_int 0)] 107)]
+  "0"
+  ""
+  [(set_attr "length"	"0")])
 
 (define_insn "smuldi3_highpart"
   [(set (match_operand:DI 0 "register_operand" "=h")
@@ -2679,43 +2732,6 @@
 			  (const_int 0))
 		      (const_int 2)
 		      (const_int 3)))])
-
-
-;; The mips16 bne insns is a macro which uses reg 24 as an intermediate.
-
-(define_insn "div_trap_mips16"
-  [(trap_if (eq (match_operand 0 "register_operand" "d")
-		(match_operand 1 "true_reg_or_0_operand" "dJ"))
-            (match_operand 2 "immediate_operand" ""))
-   (clobber (reg:SI 24))]
-  "TARGET_MIPS16"
-  "*
-{
-  rtx link;
-  int have_dep_anti = 0;
-
-  /* For divmod if one division is not needed then we don't need an extra
-     divide by zero trap, which is anti dependent on previous trap */
-  for (link = LOG_LINKS (insn); link; link = XEXP (link, 1))
-
-    if ((int) REG_DEP_ANTI == (int) REG_NOTE_KIND (link)
-        && GET_CODE (XEXP (link, 0)) == INSN
-        && GET_CODE (PATTERN (XEXP (link, 0))) == TRAP_IF
-	&& REGNO (operands[1]) == 0)
-      have_dep_anti = 1;
-  if (! have_dep_anti)
-    {
-      /* No branch delay slots on mips16. */ 
-      if (GET_CODE (operands[1]) == CONST_INT)
-        return \"%(bnez\\t%0,1f\\n\\tbreak\\t%2\\n1:%)\";
-      else
-        return \"%(bne\\t%0,%1,1f\\n\\tbreak\\t%2\\n1:%)\";
-    }
-  return \"\";
-}"
-  [(set_attr "type" "unknown")
-   (set_attr "length" "3")])
-
 
 (define_expand "divsi3"
   [(set (match_operand:SI 0 "register_operand" "=l")
@@ -7726,6 +7742,51 @@ move\\t%0,%z4\\n\\
    (set_attr "mode"	"DI")
    (set_attr "length"	"1")])
 
+;; The mips16 bne insns is a macro which uses reg 24 as an intermediate.
+
+(define_insn "div_trap_mips16"
+  [(trap_if (eq (match_operand 0 "register_operand" "d")
+		(match_operand 1 "true_reg_or_0_operand" "dJ"))
+            (match_operand 2 "immediate_operand" ""))
+   (clobber (reg:SI 24))]
+  "TARGET_MIPS16"
+  "*
+{
+  rtx link;
+  int have_dep_anti = 0;
+
+  /* For divmod if one division is not needed then we don't need an extra
+     divide by zero trap, which is anti dependent on previous trap */
+  for (link = LOG_LINKS (insn); link; link = XEXP (link, 1))
+
+    if ((int) REG_DEP_ANTI == (int) REG_NOTE_KIND (link)
+        && GET_CODE (XEXP (link, 0)) == INSN
+        && GET_CODE (PATTERN (XEXP (link, 0))) == TRAP_IF
+	&& REGNO (operands[1]) == 0)
+      have_dep_anti = 1;
+  if (! have_dep_anti)
+    {
+      /* No branch delay slots on mips16. */ 
+      if (GET_CODE (operands[1]) == CONST_INT)
+        return \"%(bnez\\t%0,1f\\n\\tbreak\\t%2\\n1:%)\";
+      else
+        return \"%(bne\\t%0,%1,1f\\n\\tbreak\\t%2\\n1:%)\";
+    }
+  return \"\";
+}"
+  [(set_attr "type" "unknown")
+   (set_attr "length" "3")])
+
+;; Reserved, as above, as rotrdi3: -dp names the unnamed patterns
+;; after it rotrdi3+N.  Never enabled: rotations are expanded as
+;; shifts.
+(define_expand "rotrdi3"
+  [(set (match_operand:DI 0 "register_operand" "")
+	(rotatert:DI (match_operand:DI 1 "register_operand" "")
+		     (match_operand:SI 2 "arith_operand" "")))]
+  "0"
+  "")
+
 (define_insn ""
   [(set (match_operand:DI 0 "register_operand" "=d,d")
 	(lshiftrt:DI (match_operand:DI 1 "se_register_operand" "0,0")
@@ -9752,6 +9813,13 @@ move\\t%0,%z4\\n\\
     }
 }")
 
+;; Reserved insn codes, as above.
+(define_insn ""
+  [(unspec_volatile [(const_int 0)] 109)]
+  "0"
+  ""
+  [(set_attr "length"	"0")])
+
 ;; Trivial return.  Make it look like a normal return insn as that
 ;; allows jump optimizations to work better .
 (define_insn "return"
@@ -9972,6 +10040,25 @@ move\\t%0,%z4\\n\\
   [(set_attr "type"	"call")
    (set_attr "mode"	"none")
    (set_attr "length"	"2")])
+
+;; Reserved insn codes, as above.
+(define_insn ""
+  [(unspec_volatile [(const_int 0)] 110)]
+  "0"
+  ""
+  [(set_attr "length"	"0")])
+
+(define_insn ""
+  [(unspec_volatile [(const_int 0)] 111)]
+  "0"
+  ""
+  [(set_attr "length"	"0")])
+
+(define_insn ""
+  [(unspec_volatile [(const_int 0)] 112)]
+  "0"
+  ""
+  [(set_attr "length"	"0")])
 
 ;; calls.c now passes a fourth argument, make saber happy
 
@@ -10268,6 +10355,25 @@ move\\t%0,%z4\\n\\
 ;;
 ;;  ....................
 ;;
+
+;; Reserved insn codes, as above.
+(define_insn ""
+  [(unspec_volatile [(const_int 0)] 113)]
+  "0"
+  ""
+  [(set_attr "length"	"0")])
+
+(define_insn ""
+  [(unspec_volatile [(const_int 0)] 114)]
+  "0"
+  ""
+  [(set_attr "length"	"0")])
+
+(define_insn ""
+  [(unspec_volatile [(const_int 0)] 115)]
+  "0"
+  ""
+  [(set_attr "length"	"0")])
 
 (define_insn "nop"
   [(const_int 0)]
