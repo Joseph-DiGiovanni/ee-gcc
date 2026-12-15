@@ -1073,6 +1073,17 @@ if [ -z "${cflags_given}" ]; then
   rm -f conftest*
 fi
 
+# --enable-win32-compat builds programs for an i386 POSIX host that
+# behave like the Win32-hosted ones.  They lay out structures like the
+# compilers for Win32: double and long long aligned on 8 bytes,
+# bit-fields packed as Microsoft's compiler packs them.
+if [ x${enable_win32_compat} = xyes ]; then
+  case " ${CFLAGS} " in
+    *" -malign-double -mms-bitfields "*) ;;
+    *) CFLAGS="${CFLAGS} -malign-double -mms-bitfields" ;;
+  esac
+fi
+
 export CC
 export CXX
 export CFLAGS

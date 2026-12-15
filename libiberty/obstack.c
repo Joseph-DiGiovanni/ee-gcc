@@ -41,7 +41,13 @@
    files, it is simpler to just do this in the source for each such file.  */
 
 #include <stdio.h>		/* Random thing to get __GNU_LIBRARY__.  */
-#if !defined (_LIBC) && defined (__GNU_LIBRARY__) && __GNU_LIBRARY__ > 1
+/* With --enable-win32-compat, GCC's own copy (gcc/obstack.o, IN_GCC
+   and WIN32_COMPAT) is compiled also on the GNU C library, as on a
+   Win32 host: its obstacks then align objects as DEFAULT_ALIGNMENT
+   below gives for the host's double (8 with -malign-double), not as
+   the C library's obstacks do.  */
+#if !defined (_LIBC) && defined (__GNU_LIBRARY__) && __GNU_LIBRARY__ > 1 \
+    && !(defined (IN_GCC) && defined (WIN32_COMPAT))
 #include <gnu-versions.h>
 #if _GNU_OBSTACK_INTERFACE_VERSION == OBSTACK_INTERFACE_VERSION
 #define ELIDE_CODE

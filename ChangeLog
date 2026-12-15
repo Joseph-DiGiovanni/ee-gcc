@@ -1,3 +1,8 @@
+2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
+	* configure: With --enable-win32-compat, add -malign-double and
+	-mms-bitfields to CFLAGS.
+
 2026-12-13  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
 	* config.sub (ee): New alias for mips64r5900el-sn-elf.
