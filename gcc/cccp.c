@@ -1666,6 +1666,12 @@ main (argc, argv)
 	}
 	break;
 
+      case 'u':
+	/* -undef: there are no predefined macros to omit (the driver
+	   passes them).  Any other -u is -U.  */
+	if (!strcmp (argv[i], "-undef"))
+	  break;
+	/* Fall through.  */
       case 'U':		/* JF #undef something */
 	if (argv[i][2] != 0)
 	  pend_undefs[i] = argv[i] + 2;
