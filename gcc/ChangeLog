@@ -1,5 +1,11 @@
 2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* cccp.c (main): On _WIN32 and with WIN32_COMPAT, take the program
+	name after the last `/' of argv[0], or if there is none the last
+	`\'.
+
+2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* cccp.c (do_pragma): Do not warn that #pragma once is obsolete.
 
 2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>

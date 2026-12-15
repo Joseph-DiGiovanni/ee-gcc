@@ -1254,7 +1254,18 @@ main (argc, argv)
   (void) textdomain (PACKAGE);
 
   text_stdio ();
+#if defined (_WIN32) || defined (WIN32_COMPAT)
+  /* For compatibility with SN Systems' GCC 2.95.3, cpp calls itself by
+     what follows the last `/' of its own name, or, if there is none,
+     the last `\': run by the driver as
+     `...\bin\..\lib/gcc-lib/ee\2.95.3\cpp.exe' it is `ee\2.95.3\cpp.exe'.  */
+  progname = rindex (argv[0], '/');
+  if (progname == 0)
+    progname = rindex (argv[0], '\\');
+  progname = text_progname (progname ? progname + 1 : argv[0]);
+#else
   progname = text_progname (base_name (argv[0]));
+#endif
 
 #ifdef VMS
   {
