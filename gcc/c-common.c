@@ -45,6 +45,10 @@ static enum cpp_token cpp_token;
 #endif
 #endif
 
+/* -fshort-wchar may change the wide character type.  */
+#undef WCHAR_TYPE_SIZE
+#define WCHAR_TYPE_SIZE TYPE_PRECISION (wchar_type_node)
+
 extern struct obstack permanent_obstack;
 
 /* Nonzero means the expression being parsed will never be evaluated.

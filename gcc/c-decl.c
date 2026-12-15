@@ -450,6 +450,11 @@ int flag_cond_mismatch;
 
 int flag_short_double;
 
+/* Nonzero means the wide character type is `short unsigned int'
+   (-fshort-wchar).  */
+
+int flag_short_wchar;
+
 /* Nonzero means don't recognize the keyword `asm'.  */
 
 int flag_no_asm;
@@ -731,6 +736,10 @@ c_decode_option (argc, argv)
     flag_cond_mismatch = 0;
   else if (!strcmp (p, "-fshort-double"))
     flag_short_double = 1;
+  else if (!strcmp (p, "-fshort-wchar"))
+    flag_short_wchar = 1;
+  else if (!strcmp (p, "-fno-short-wchar"))
+    flag_short_wchar = 0;
   else if (!strcmp (p, "-fno-short-double"))
     flag_short_double = 0;
   else if (!strcmp (p, "-fasm"))
@@ -3197,7 +3206,9 @@ init_decl_processing ()
   layout_type (complex_long_double_type_node);
 
   wchar_type_node
-    = TREE_TYPE (IDENTIFIER_GLOBAL_VALUE (get_identifier (WCHAR_TYPE)));
+    = TREE_TYPE (IDENTIFIER_GLOBAL_VALUE (get_identifier (flag_short_wchar
+							  ? "short unsigned int"
+							  : WCHAR_TYPE)));
   wchar_type_size = TYPE_PRECISION (wchar_type_node);
   signed_wchar_type_node = signed_type (wchar_type_node);
   unsigned_wchar_type_node = unsigned_type (wchar_type_node);

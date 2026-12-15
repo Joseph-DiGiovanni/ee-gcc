@@ -1,5 +1,15 @@
 2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* toplev.c (documented_lang_options): Add -fshort-wchar.
+	* c-decl.c (flag_short_wchar): New variable.
+	(c_decode_option): Handle -fshort-wchar.
+	(init_decl_processing): With -fshort-wchar, wchar_t is short
+	unsigned int.
+	* c-common.c, c-lex.c (WCHAR_TYPE_SIZE): Use the precision of
+	wchar_type_node, from GCC 3.0.
+
+2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* cccp.c (devstudio_format, LINE_FORMAT): New.
 	(print_help): Document -fdevstudio.
 	(main): Accept -fdevstudio.

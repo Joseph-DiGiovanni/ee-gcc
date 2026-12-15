@@ -99,6 +99,10 @@ extern FILE *asm_out_file;
 #endif
 #endif
 
+/* -fshort-wchar may change the wide character type.  */
+#undef WCHAR_TYPE_SIZE
+#define WCHAR_TYPE_SIZE TYPE_PRECISION (wchar_type_node)
+
 /* Number of bytes in a wide character.  */
 #define WCHAR_BYTES (WCHAR_TYPE_SIZE / BITS_PER_UNIT)
 
