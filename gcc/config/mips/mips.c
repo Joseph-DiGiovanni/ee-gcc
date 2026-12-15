@@ -4334,9 +4334,13 @@ override_options ()
 	  || mips_abi == ABI_64))
     target_flags |= MASK_LONG64;
 
-  /* ??? This doesn't work yet, so don't let people try to use it.  */
+  /* ??? This doesn't work yet, so don't let people try to use it.
+     For compatibility with SN Systems' GCC 2.95.3, report it twice.  */
   if (mips_abi == ABI_32)
-    error ("The -mabi=32 support does not work yet.");
+    {
+      error ("The -mabi=32 support does not work yet.");
+      error ("The -mabi=32 support does not work yet.");
+    }
 
 #else
   if (mips_abi_string)

@@ -1,5 +1,10 @@
 2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* config/mips/mips.c (override_options): Report that -mabi=32 does
+	not work twice.
+
+2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* cccp.c (DIR_SEPARATOR, DIR_SEPARATOR_2): On _WIN32 and with
 	WIN32_COMPAT, a slash and a backslash.
 	(INO_T_EQ): Always false with WIN32_COMPAT too.
