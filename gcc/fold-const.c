@@ -3235,9 +3235,26 @@ range_binop (code, type, arg0, upper0_p, arg1, upper1_p)
      the same. But, this is computer arithmetic, where numbers are finite.
      We can therefore make the transformation of any unbounded range with
      the value Z, Z being greater than any representable number. This permits
-     us to treat unbounded ranges as equal. */
+     us to treat unbounded ranges as equal.  A target that defines
+     RANGE_ENDS_NEVER_EQUAL treats them as never equal instead.  */
   sgn0 = arg0 != 0 ? 0 : (upper0_p ? 1 : -1);
   sgn1 = arg1 != 0 ? 0 : (upper1_p ? 1 : -1);
+#ifdef RANGE_ENDS_NEVER_EQUAL
+  switch (code)
+    {
+    case EQ_EXPR:  case NE_EXPR:
+      result = (code == NE_EXPR);
+      break;
+    case LT_EXPR:  case LE_EXPR:
+      result = sgn0 < sgn1;
+      break;
+    case GT_EXPR:  case GE_EXPR:
+      result = sgn0 > sgn1;
+      break;
+    default:
+      abort ();
+    }
+#else
   switch (code)
     {
     case EQ_EXPR:
@@ -3261,6 +3278,7 @@ range_binop (code, type, arg0, upper0_p, arg1, upper1_p)
     default:
       abort ();
     }
+#endif
 
   return convert (type, result ? integer_one_node : integer_zero_node);
 }

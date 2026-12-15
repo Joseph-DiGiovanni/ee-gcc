@@ -1,3 +1,9 @@
+2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
+	* fold-const.c (range_binop): Treat unbounded ends of ranges as
+	never equal if RANGE_ENDS_NEVER_EQUAL is defined.
+	* config/mips/r5900.h (RANGE_ENDS_NEVER_EQUAL): Define.
+
 2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
 	* fold-const.c (fold): When optimizing, look through conversions
