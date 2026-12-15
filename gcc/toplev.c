@@ -299,6 +299,7 @@ int sched_dump = 0;
 int local_reg_dump = 0;
 int global_reg_dump = 0;
 int flow2_dump = 0;
+int peephole2_dump = 0;
 int sched2_dump = 0;
 int jump2_opt_dump = 0;
 #ifdef DELAY_SLOTS
@@ -2878,6 +2879,8 @@ compile_file (name)
       if (graph_dump_format != no_graph)
 	clean_graph_dump_file (dump_base_name, ".flow2");
     }
+  if (peephole2_dump)
+    clean_dump_file (".peephole2");
   if (sched2_dump)
     {
       clean_dump_file (".sched2");
@@ -4374,9 +4377,19 @@ rest_of_compilation (decl)
 
   if (flow2_dump)
     {
+      TIMEVAR (dump_time, dump_global_regs (rtl_dump_file));
       close_dump_file (print_rtl_with_bb, insns);
       if (graph_dump_format != no_graph)
 	print_rtl_graph_with_bb (dump_base_name, ".flow2", insns);
+    }
+
+  /* There is no peephole2 pass.  With -fpeephole2, -dz writes its
+     dump where the pass would run, for compatibility with GNU
+     2.9-ee-991111b and 2.9-ee-991111-01.  */
+  if (optimize > 0 && flag_peephole2 && peephole2_dump)
+    {
+      open_dump_file (".peephole2", decl_printable_name (decl, 2));
+      close_dump_file (print_rtl_with_bb, insns);
     }
 
   if (optimize > 0 && flag_schedule_insns_after_reload)
@@ -5147,6 +5160,9 @@ main (argc, argv)
 		    break;
 		  case 'w':
 		    flow2_dump = 1;
+		    break;
+		  case 'z':
+		    peephole2_dump = 1;
 		    break;
 		  case 'y':
 		    set_yydebug (1);

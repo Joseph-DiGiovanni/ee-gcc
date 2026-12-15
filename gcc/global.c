@@ -543,6 +543,18 @@ global_alloc (file)
 	}
 
       qsort (allocno_order, max_allocno, sizeof (int), allocno_compare);
+
+      if (file)
+	{
+	  fprintf (file, "\nPass 1 registers to be allocated in sorted order:\n");
+	  for (i = 0; i < (size_t) max_allocno; i++)
+	    fprintf (file, "Register %d, refs = %d, live_length = %d, size = %d\n",
+		     allocno_reg[allocno_order[i]],
+		     allocno_n_refs[allocno_order[i]],
+		     allocno_live_length[allocno_order[i]],
+		     allocno_size[allocno_order[i]]);
+	  fprintf (file, "\n");
+	}
       
       prune_preferences ();
 

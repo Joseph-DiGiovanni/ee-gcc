@@ -1,5 +1,14 @@
 2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* global.c (global_alloc): Dump the allocnos in sorted order.
+	* toplev.c (peephole2_dump): New.
+	(compile_file): Clean the .peephole2 dump.
+	(rest_of_compilation): Dump the register dispositions in .flow2.
+	Dump .peephole2 after it.
+	(main): -dz sets peephole2_dump.
+
+2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* rtl.h (MEM_UNALIGNED_P): New.
 	(MEM_COPY_ATTRIBUTES): Copy it.
 	* expr.c (PACK_STRUCT_POINTERS_UNALIGNED): New, default 0.
