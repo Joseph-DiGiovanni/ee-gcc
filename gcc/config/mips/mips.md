@@ -4987,7 +4987,7 @@ move\\t%0,%z4\\n\\
 
 (define_insn "movdi_uld"
   [(set (match_operand:DI 0 "register_operand" "=&d,&d")
-	(unspec:DI [(match_operand:BLK 1 "general_operand" "R,o")] 0))]
+	(unspec:DI [(match_operand:BLK 1 "general_operand" "R,o")] 4))]
   ""
   "*
 {
@@ -5016,7 +5016,7 @@ move\\t%0,%z4\\n\\
 
 (define_insn "movdi_usd"
   [(set (match_operand:BLK 0 "memory_operand" "=R,o")
-	(unspec:BLK [(match_operand:DI 1 "reg_or_0_operand" "dJ,dJ")] 1))]
+	(unspec:BLK [(match_operand:DI 1 "reg_or_0_operand" "dJ,dJ")] 5))]
   ""
   "*
 {
