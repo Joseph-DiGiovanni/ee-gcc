@@ -1,5 +1,9 @@
 2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* lang-specs.h: Remove the USE_CPPLIB specs.
+
+2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* typeck2.c (ack): Use FILE_AND_LINE_FORMAT.
 
 2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>

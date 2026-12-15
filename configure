@@ -606,6 +606,12 @@ fi
 # GCC is installed under the release without its build letter
 # (2.9-ee-991111 for 2.9-ee-991111b).
 gcc_version=`echo "${gcc_version}" | sed -e 's/[a-z]*$//'`
+# A driver for the compilers of another GCC version is installed under
+# that version.
+case "${with_driver_version}" in
+  "" | yes | no) ;;
+  *) gcc_version=${with_driver_version} ;;
+esac
 
 ### break up ${srcdir}/configure.in.
 case "`grep '^# per\-host:' ${srcdir}/configure.in`" in

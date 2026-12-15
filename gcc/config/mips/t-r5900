@@ -13,8 +13,6 @@ INSTALL_HEADERS =
 USE_COLLECT2 =
 BUILD_INFO =
 INSTALL_INFO =
-# The driver uses its built-in specs: no specs file.
-SPECS =
 
 # The ee libraries come in two flavours only: the default (single
 # float, little endian, MIPS III) and soft float.

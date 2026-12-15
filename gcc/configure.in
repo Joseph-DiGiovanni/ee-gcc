@@ -198,6 +198,18 @@ AC_ARG_ENABLE(c-cpplib,
                           (implies --enable-cpplib; the default for the
                           EE target).])
 
+# The driver may run the compilers of another GCC version installed in
+# the same prefix (below, once the version is known).
+AC_ARG_WITH(driver-version,
+[  --with-driver-version=VERSION
+                          build the driver alone, to run the compilers of
+                          GCC VERSION (2.95.3).],
+[case "$withval" in
+  yes|no) AC_MSG_ERROR([--with-driver-version needs a version]) ;;
+esac
+driver_version=$withval],
+driver_version=)
+
 # Build programs that behave as the Win32 programs of the EE toolchain
 # do (below, once the host is known).
 AC_ARG_ENABLE(win32-compat,
@@ -3657,13 +3669,30 @@ changequote(,)dnl
 gcc_version=`sed -n -e '/version_string/{s/.*\"\([^ \"]*\)[ \"].*/\1/p;q;}' < ${gcc_version_trigger}`
 changequote([,])dnl
 
-# The version the driver looks for its programs under and the programs
-# are installed under: the release without its build letter
-# (2.9-ee-991111 for 2.9-ee-991111b).
+# The version the driver looks for its programs and specs under and the
+# programs are installed under: the release without its build letter
+# (2.9-ee-991111 for 2.9-ee-991111b), or the version
+# --with-driver-version gives.  With --with-driver-version only the
+# driver and its specs file are built and installed (driver-make); the
+# specs give the compilers' version, VERSION-EE, and for GCC 2.95 the C
+# specs give cpp no -undef.
+if test x$driver_version = x; then
 changequote(,)dnl
-target_version=`echo $gcc_version | sed -e 's/[a-z]*$//'`
+  target_version=`echo $gcc_version | sed -e 's/[a-z]*$//'`
 changequote([,])dnl
+  specs_version_flags=
+  driver_overrides=/dev/null
+else
+  target_version=$driver_version
+  specs_version_flags="-V ${driver_version}-EE"
+  driver_overrides=${srcdir}/driver-make
+  case $driver_version in
+    2.95*) AC_DEFINE(DRIVER_CPP_NO_UNDEF) ;;
+  esac
+fi
 AC_SUBST(target_version)
+AC_SUBST(specs_version_flags)
+AC_SUBST_FILE(driver_overrides)
 
 # Internationalization
 PACKAGE=gcc
@@ -3684,9 +3713,10 @@ AM_GNU_GETTEXT
 XGETTEXT="AWK='$AWK' \$(SHELL) \$(top_srcdir)/exgettext $XGETTEXT"
 
 # Win32 host behaviour: files in text mode (CR LF line ends on output,
-# CR LF read as LF on input).
+# CR LF read as LF on input), and the specs file (config/x-win32).
 if test x$enable_win32_compat = xyes; then
   AC_DEFINE(HOST_TEXT_IO)
+  host_xmake_file="${host_xmake_file} x-win32"
 fi
 
 # Get an absolute path to the GCC top-level source directory
@@ -4291,6 +4321,7 @@ AC_SUBST_FILE(host_overrides)
 AC_SUBST(cross_defines)
 AC_SUBST_FILE(cross_overrides)
 AC_SUBST_FILE(build_overrides)
+AC_SUBST_FILE(driver_overrides)
 AC_SUBST_FILE(language_fragments)
 AC_SUBST_FILE(language_hooks)
 

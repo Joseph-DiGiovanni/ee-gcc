@@ -1,0 +1,5 @@
+# The specs file of a Win32 host, with LF line ends.  Its driver passes
+# the arguments of the programs it runs to spawnv, which does not quote
+# them: an argument with a space arrives as several.  So cpp gets size_t
+# and ptrdiff_t as one word each (`-D__SIZE_TYPE__=unsigned').
+SPECS_SED = -e 's/\r$$//' -e 's/=\\ unsigned\\ int/=unsigned/g' -e 's/=\\ int/=int/g'

@@ -423,6 +423,14 @@ INSTALL_INFO=install-info
 # The specs file the driver reads over its built-in specs; empty for
 # none.
 SPECS=specs
+# Options of the driver that dumps it: -V VERSION to name the compilers'
+# version (--with-driver-version).
+SPECS_VERSION_FLAGS=@specs_version_flags@
+# sed options the dumped specs go through on their way to the file.
+SPECS_SED=-e ''
+# The driver that dumps them, and how to run it.
+SPECS_DRIVER=xgcc$(exeext)
+SPECS_DUMP=$(GCC_FOR_TARGET)
 
 # Options for tar when copying trees.  So HPUX can override it.
 TAROUTOPTS = xpBf
@@ -538,6 +546,9 @@ all: all.indirect
 
 ####build overrides
 @build_overrides@
+
+####driver overrides
+@driver_overrides@
 #
 # Now figure out from those variables how to compile and link.
 
@@ -889,9 +900,72 @@ xgcc$(exeext): gcc.o version.o intl.o prefix.o textmode.o \
 	  textmode.o $(EXTRA_GCC_OBJS) $(LIBS)
 
 # Dump a specs file to make -B./ read these specs over installed ones.
-specs: xgcc$(exeext)
-	$(GCC_FOR_TARGET) -dumpspecs > tmp-specs
-	mv tmp-specs specs
+# SPECS_VERSION_FLAGS name the version of the compilers the driver runs
+# if it is not its own (-V); a host fragment may edit the specs with
+# SPECS_SED.
+specs: $(SPECS_DRIVER)
+	$(SPECS_DUMP) $(SPECS_VERSION_FLAGS) -dumpspecs > tmp-specs
+	sed $(SPECS_SED) tmp-specs > tmp-specs2
+	rm -f tmp-specs
+	mv tmp-specs2 specs
+
+# In a Canadian cross xgcc cannot run on the build machine.  The specs
+# file is then dumped by build-xgcc, the same driver built as a program
+# of the build machine, with the pieces of libiberty it needs
+# (build-make sets SPECS_DRIVER and SPECS_DUMP).
+BUILD_XGCC_OBJS = $(HOST_PREFIX_1)gcc.o $(HOST_PREFIX_1)prefix.o \
+  $(HOST_PREFIX_1)version.o $(HOST_PREFIX_1)intl.o \
+  $(HOST_PREFIX_1)choose-temp.o $(HOST_PREFIX_1)mkstemps.o \
+  $(HOST_PREFIX_1)pexecute.o
+build-xgcc: $(BUILD_XGCC_OBJS) $(HOST_LIBDEPS)
+	$(HOST_CC) $(HOST_CFLAGS) $(HOST_LDFLAGS) -o $@ \
+	  $(BUILD_XGCC_OBJS) $(HOST_LIBS)
+
+$(HOST_PREFIX_1)gcc.o: gcc.c $(CONFIG_H) system.h intl.h multilib.h \
+    Makefile $(lang_specs_files) prefix.h
+	rm -f $(HOST_PREFIX)gcc.c
+	sed -e 's/config[.]h/hconfig.h/' $(srcdir)/gcc.c > $(HOST_PREFIX)gcc.c
+	$(HOST_CC) -c $(HOST_CFLAGS) -DGENERATOR_FILE $(HOST_CPPFLAGS) \
+	  $(INCLUDES) $(DRIVER_DEFINES) $(HOST_PREFIX)gcc.c
+
+$(HOST_PREFIX_1)prefix.o: prefix.c $(CONFIG_H) system.h Makefile prefix.h
+	rm -f $(HOST_PREFIX)prefix.c
+	sed -e 's/config[.]h/hconfig.h/' $(srcdir)/prefix.c > $(HOST_PREFIX)prefix.c
+	$(HOST_CC) -c $(HOST_CFLAGS) -DGENERATOR_FILE $(HOST_CPPFLAGS) \
+	  $(INCLUDES) -DPREFIX=\"$(prefix)\" $(HOST_PREFIX)prefix.c
+
+$(HOST_PREFIX_1)version.o: version.c
+	rm -f $(HOST_PREFIX)version.c
+	cp $(srcdir)/version.c $(HOST_PREFIX)version.c
+	$(HOST_CC) -c $(HOST_CFLAGS) $(HOST_PREFIX)version.c
+
+$(HOST_PREFIX_1)intl.o: intl.c intl.h gansidecl.h Makefile
+	rm -f $(HOST_PREFIX)intl.c
+	sed -e 's/config[.]h/hconfig.h/' $(srcdir)/intl.c > $(HOST_PREFIX)intl.c
+	$(HOST_CC) -c $(HOST_CFLAGS) -DGENERATOR_FILE $(HOST_CPPFLAGS) \
+	  $(INCLUDES) -DLOCALEDIR=\"$(localedir)\" $(HOST_PREFIX)intl.c
+
+$(HOST_PREFIX_1)choose-temp.o: $(srcdir)/../libiberty/choose-temp.c
+	rm -f $(HOST_PREFIX)choose-temp.c
+	sed -e 's/config[.]h/hconfig.h/' $(srcdir)/../libiberty/choose-temp.c > $(HOST_PREFIX)choose-temp.c
+	$(HOST_CC) -c $(HOST_CFLAGS) $(HOST_CPPFLAGS) $(INCLUDES) $(HOST_PREFIX)choose-temp.c
+
+$(HOST_PREFIX_1)mkstemps.o: $(srcdir)/../libiberty/mkstemps.c
+	rm -f $(HOST_PREFIX)mkstemps.c
+	sed -e 's/config[.]h/hconfig.h/' $(srcdir)/../libiberty/mkstemps.c > $(HOST_PREFIX)mkstemps.c
+	$(HOST_CC) -c $(HOST_CFLAGS) -DHAVE_CONFIG_H $(HOST_CPPFLAGS) $(INCLUDES) $(HOST_PREFIX)mkstemps.c
+
+$(HOST_PREFIX_1)pexecute.o: $(srcdir)/../libiberty/pexecute.c
+	rm -f $(HOST_PREFIX)pexecute.c
+	sed -e 's/config[.]h/hconfig.h/' $(srcdir)/../libiberty/pexecute.c > $(HOST_PREFIX)pexecute.c
+	$(HOST_CC) -c $(HOST_CFLAGS) $(HOST_CPPFLAGS) $(INCLUDES) $(HOST_PREFIX)pexecute.c
+
+# With --with-driver-version: the driver and its specs file alone.
+all.driver: xgcc$(exeext) gcc-cross specs
+install-driver-only: installdirs specs install-driver
+	-rm -f $(libsubdir)/specs
+	$(INSTALL_DATA) specs $(libsubdir)/specs
+	-chmod a-x $(libsubdir)/specs
 
 # We do want to create an executable named `xgcc', so we can use it to
 # compile libgcc2.a.

@@ -10,6 +10,9 @@
 /* Define to emulate the text-mode file I/O of a Win32 host.  */
 #undef HOST_TEXT_IO
 
+/* Define if the C specs give cpp no -undef (--with-driver-version=2.95).  */
+#undef DRIVER_CPP_NO_UNDEF
+
 /* Define to 1 if NLS is requested.  */
 #undef ENABLE_NLS
 

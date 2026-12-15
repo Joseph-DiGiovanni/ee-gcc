@@ -1,0 +1,4 @@
+# With --with-driver-version=VERSION: the driver and its specs file
+# alone, for the compilers of GCC VERSION installed in the same prefix.
+ALL = all.driver
+INSTALL_TARGET = install-driver-only

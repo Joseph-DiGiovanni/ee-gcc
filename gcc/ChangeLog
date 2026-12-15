@@ -1,5 +1,25 @@
 2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* configure.in (--with-driver-version): New option.
+	(specs_version_flags, driver_overrides): New substitutions.
+	(DRIVER_CPP_NO_UNDEF): Define for 2.95.
+	(host_xmake_file): Add x-win32 with --enable-win32-compat.
+	* acconfig.h (DRIVER_CPP_NO_UNDEF): Add.
+	* config.in, configure: Regenerate.
+	* Makefile.in (SPECS_VERSION_FLAGS, SPECS_SED, SPECS_DRIVER)
+	(SPECS_DUMP, BUILD_XGCC_OBJS): New.
+	(specs): Use them.
+	(build-xgcc, all.driver, install-driver-only): New rules.
+	* build-make (SPECS_DRIVER, SPECS_DUMP): Use build-xgcc.
+	* driver-make: New file.
+	* config/x-win32: New file.
+	* config/mips/t-r5900 (SPECS): Remove.
+	* gcc.c (CPP_UNDEF_SPEC): New.
+	(default_compilers): Use it.  Remove the USE_CPPLIB spec for C.
+	* objc/lang-specs.h: Use CPP_UNDEF_SPEC.
+
+2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* toplev.c (flag_devstudio, flag_default_single_float): New.
 	(f_options): Add devstudio and default-single-float.
 	(report_file_and_line, vsorry): Use FILE_AND_LINE_FORMAT.
