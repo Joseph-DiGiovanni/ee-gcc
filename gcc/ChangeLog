@@ -1,5 +1,10 @@
 2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* config/mips/mips.c (mips_output_filename): Write #@stabs with
+	GNU as too.
+
+2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* textmode.c (text_fdopen): Buffer a stream that is not a
 	console in 4096 bytes.
 	(text_stderr_buffering, text_perror): New.

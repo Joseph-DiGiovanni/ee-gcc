@@ -5439,8 +5439,10 @@ mips_output_filename (stream, name)
       SET_FILE_NUMBER ();
       current_function_file = name;
       ASM_OUTPUT_FILENAME (stream, num_source_filenames, name);
-      /* This tells mips-tfile that stabs will follow.  */
-      if (!TARGET_GAS && write_symbols == DBX_DEBUG)
+      /* This tells mips-tfile that stabs will follow.  It is written
+	 for the GNU assembler too, for compatibility with GNU
+	 2.9-ee-991111b.  */
+      if (write_symbols == DBX_DEBUG)
 	fprintf (stream, "\t#@stabs\n");
     }
 
