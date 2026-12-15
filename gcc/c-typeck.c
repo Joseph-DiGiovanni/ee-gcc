@@ -5004,6 +5004,10 @@ static int constructor_simple;
 /* 1 if this constructor is erroneous so far.  */
 static int constructor_erroneous;
 
+/* Nonzero if the last field or element of the current constructor
+   has been given an initializer.  */
+static int constructor_last_filled;
+
 /* 1 if have called defer_addressed_constants.  */
 static int constructor_subconstants_deferred;
 
@@ -5078,6 +5082,7 @@ struct constructor_stack
   char incremental;
   char erroneous;
   char outer;
+  char last_filled;
 };
 
 struct constructor_stack *constructor_stack;
@@ -5245,6 +5250,7 @@ really_start_incremental_init (type)
   p->constant = constructor_constant;
   p->simple = constructor_simple;
   p->erroneous = constructor_erroneous;
+  p->last_filled = constructor_last_filled;
   p->pending_elts = constructor_pending_elts;
   p->depth = constructor_depth;
   p->replacement_value = 0;
@@ -5256,6 +5262,7 @@ really_start_incremental_init (type)
 
   constructor_constant = 1;
   constructor_simple = 1;
+  constructor_last_filled = 0;
   constructor_depth = SPELLING_DEPTH ();
   constructor_elements = 0;
   constructor_pending_elts = 0;
@@ -5381,6 +5388,7 @@ push_init_level (implicit)
   p->constant = constructor_constant;
   p->simple = constructor_simple;
   p->erroneous = constructor_erroneous;
+  p->last_filled = constructor_last_filled;
   p->pending_elts = constructor_pending_elts;
   p->depth = constructor_depth;
   p->replacement_value = 0;
@@ -5392,6 +5400,7 @@ push_init_level (implicit)
 
   constructor_constant = 1;
   constructor_simple = 1;
+  constructor_last_filled = 0;
   constructor_depth = SPELLING_DEPTH ();
   constructor_elements = 0;
   constructor_pending_elts = 0;
@@ -5554,6 +5563,18 @@ pop_init_level (implicit)
       warning_init ("missing initializer");
       RESTORE_SPELLING_DEPTH (constructor_depth);
     }
+
+  /* With -W, warn when the last field or element of a structure or an
+     array of static storage gets no initializer.  */
+  if (extra_warnings
+      && require_constant_value
+      && constructor_type
+      && ! constructor_last_filled
+      && ((TREE_CODE (constructor_type) == RECORD_TYPE
+	   && TYPE_FIELDS (constructor_type))
+	  || (TREE_CODE (constructor_type) == ARRAY_TYPE
+	      && constructor_max_index)))
+    warning_init ("insufficient elements in initializer");
 
   /* Now output all pending elements.  */
   output_pending_init_elements (1);
@@ -5727,6 +5748,7 @@ pop_init_level (implicit)
   constructor_constant = p->constant;
   constructor_simple = p->simple;
   constructor_erroneous = p->erroneous;
+  constructor_last_filled = p->last_filled;
   constructor_pending_elts = p->pending_elts;
   constructor_depth = p->depth;
   constructor_incremental = p->incremental;
@@ -6547,6 +6569,9 @@ process_init_element (value)
 	      continue;
 	    }
 
+	  if (TREE_CHAIN (constructor_fields) == 0)
+	    constructor_last_filled = 1;
+
 	  if (value)
 	    {
 	      push_member_name (constructor_fields);
@@ -6685,6 +6710,11 @@ process_init_element (value)
 	  do
 	    {
 	      tree tem;
+
+	      if (constructor_max_index
+		  && tree_int_cst_equal (constructor_index,
+					 constructor_max_index))
+		constructor_last_filled = 1;
 
 	      if (value)
 		{

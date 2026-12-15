@@ -1,5 +1,17 @@
 2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* c-typeck.c (constructor_last_filled): New variable.
+	(struct constructor_stack): New field last_filled.
+	(really_start_incremental_init, push_init_level, pop_init_level):
+	Save and restore it.
+	(process_init_element): Set it when initializing the last field
+	of a structure or the last element of an array.
+	(pop_init_level): With -W, warn about insufficient elements in
+	the initializer of a structure or array of static storage whose
+	last field or element gets no value.
+
+2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* config/mips/ee.h (HANDLE_PRAGMA_WEAK): Define.
 
 2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
