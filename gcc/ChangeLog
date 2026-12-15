@@ -1,5 +1,11 @@
 2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* fold-const.c (fold): When optimizing, look through conversions
+	that keep the mode for (1 << foo) in (1 << foo) & bar compared
+	with zero.
+
+2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* except.c (remove_handler): Match the handler's label number as
 	well as its label.
 

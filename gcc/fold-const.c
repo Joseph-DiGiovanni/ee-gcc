@@ -5887,27 +5887,36 @@ fold (expr)
       if (integer_zerop (arg1) && (code == EQ_EXPR || code == NE_EXPR)
 	  && TREE_CODE (arg0) == BIT_AND_EXPR)
 	{
-	  if (TREE_CODE (TREE_OPERAND (arg0, 0)) == LSHIFT_EXPR
-	      && integer_onep (TREE_OPERAND (TREE_OPERAND (arg0, 0), 0)))
+	  /* With FOLD_REGROUP_CHAINS and -fschedule-insns, look through
+	     conversions that do not change the mode: `(1 << i) & e'
+	     with E unsigned then shifts E in int.  */
+	  tree arg00 = TREE_OPERAND (arg0, 0);
+	  tree arg01 = TREE_OPERAND (arg0, 1);
+
+	  if (FOLD_REGROUP_CHAINS && optimize && flag_schedule_insns)
+	    {
+	      STRIP_NOPS (arg00);
+	      STRIP_NOPS (arg01);
+	    }
+	  if (TREE_CODE (arg00) == LSHIFT_EXPR
+	      && integer_onep (TREE_OPERAND (arg00, 0)))
 	    return
 	      fold (build (code, type,
 			   build (BIT_AND_EXPR, TREE_TYPE (arg0),
-				  build (RSHIFT_EXPR,
-					 TREE_TYPE (TREE_OPERAND (arg0, 0)),
+				  build (RSHIFT_EXPR, TREE_TYPE (arg00),
 					 TREE_OPERAND (arg0, 1),
-					 TREE_OPERAND (TREE_OPERAND (arg0, 0), 1)),
+					 TREE_OPERAND (arg00, 1)),
 				  convert (TREE_TYPE (arg0),
 					   integer_one_node)),
 			   arg1));
-	  else if (TREE_CODE (TREE_OPERAND (arg0, 1)) == LSHIFT_EXPR
-		   && integer_onep (TREE_OPERAND (TREE_OPERAND (arg0, 1), 0)))
+	  else if (TREE_CODE (arg01) == LSHIFT_EXPR
+		   && integer_onep (TREE_OPERAND (arg01, 0)))
 	    return
 	      fold (build (code, type,
 			   build (BIT_AND_EXPR, TREE_TYPE (arg0),
-				  build (RSHIFT_EXPR,
-					 TREE_TYPE (TREE_OPERAND (arg0, 1)),
+				  build (RSHIFT_EXPR, TREE_TYPE (arg01),
 					 TREE_OPERAND (arg0, 0),
-					 TREE_OPERAND (TREE_OPERAND (arg0, 1), 1)),
+					 TREE_OPERAND (arg01, 1)),
 				  convert (TREE_TYPE (arg0),
 					   integer_one_node)),
 			   arg1));
