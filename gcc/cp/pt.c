@@ -8218,11 +8218,14 @@ unify (tparms, targs, parm, arg, strict)
 	    return 1;
 
 	  /* Consider the case where ARG is `const volatile int' and
-	     PARM is `const T'.  Then, T should be `volatile int'.  */
-	  arg = 
-	    cp_build_qualified_type (arg,
-				     CP_TYPE_QUALS (arg) 
-				     & ~CP_TYPE_QUALS (parm));
+	     PARM is `const T'.  Then, T should be `volatile int'.  An
+	     array keeps its qualifiers: `const char[4]' and `const T'
+	     give `const char[4]'.  */
+	  if (TREE_CODE (arg) != ARRAY_TYPE)
+	    arg = 
+	      cp_build_qualified_type (arg,
+				       CP_TYPE_QUALS (arg) 
+				       & ~CP_TYPE_QUALS (parm));
 	}
 
       /* Simple cases: Value already set, does match or doesn't.  */

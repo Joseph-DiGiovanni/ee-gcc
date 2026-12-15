@@ -1,5 +1,10 @@
 2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* pt.c (unify): Do not remove the qualifiers of an array
+	argument.
+
+2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* rtti.c (build_x_typeid): Do not test the pointer of typeid (*p)
 	for null.
 	(throw_bad_typeid): Remove.
