@@ -1,5 +1,10 @@
 2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* cccp.c (main): -lang-c++ allows C9x macros with a variable
+	number of arguments.
+
+2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* config/mips/mips.h (struct mips_frame_info): Add wide_mask.
 	* config/mips/mips.c (mips_mark_wide_gpr, mips_wide_gpr_mask): New.
 	(OPT_STACK_P, GP_TOP_SLOT_SIZE): Define.
