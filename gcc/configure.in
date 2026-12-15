@@ -2545,9 +2545,10 @@ changequote([,])dnl
 	mips64r5900el-*-elf*)
 		tm_file="mips/r5900.h libgloss.h"
 		tmake_file="mips/t-ecoff mips/t-r5900"
-		# C and C++, unless --enable-languages says otherwise.
+		# C, C++ and Objective C, unless --enable-languages says
+		# otherwise.
 		if test x"${enable_languages+set}" != xset; then
-			enable_languages=c++
+			enable_languages=c++,objc
 		fi
 		# The EE toolchain's assembler is GNU as.
 		if test x$with_gnu_as != xno; then

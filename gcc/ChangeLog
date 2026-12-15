@@ -1,5 +1,48 @@
 2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* gcc.c (DIR_UP, IS_DIR_SEPARATOR, STANDARD_BINDIR_PREFIX)
+	(standard_bindir_prefix): New.
+	(split_directories, free_split_directories)
+	(make_relative_prefix): New, from the mainline (Tom Tromey,
+	1999-11-10).
+	(process_command): Make GCC_EXEC_PREFIX from argv[0] if it is
+	not set.
+	(main): Ask for bug reports at egcs-bugs@cygnus.com.
+	(default_compilers): No -Qn and no -std=.  Give cc1 -lang-c,
+	and -std=c89 for -ansi.
+	* Makefile.in (DRIVER_DEFINES): Make the startfile and tooldir
+	prefixes relative; define STANDARD_BINDIR_PREFIX.
+	(SPECS): New.
+	(all.cross, start.encap, rest.cross): Use it.
+	* c-lex.c (finish_parse): Count cpplib's errors.
+	* toplev.c (documented_lang_options): Add -MD, -MMD, -M and -MM,
+	and -pedantic if COMPAT_OPTION_TEXT.
+	* objc/lang-specs.h: Run cpp, then cc1obj on a .i file.  No .mi
+	and no -Qn.
+	* config/mips/mips.h (mips_explicit_type_size_string): Declare.
+	(TARGET_SWITCHES): Add -mlong32.
+	(TARGET_OPTIONS): Add -mexplicit-type-size.
+	(GAS_ASM_SPEC): Add -m5400, -m5900 and abi_gas_asm_spec.
+	(ABI_GAS_ASM_SPEC): New.
+	(CC1_SPEC): Pass -mexplicit-type-size for -mint64, -mlong64 and
+	-mlong32.
+	(EXTRA_SPECS): Add abi_gas_asm_spec.
+	* config/mips/mips.c (mips_explicit_type_size_string): New.
+	(override_options): Set MASK_LONG64 only without it.
+	* config/mips/abi64.h (LONG_MAX_SPEC): Follow -mabi=32 and
+	-mlong32.
+	* config/mips/r5900.h (TARGET_DEFAULT): No MASK_LONG64.
+	(COMPAT_OPTION_TEXT): Define.
+	(SUBTARGET_CPP_SPEC, SUBTARGET_CPP_SIZE_SPEC, ABI_GAS_ASM_SPEC):
+	Define.
+	* config/mips/t-r5900 (MULTILIB_OPTIONS, MULTILIB_DIRNAMES)
+	(MULTILIB_MATCHES): Define.
+	(SPECS): Define, empty.
+	* configure.in (mips64r5900el-*-elf*): Build Objective C too.
+	* configure: Regenerate.
+
+2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* fold-const.c (range_binop): Treat unbounded ends of ranges as
 	never equal if RANGE_ENDS_NEVER_EQUAL is defined.
 	* config/mips/r5900.h (RANGE_ENDS_NEVER_EQUAL): Define.

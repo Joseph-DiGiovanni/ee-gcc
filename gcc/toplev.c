@@ -1124,6 +1124,14 @@ documented_lang_options[] =
   { "-nostdinc++", "" },
   { "-trigraphs", "" },
   { "-undef", "" },
+  { "-MD", "Print dependencies to FILE.d" },
+  { "-MMD", "Print dependencies to FILE.d" },
+  { "-M", "Print dependencies to stdout" },
+  { "-MM", "Print dependencies to stdout" },
+#ifdef COMPAT_OPTION_TEXT
+  /* -pedantic goes to the integrated cpplib alone.  */
+  { "-pedantic", "" },
+#endif
   
 #define DEFINE_LANG_NAME(NAME) { NULL, NAME },
   

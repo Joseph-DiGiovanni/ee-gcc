@@ -1,7 +1,8 @@
 # Only the compilers are built and installed: the driver, cpp, cc1
 # and cc1plus.  The run-time
 # library, the headers and the documentation come with the ee
-# libraries; no collect2, protoize or gcov.
+# libraries; no collect2, protoize or gcov.  The driver knows Objective
+# C, but no cc1obj is built.
 LANGUAGES = c c++
 COMPILERS = cc1$(exeext) cc1plus$(exeext)
 LIBGCC1 =
@@ -12,3 +13,11 @@ INSTALL_HEADERS =
 USE_COLLECT2 =
 BUILD_INFO =
 INSTALL_INFO =
+# The driver uses its built-in specs: no specs file.
+SPECS =
+
+# The ee libraries come in two flavours only: the default (single
+# float, little endian, MIPS III) and soft float.
+MULTILIB_OPTIONS = msoft-float
+MULTILIB_DIRNAMES = soft-float
+MULTILIB_MATCHES =

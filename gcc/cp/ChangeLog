@@ -1,3 +1,8 @@
+2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
+	* lang-specs.h: No -Qn.
+	* lex.c (finish_parse): Count cpplib's errors.
+
 2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
 	* init.c (NEW_COOKIE_ALIGN_TYPE): New, default double_type_node.

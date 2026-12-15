@@ -39,7 +39,7 @@ Boston, MA 02111-1307, USA.  */
 #include "mips/elfl64.h"
 
 #undef TARGET_DEFAULT
-#define TARGET_DEFAULT (MASK_GAS | MASK_SPLIT_ADDR | MASK_LONG64	\
+#define TARGET_DEFAULT (MASK_GAS | MASK_SPLIT_ADDR		\
 			| MASK_FLOAT64 | MASK_64BIT | MASK_SINGLE_FLOAT	\
 			| MASK_MIPS5900)
 
@@ -50,6 +50,27 @@ Boston, MA 02111-1307, USA.  */
 #define CPP_PREDEFINES "-Dmips -DMIPSEL -DR5900 -D_mips -D_MIPSEL -D_R5900"
 
 #include "mips/abi64.h"
+
+/* Options, their messages and help text for compatibility with GNU
+   2.9-ee-991111b and 2.9-ee-991111-01: -fident and -fno-ident are C
+   options, -pedantic goes to the integrated cpplib alone, and some help
+   and messages keep their wording.  */
+#define COMPAT_OPTION_TEXT
+
+/* The driver's specs: the EABI and single float macros for the preprocessor, size_t and
+   ptrdiff_t of 32 bits, and the ABI for gas.  */
+#undef SUBTARGET_CPP_SPEC
+#define SUBTARGET_CPP_SPEC "\
+%{!mips1:%{!mips2:-U__mips -D__mips=3 -D__mips64}}\
+%{!mabi=32: %{!mabi=n32: %{!mabi=64: -D__mips_eabi}}}\
+%{!msoft-float: %{!mdouble-float : -D__mips_single_float}}"
+
+#undef SUBTARGET_CPP_SIZE_SPEC
+#define SUBTARGET_CPP_SIZE_SPEC \
+  "-D__SIZE_TYPE__=\\ unsigned\\ int -D__PTRDIFF_TYPE__=\\ int"
+
+#undef ABI_GAS_ASM_SPEC
+#define ABI_GAS_ASM_SPEC "%{mabi=*} %{!mabi=*:-mabi=eabi}"
 
 /* With the EABI, values in BLKmode wider than a word are returned in
    memory (structs of 12 or 16 bytes too), and other values wider than

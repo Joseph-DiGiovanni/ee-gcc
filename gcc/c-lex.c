@@ -220,7 +220,12 @@ void
 finish_parse ()
 {
 #if USE_CPPLIB
+  extern int errorcount;
+
   cpp_finish (&parse_in);
+  /* The preprocessor's errors (#error, a missing #include) make the
+     compilation fail too.  */
+  errorcount += parse_in.errors;
 #else
   fclose (finput);
 #endif
