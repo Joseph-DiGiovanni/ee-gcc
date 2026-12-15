@@ -1136,6 +1136,9 @@ documented_lang_options[] =
   { "-Wsoftware-extern-library",
     "Warn when the compiler has to insert an external software library call" },
   { "-Wno-software-extern-library", "" },
+  { "-Wmissing-enum-case",
+    "Warn when switch statements based on an enum has missing cases" },
+  { "-Wno-missing-enum-case", "" },
   { "-Wimport", "Warn about the use of the #import directive" },
   { "-Wno-import", "" },
   { "-Wlong-long","" },
@@ -1328,6 +1331,12 @@ int warn_promote_doubles;
 
 int warn_software_math_library;
 int warn_software_extern_library;
+
+/* Nonzero (the default) lets -Wswitch warn about the enumeration values
+   a switch on an enumeration does not handle and the case values that
+   are none of its values (-Wno-missing-enum-case turns both off).  */
+
+int warn_missing_enum_case = 1;
 
 /* Likewise for -W.  */
 

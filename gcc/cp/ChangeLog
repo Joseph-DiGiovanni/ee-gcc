@@ -1,5 +1,9 @@
 2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* decl2.c (lang_decode_option): Handle -W[no-]missing-enum-case.
+
+2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* decl2.c (flag_new_returns_null): New variable.
 	(lang_decode_option): Set it for -fnew-returns-null.
 	* cp-tree.h (flag_new_returns_null): Declare.

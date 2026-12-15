@@ -146,6 +146,10 @@ extern int warn_promote_doubles;
 extern int warn_software_math_library;
 extern int warn_software_extern_library;
 
+/* -Wmissing-enum-case (on by default; -Wswitch's warnings need it).  */
+
+extern int warn_missing_enum_case;
+
 /* Nonzero if generating code to do profiling.  */
 
 extern int profile_flag;

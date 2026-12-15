@@ -1,5 +1,14 @@
 2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* toplev.c (warn_missing_enum_case): New variable, 1 by default.
+	(documented_lang_options): Add -W[no-]missing-enum-case.
+	* flags.h (warn_missing_enum_case): Declare.
+	* stmt.c (check_for_full_enumeration_handling): Do nothing without
+	warn_missing_enum_case.
+	* c-decl.c (c_decode_option): Handle -W[no-]missing-enum-case.
+
+2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* toplev.c (documented_lang_options): Add -fnew-returns-null.
 
 2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>

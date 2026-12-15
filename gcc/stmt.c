@@ -4886,7 +4886,7 @@ check_for_full_enumeration_handling (type)
   /* The allocated size of cases_seen, in chars.  */
   long bytes_needed;
 
-  if (! warn_switch)
+  if (! warn_switch || ! warn_missing_enum_case)
     return;
 
   size = all_cases_count (type, &sparseness);

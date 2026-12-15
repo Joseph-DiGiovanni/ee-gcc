@@ -743,6 +743,8 @@ lang_decode_option (argc, argv)
 	warn_software_math_library = setting;
       else if (!strcmp (p, "software-extern-library"))
 	warn_software_extern_library = setting;
+      else if (!strcmp (p, "missing-enum-case"))
+	warn_missing_enum_case = setting;
       else if (!strcmp (p, "long-long"))
 	warn_long_long = setting;
       else if (!strcmp (p, "return-type"))
