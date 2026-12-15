@@ -237,6 +237,23 @@ int mips16_hard_float;
    avoid using up another bit in target_flags.  */
 const char *mips_entry_string;
 
+/* -malign-loops=, -malign-jumps=, -malign-functions= (log2 of the
+   alignment of loop labels, labels after a barrier and functions) and
+   -mmax-skip-loops=, -mmax-skip-jumps=, -mmax-skip-functions= (at most
+   that many bytes of padding, `.p2align LOG,,MAX'; 0 for no limit).  */
+const char *mips_align_loops_string;
+const char *mips_align_jumps_string;
+const char *mips_align_funcs_string;
+const char *mips_max_skip_loops_string;
+const char *mips_max_skip_jumps_string;
+const char *mips_max_skip_funcs_string;
+int mips_align_loops = 3;
+int mips_align_jumps = 2;
+int mips_align_funcs = 3;
+int mips_max_skip_loops;
+int mips_max_skip_jumps;
+int mips_max_skip_funcs;
+
 /* Whether we should entry and exit pseudo-ops in mips16 mode.  */
 int mips_entry;
 
@@ -4548,6 +4565,56 @@ override_options ()
 	warning ("-mentry is only meaningful with -mips-16");
       else
 	mips_entry = 1;
+    }
+
+  /* Check the code alignment options.  */
+  if (mips_align_loops_string)
+    {
+      mips_align_loops = atoi (mips_align_loops_string);
+      if (mips_align_loops < 2 || mips_align_loops > 15)
+	fatal ("-malign-loops=%d is not between 2 and 15", mips_align_loops);
+    }
+  if (mips_align_jumps_string)
+    {
+      mips_align_jumps = atoi (mips_align_jumps_string);
+      if (mips_align_jumps < 2 || mips_align_jumps > 15)
+#ifdef COMPAT_OPTION_TEXT
+	fatal ("-malign-jumps=%d is not between 2 and 2", mips_align_jumps);
+#else
+	fatal ("-malign-jumps=%d is not between 2 and 15", mips_align_jumps);
+#endif
+    }
+  if (mips_align_funcs_string)
+    {
+      mips_align_funcs = atoi (mips_align_funcs_string);
+      if (mips_align_funcs < 2 || mips_align_funcs > 15)
+	fatal ("-malign-functions=%d is not between 2 and 15",
+	       mips_align_funcs);
+    }
+  if (mips_max_skip_loops_string)
+    {
+      mips_max_skip_loops = atoi (mips_max_skip_loops_string);
+      if (mips_max_skip_loops < 0 || mips_max_skip_loops > 32767)
+	fatal ("-mmax-skip-loops=%d is not between 0 and 32767",
+	       mips_max_skip_loops);
+    }
+  if (mips_max_skip_jumps_string)
+    {
+      mips_max_skip_jumps = atoi (mips_max_skip_jumps_string);
+      if (mips_max_skip_jumps < 0 || mips_max_skip_jumps > 32767)
+	fatal ("-mmax-skip-jumps=%d is not between 0 and 32767",
+	       mips_max_skip_jumps);
+    }
+  if (mips_max_skip_funcs_string)
+    {
+      mips_max_skip_funcs = atoi (mips_max_skip_funcs_string);
+      if (mips_max_skip_funcs < 0 || mips_max_skip_funcs > 32767)
+#ifdef COMPAT_OPTION_TEXT
+	fatal ("-mmax-skip-functions=%d is not between 3 and 0",
+#else
+	fatal ("-mmax-skip-functions=%d is not between 0 and 32767",
+#endif
+	       mips_max_skip_funcs);
     }
 
   /* We copy TARGET_MIPS16 into the mips16 global variable, so that

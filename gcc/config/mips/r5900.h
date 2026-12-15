@@ -89,16 +89,23 @@ Boston, MA 02111-1307, USA.  */
 
 /* Functions and loops start on 8 bytes, labels after a barrier on 4, all
    with `.p2align' (`\t.p2align 3', a space after it), where data has
-   `\t.align\t3'.  */
+   `\t.align\t3'.  -malign-functions=, -malign-loops= and -malign-jumps=
+   change the three (log2), -mmax-skip-* add a padding limit (`\t.p2align
+   3,,2').  The alignment of a function is also its __alignof__.  */
 #undef FUNCTION_BOUNDARY
-#define FUNCTION_BOUNDARY 64
-#define LOOP_ALIGN(LABEL) 3
-#define LABEL_ALIGN_AFTER_BARRIER(LABEL) 2
+#define FUNCTION_BOUNDARY (BITS_PER_UNIT << mips_align_funcs)
+#define FUNCTION_ALIGN_MAX_SKIP mips_max_skip_funcs
+#define LOOP_ALIGN(LABEL) mips_align_loops
+#define LOOP_ALIGN_MAX_SKIP mips_max_skip_loops
+#define LABEL_ALIGN_AFTER_BARRIER(LABEL) mips_align_jumps
+#define LABEL_ALIGN_AFTER_BARRIER_MAX_SKIP mips_max_skip_jumps
 #define ASM_OUTPUT_MAX_SKIP_ALIGN(STREAM, LOG, MAX_SKIP)		\
-  fprintf (STREAM, "\t.p2align %d\n", (LOG))
-
-/* Functions are aligned with `.p2align' too.  */
-#define FUNCTION_ALIGN_MAX_SKIP 0
+  do {									\
+    if ((MAX_SKIP) > 0)							\
+      fprintf (STREAM, "\t.p2align %d,,%d\n", (LOG), (MAX_SKIP));	\
+    else								\
+      fprintf (STREAM, "\t.p2align %d\n", (LOG));			\
+  } while (0)
 
 /* Uninitialized statics go to .bss (.sbss within -G): a label, then the
    alignment and the size, between .section and .previous.  */

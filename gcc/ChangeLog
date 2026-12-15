@@ -1,5 +1,27 @@
 2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* config/mips/mips.c (mips_align_loops_string)
+	(mips_align_jumps_string, mips_align_funcs_string)
+	(mips_max_skip_loops_string, mips_max_skip_jumps_string)
+	(mips_max_skip_funcs_string, mips_align_loops, mips_align_jumps)
+	(mips_align_funcs, mips_max_skip_loops, mips_max_skip_jumps)
+	(mips_max_skip_funcs): New.
+	(override_options): Check them.  If COMPAT_OPTION_TEXT, keep
+	the wrong bounds in the messages for -malign-jumps= and
+	-mmax-skip-functions=, for compatibility with GNU
+	2.9-ee-991111b and 2.9-ee-991111-01.
+	* config/mips/mips.h: Declare them.
+	(TARGET_OPTIONS): Add -malign-* and -mmax-skip-*.
+	* config/mips/r5900.h (FUNCTION_BOUNDARY)
+	(FUNCTION_ALIGN_MAX_SKIP, LOOP_ALIGN, LABEL_ALIGN_AFTER_BARRIER)
+	(ASM_OUTPUT_MAX_SKIP_ALIGN): Use them.
+	(LOOP_ALIGN_MAX_SKIP, LABEL_ALIGN_AFTER_BARRIER_MAX_SKIP):
+	Define.
+	* invoke.texi: Document -malign-* and
+	-mmax-skip-*.
+
+2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* dbxout.c (dbxout_symbol_location): Give register 0 for a
 	variable-sized object whose address is in a pseudo register.
 

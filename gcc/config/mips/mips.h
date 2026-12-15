@@ -149,6 +149,14 @@ extern const char *mips_abi_string;	/* for -mabi={32,n32,64} */
 extern const char *mips_entry_string;	/* for -mentry */
 extern const char *mips_no_mips16_string;/* for -mno-mips16 */
 extern const char *mips_explicit_type_size_string;/* for -mexplicit-type-size */
+extern const char *mips_align_loops_string; /* for -malign-loops= */
+extern const char *mips_align_jumps_string; /* for -malign-jumps= */
+extern const char *mips_align_funcs_string; /* for -malign-functions= */
+extern const char *mips_max_skip_loops_string; /* for -mmax-skip-loops= */
+extern const char *mips_max_skip_jumps_string; /* for -mmax-skip-jumps= */
+extern const char *mips_max_skip_funcs_string; /* -mmax-skip-functions= */
+extern int mips_align_loops, mips_align_jumps, mips_align_funcs;
+extern int mips_max_skip_loops, mips_max_skip_jumps, mips_max_skip_funcs;
 extern int mips_split_addresses;	/* perform high/lo_sum support */
 extern int dslots_load_total;		/* total # load related delay slots */
 extern int dslots_load_filled;		/* # filled load delay slots */
@@ -593,6 +601,12 @@ extern void		mips_select_section ();
   { "cpu=",	&mips_cpu_string	},				\
   { "ips",	&mips_isa_string	},				\
   { "entry",	&mips_entry_string	},				\
+  { "align-loops=", &mips_align_loops_string },				\
+  { "align-jumps=", &mips_align_jumps_string },				\
+  { "align-functions=", &mips_align_funcs_string },			\
+  { "max-skip-loops=", &mips_max_skip_loops_string },			\
+  { "max-skip-jumps=", &mips_max_skip_jumps_string },			\
+  { "max-skip-functions=", &mips_max_skip_funcs_string },		\
   { "no-mips16", &mips_no_mips16_string	},                              \
   { "explicit-type-size", &mips_explicit_type_size_string }		\
 }

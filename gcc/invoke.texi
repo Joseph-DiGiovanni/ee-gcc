@@ -4828,6 +4828,19 @@ longs and 32-bit pointers.
 @itemx -mabi=eabi
 Generate code for the indicated ABI.
 
+@item -malign-loops=@var{num}
+@itemx -malign-jumps=@var{num}
+@itemx -malign-functions=@var{num}
+Align loops, the targets of jumps that nothing falls into, and functions
+to a 2 raised to @var{num} byte boundary, @var{num} from 2 to 15.
+The defaults are 3 for loops and functions and 2 for jumps.
+
+@item -mmax-skip-loops=@var{num}
+@itemx -mmax-skip-jumps=@var{num}
+@itemx -mmax-skip-functions=@var{num}
+Skip at most @var{num} bytes (0 to 32767) to align a loop, a jump target
+or a function as the @samp{-malign-} options ask.
+
 @item -mmips-as
 Generate code for the MIPS assembler, and invoke @file{mips-tfile} to
 add normal debug information.  This is the default for all
