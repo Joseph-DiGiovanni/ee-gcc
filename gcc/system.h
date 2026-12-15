@@ -459,7 +459,11 @@ extern void abort ();
 
 /* Approximate O_NONBLOCK.  */
 #ifndef O_NONBLOCK
-#define O_NONBLOCK O_NDELAY
+# ifdef O_NDELAY
+#  define O_NONBLOCK O_NDELAY
+# else
+#  define O_NONBLOCK 0
+# endif
 #endif
 
 /* Approximate O_NOCTTY.  */
@@ -476,6 +480,59 @@ extern void abort ();
    textmode.c.  */
 #if defined (HOST_TEXT_IO) && ! defined (TEXTMODE_C) && ! defined (GENERATOR_FILE)
 extern void text_format_g PARAMS ((char *, int, double));
+/* A name that ends in a slash or backslash does not exist.  */
+struct stat;
+extern int text_stat PARAMS ((const char *, struct stat *));
+#undef stat
+#define stat(NAME, BUF) text_stat (NAME, BUF)
+#ifdef _WIN32
+/* msvcrt.dll writes stderr through, unbuffered.  For compatibility with
+   GNU 2.9-ee-991111b the programs hold what they write to a stream that
+   is not a console in textmode.c's buffers of 4096 characters, written
+   out when they fill, at fflush and fclose and at exit, and perror
+   writes ahead of them.  The driver (gcc.c) buffers its stderr
+   itself.  */
+#include <stdarg.h>
+#ifndef TEXT_STDERR_DIRECT
+#undef printf
+#define printf text_printf
+#undef puts
+#define puts text_puts
+#undef putchar
+#define putchar(C) text_fputc (C, stdout)
+#undef fclose
+#define fclose text_fclose
+#undef freopen
+#define freopen text_freopen_flush
+#undef fprintf
+#define fprintf text_fprintf
+#undef vfprintf
+#define vfprintf text_vfprintf
+#undef fputs
+#define fputs text_fputs
+#undef fputc
+#define fputc text_fputc
+#undef putc
+#define putc text_fputc
+#undef fwrite
+#define fwrite text_fwrite
+#undef fflush
+#define fflush text_fflush
+#undef perror
+#define perror(S) text_perror (S)
+#endif
+extern int text_fprintf PARAMS ((FILE *, const char *, ...));
+extern int text_printf PARAMS ((const char *, ...));
+extern int text_vfprintf PARAMS ((FILE *, const char *, va_list));
+extern int text_fputs PARAMS ((const char *, FILE *));
+extern int text_puts PARAMS ((const char *));
+extern int text_fputc PARAMS ((int, FILE *));
+extern size_t text_fwrite PARAMS ((const void *, size_t, size_t, FILE *));
+extern int text_fflush PARAMS ((FILE *));
+extern int text_fclose PARAMS ((FILE *));
+extern FILE *text_freopen_flush PARAMS ((const char *, const char *, FILE *));
+extern void text_perror PARAMS ((const char *));
+#else /* ! _WIN32 */
 extern int text_open PARAMS ((const char *, int, ...));
 extern long text_read PARAMS ((int, void *, size_t));
 extern FILE *text_fopen PARAMS ((const char *, const char *));
@@ -492,6 +549,7 @@ extern FILE *text_freopen PARAMS ((const char *, const char *, FILE *));
 extern void text_perror PARAMS ((const char *));
 #undef perror
 #define perror(S) text_perror (S)
+#endif /* ! _WIN32 */
 #endif
 
 #endif /* __GCC_SYSTEM_H__ */

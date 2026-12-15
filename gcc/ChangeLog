@@ -1,5 +1,32 @@
 2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* configure.in: Use AC_EXEEXT.  Make --enable-win32-compat the
+	default on a Win32 host.
+	* configure: Regenerate.
+	* underscore.c: New file.
+	* Makefile.in (STAGESTUFF): Remove s-under, add build-xgcc.
+	(underscore.c, s-under): Remove.
+	(underscore.o): New rule.
+	* gcc.c (TEXT_STDERR_DIRECT, err_buffered, err_buf, err_len):
+	New.
+	(err_printf, err_vprintf, err_flush): New functions.
+	(execute, fatal, error, notice): Use them.
+	(do_spec_1): Give cpp the compiler's directory for %I on Win32.
+	(main): Buffer stderr on Win32 unless it is a console.
+	* prefix.c (update_path): Do not turn `/' into DIR_SEPARATOR.
+	* system.h (O_NONBLOCK): Make optional.
+	(stat): Use text_stat on Win32.
+	(printf, puts, putchar, fclose, freopen, fprintf, vfprintf)
+	(fputs, fputc, putc, fwrite, fflush, perror): Use the textmode.c
+	functions on Win32.
+	* textmode.c (text_stat, text_fprintf, text_printf)
+	(text_vfprintf, text_fputs, text_puts, text_fputc, text_fwrite)
+	(text_fflush, text_fclose, text_freopen_flush): New.
+	(text_obuf_write, text_obuf_flush_all, text_obuf_put): New.
+	(text_perror): Write through the buffers on Win32.
+
+2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* configure.in (--with-driver-version): New option.
 	(specs_version_flags, driver_overrides): New substitutions.
 	(DRIVER_CPP_NO_UNDEF): Define for 2.95.

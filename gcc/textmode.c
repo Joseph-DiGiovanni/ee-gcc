@@ -22,7 +22,9 @@ Boston, MA 02111-1307, USA.  */
    way a program built for Win32 does when it opens them in text mode:
    every LF written becomes CR LF, a CR LF read becomes LF, and a ^Z read
    ends the file.  system.h routes open, read, fopen and freopen here;
-   the standard streams are replaced before main runs.  */
+   the standard streams are replaced before main runs.  A program built
+   for Win32 (MinGW) gets the text mode from its C library; it uses
+   text_format_g, text_stat and the output buffers at the end.  */
 
 #define TEXTMODE_C
 #define _GNU_SOURCE
@@ -30,6 +32,8 @@ Boston, MA 02111-1307, USA.  */
 #include "system.h"
 
 #ifdef HOST_TEXT_IO
+
+#ifndef _WIN32
 
 static void text_stderr_buffering PARAMS ((FILE *));
 
@@ -348,6 +352,29 @@ text_stderr_buffering (f)
     setvbuf (f, NULL, _IONBF, 0);
 }
 
+#endif /* ! _WIN32 */
+
+/* stat with the rule of the Microsoft C library: a name that ends in a
+   slash or backslash, other than a root directory, does not exist
+   (ENOENT), so cpp drops the driver's `-I DIR\' (%I) from its include
+   path.  */
+
+int
+text_stat (name, buf)
+     const char *name;
+     struct stat *buf;
+{
+  size_t len = strlen (name);
+
+  if (len > 1 && (name[len - 1] == '/' || name[len - 1] == '\\')
+      && ! (len == 3 && name[1] == ':'))
+    {
+      errno = ENOENT;
+      return -1;
+    }
+  return stat (name, buf);
+}
+
 /* Format VALUE into BUF like `%.PRECg' of the Microsoft C library: at
    most 17 significant digits, an exponent of at least three digits
    (`1.0000000000000001e-005'), `1.#INF', `1.#QNAN' for infinities and
@@ -492,5 +519,275 @@ text_format_g (buf, prec, value)
       memset (e + 2, '0', 3 - n);
     }
 }
+
+#ifdef _WIN32
+
+/* The output buffers of a Win32 host (system.h): 4096 characters held
+   unless the stream is a console, written out when the buffer fills, at
+   fflush and fclose and at exit; perror writes ahead of them.  */
+
+struct text_obuf
+{
+  FILE *f;
+  int direct;		/* Nonzero for a console: not buffered.  */
+  size_t len;
+  char buf[4096];
+};
+
+int text_fputc PARAMS ((int, FILE *));
+
+#define MAX_TEXT_OBUF 64
+static struct text_obuf *text_obufs[MAX_TEXT_OBUF];
+static int text_obufs_hooked;
+
+static void
+text_obuf_write (b)
+     struct text_obuf *b;
+{
+  if (b->len)
+    fwrite (b->buf, 1, b->len, b->f);
+  b->len = 0;
+  fflush (b->f);
+}
+
+static void
+text_obuf_flush_all ()
+{
+  int i;
+
+  for (i = 0; i < MAX_TEXT_OBUF; i++)
+    if (text_obufs[i] != 0 && ! text_obufs[i]->direct)
+      text_obuf_write (text_obufs[i]);
+}
+
+/* The buffer of F, or 0 if F is written through.  */
+
+static struct text_obuf *
+text_obuf (f)
+     FILE *f;
+{
+  int i, free_slot = -1;
+  struct text_obuf *b;
+
+  if (f == NULL || f == stdin)
+    return 0;
+  for (i = 0; i < MAX_TEXT_OBUF; i++)
+    if (text_obufs[i] != 0 && text_obufs[i]->f == f)
+      return text_obufs[i]->direct ? 0 : text_obufs[i];
+    else if (text_obufs[i] == 0 && free_slot < 0)
+      free_slot = i;
+  if (free_slot < 0)
+    return 0;
+  b = (struct text_obuf *) malloc (sizeof *b);
+  if (b == 0)
+    return 0;
+  b->f = f;
+  b->direct = isatty (fileno (f));
+  b->len = 0;
+  text_obufs[free_slot] = b;
+  if (! text_obufs_hooked)
+    {
+      text_obufs_hooked = 1;
+      atexit (text_obuf_flush_all);
+    }
+  return b->direct ? 0 : b;
+}
+
+static void
+text_obuf_put (b, s, n)
+     struct text_obuf *b;
+     const char *s;
+     size_t n;
+{
+  size_t i;
+
+  for (i = 0; i < n; i++)
+    {
+      b->buf[b->len++] = s[i];
+      if (b->len == sizeof b->buf)
+	text_obuf_write (b);
+    }
+}
+
+int
+text_vfprintf (f, format, ap)
+     FILE *f;
+     const char *format;
+     va_list ap;
+{
+  struct text_obuf *b = text_obuf (f);
+  char small[1024];
+  char *s = small;
+  int n;
+  va_list aq;
+
+  if (b == 0)
+    return vfprintf (f, format, ap);
+  va_copy (aq, ap);
+  n = vsnprintf (small, sizeof small, format, aq);
+  va_end (aq);
+  if (n < 0)
+    return n;
+  if (n >= (int) sizeof small)
+    {
+      s = (char *) malloc (n + 1);
+      vsnprintf (s, n + 1, format, ap);
+    }
+  text_obuf_put (b, s, n);
+  if (s != small)
+    free (s);
+  return n;
+}
+
+int
+text_fprintf VPARAMS ((FILE *f, const char *format, ...))
+{
+#ifndef ANSI_PROTOTYPES
+  FILE *f;
+  const char *format;
+#endif
+  va_list ap;
+  int n;
+
+  VA_START (ap, format);
+#ifndef ANSI_PROTOTYPES
+  f = va_arg (ap, FILE *);
+  format = va_arg (ap, const char *);
+#endif
+  n = text_vfprintf (f, format, ap);
+  va_end (ap);
+  return n;
+}
+
+int
+text_printf VPARAMS ((const char *format, ...))
+{
+#ifndef ANSI_PROTOTYPES
+  const char *format;
+#endif
+  va_list ap;
+  int n;
+
+  VA_START (ap, format);
+#ifndef ANSI_PROTOTYPES
+  format = va_arg (ap, const char *);
+#endif
+  n = text_vfprintf (stdout, format, ap);
+  va_end (ap);
+  return n;
+}
+
+int
+text_fputs (s, f)
+     const char *s;
+     FILE *f;
+{
+  struct text_obuf *b = text_obuf (f);
+
+  if (b == 0)
+    return fputs (s, f);
+  text_obuf_put (b, s, strlen (s));
+  return 0;
+}
+
+int
+text_puts (s)
+     const char *s;
+{
+  text_fputs (s, stdout);
+  return text_fputc ('\n', stdout);
+}
+
+int
+text_fputc (c, f)
+     int c;
+     FILE *f;
+{
+  struct text_obuf *b = text_obuf (f);
+  char ch = c;
+
+  if (b == 0)
+    return fputc (c, f);
+  text_obuf_put (b, &ch, 1);
+  return (unsigned char) c;
+}
+
+size_t
+text_fwrite (p, size, n, f)
+     const void *p;
+     size_t size, n;
+     FILE *f;
+{
+  struct text_obuf *b = text_obuf (f);
+
+  if (b == 0)
+    return fwrite (p, size, n, f);
+  text_obuf_put (b, (const char *) p, size * n);
+  return n;
+}
+
+int
+text_fflush (f)
+     FILE *f;
+{
+  struct text_obuf *b;
+
+  if (f == NULL)
+    {
+      text_obuf_flush_all ();
+      return fflush (NULL);
+    }
+  b = text_obuf (f);
+  if (b == 0)
+    return fflush (f);
+  text_obuf_write (b);
+  return ferror (f) ? EOF : 0;
+}
+
+int
+text_fclose (f)
+     FILE *f;
+{
+  int i;
+
+  for (i = 0; i < MAX_TEXT_OBUF; i++)
+    if (text_obufs[i] != 0 && text_obufs[i]->f == f)
+      {
+	if (! text_obufs[i]->direct)
+	  text_obuf_write (text_obufs[i]);
+	free (text_obufs[i]);
+	text_obufs[i] = 0;
+	break;
+      }
+  return fclose (f);
+}
+
+/* freopen, after what is held for the stream is written out (cpp
+   --help, then the output file on stdout).  */
+
+FILE *
+text_freopen_flush (name, mode, f)
+     const char *name;
+     const char *mode;
+     FILE *f;
+{
+  text_fflush (f);
+  return freopen (name, mode, f);
+}
+
+/* perror writes straight to the standard error, ahead of the buffer.  */
+
+void
+text_perror (s)
+     const char *s;
+{
+  if (s && *s)
+    fprintf (stderr, "%s: %s\n", s, strerror (errno));
+  else
+    fprintf (stderr, "%s\n", strerror (errno));
+  fflush (stderr);
+}
+
+#endif /* _WIN32 */
 
 #endif /* HOST_TEXT_IO */

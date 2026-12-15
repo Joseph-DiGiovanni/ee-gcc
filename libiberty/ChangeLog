@@ -1,5 +1,10 @@
 2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* configure.in: Use AC_EXEEXT.
+	* configure: Regenerate.
+
+2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* obstack.c: Compile with GCC_OWN_OBSTACK on a GNU C library
 	host too.
 

@@ -93,7 +93,10 @@ AC_CONFIG_HEADER(config.h:config.in)
 
 dnl When we start using automake:
 dnl AM_MAINTAINER_MODE
-dnl AC_EXEEXT
+
+# The suffix of executables (.exe for a Win32 host), for the tests that
+# link programs.
+AC_EXEEXT
 
 dnl When we start using automake:
 dnl AM_PROG_INSTALL

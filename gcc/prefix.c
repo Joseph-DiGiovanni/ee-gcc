@@ -299,19 +299,6 @@ update_path (path, key)
       while (path[0] == '@' || path[0] == '$')
 	path = translate_name (path);
     }
-      
-#ifdef DIR_SEPARATOR
-  if (DIR_SEPARATOR != '/')
-    {
-      int i;
-      int len = strlen (path);
-
-      path = save_string (path, len);
-      for (i = 0; i < len; i++)
-	if (path[i] == '/')
-	  path[i] = DIR_SEPARATOR;
-    }
-#endif
 
   return path;
 }

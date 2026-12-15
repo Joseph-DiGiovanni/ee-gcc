@@ -286,7 +286,9 @@ dwarf2=no)
 # Determine the host, build, and target systems
 AC_CANONICAL_SYSTEM
 
-# Find the native compiler
+# Find the native compiler, and the suffix of the programs it makes
+# (.exe for a Win32 host).
+AC_EXEEXT
 AC_PROG_CC
 
 # If the native compiler is GCC, we can enable warnings even in stage1.  
@@ -3713,7 +3715,13 @@ AM_GNU_GETTEXT
 XGETTEXT="AWK='$AWK' \$(SHELL) \$(top_srcdir)/exgettext $XGETTEXT"
 
 # Win32 host behaviour: files in text mode (CR LF line ends on output,
-# CR LF read as LF on input), and the specs file (config/x-win32).
+# CR LF read as LF on input), and the specs file (config/x-win32).  The
+# default on a Win32 host.
+if test x$enable_win32_compat = x; then
+  case $host in
+    *-*-mingw32*) enable_win32_compat=yes ;;
+  esac
+fi
 if test x$enable_win32_compat = xyes; then
   AC_DEFINE(HOST_TEXT_IO)
   host_xmake_file="${host_xmake_file} x-win32"

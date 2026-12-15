@@ -31,6 +31,8 @@ CC recognizes how to compile each input file by suffixes in the file names.
 Once it knows which kind of compilation to perform, the procedure for
 compilation is specified by a string called a "spec".  */
 
+/* The driver buffers its stderr itself (err_printf).  */
+#define TEXT_STDERR_DIRECT
 #include "config.h"
 #include "system.h"
 #include <signal.h>
@@ -211,6 +213,11 @@ static void error		PVPROTO((const char *, ...))
   ATTRIBUTE_PRINTF_1;
 static void notice		PVPROTO((const char *, ...))
   ATTRIBUTE_PRINTF_1;
+static void err_printf		PVPROTO((const char *, ...))
+  ATTRIBUTE_PRINTF_1;
+static void err_vprintf		PROTO((const char *, va_list));
+static void err_flush		PROTO((void));
+static int err_buffered;
 static void display_help 	PROTO((void));
 static void add_preprocessor_option	PROTO ((const char *, int));
 static void add_assembler_option	PROTO ((const char *, int));
@@ -2441,7 +2448,7 @@ execute ()
   for (n_commands = 1, i = 0; i < argbuf_index; i++)
     if (strcmp (argbuf[i], "|") == 0)
       {				/* each command.  */
-#if defined (__MSDOS__) || defined (OS2) || defined (VMS)
+#if defined (__MSDOS__) || defined (OS2) || defined (VMS) || defined (_WIN32)
         fatal ("-pipe not supported");
 #endif
 	argbuf[i] = 0;	/* termination of command args.  */
@@ -2461,7 +2468,7 @@ execute ()
     {
       /* For help listings, put a blank line between sub-processes.  */
       if (print_help_list)
-	fputc ('\n', stderr);
+	err_printf ("\n");
       
       /* Print each piped command as a separate line.  */
       for (i = 0; i < n_commands ; i++)
@@ -2469,17 +2476,17 @@ execute ()
 	  char **j;
 
 	  for (j = commands[i].argv; *j; j++)
-	    fprintf (stderr, " %s", *j);
+	    err_printf (" %s", *j);
 
 	  /* Print a pipe symbol after all but the last command.  */
 	  if (i + 1 != n_commands)
-	    fprintf (stderr, " |");
-	  fprintf (stderr, "\n");
+	    err_printf (" |");
+	  err_printf ("\n");
 	}
-      fflush (stderr);
+      err_flush ();
 #ifdef DEBUG
       notice ("\nGo ahead? (y or n) ");
-      fflush (stderr);
+      err_flush ();
       i = getchar ();
       if (i != '\n')
 	while (getchar () != '\n')
@@ -3947,7 +3954,13 @@ do_spec_1 (spec, inswitch, soft_matched_part)
 
 	      if (gcc_exec_prefix)
 		{
+#ifdef _WIN32
+		  /* The Win32 drivers give the compiler's own directory
+		     (`PREFIXee\VERSION\') to cpp as an include directory.  */
+		  do_spec_1 ("-I", 1, NULL_PTR);
+#else
 		  do_spec_1 ("-iprefix", 1, NULL_PTR);
+#endif
 		  /* Make this a separate argument.  */
 		  do_spec_1 (" ", 0, NULL_PTR);
 		  do_spec_1 (gcc_exec_prefix, 1, NULL_PTR);
@@ -4878,6 +4891,17 @@ main (argc, argv)
      (`2.9-ee-991111b/r4').  */
   version_string = concat (version_string, version_build, NULL_PTR);
 
+#ifdef _WIN32
+  /* The Win32 drivers' stderr is buffered unless it is a console: their
+     messages come out when they flush it before running a program (-v)
+     or exit, after those of the programs they ran.  */
+  if (! isatty (fileno (stderr)))
+    {
+      err_buffered = 1;
+      atexit (err_flush);
+    }
+#endif
+
 #ifdef HAVE_LC_MESSAGES
   setlocale (LC_MESSAGES, "");
 #endif
@@ -5567,10 +5591,10 @@ fatal VPROTO((const char *msgid, ...))
   msgid = va_arg (ap, const char *);
 #endif
 
-  fprintf (stderr, "%s: ", programname);
-  vfprintf (stderr, _(msgid), ap);
+  err_printf ("%s: ", programname);
+  err_vprintf (_(msgid), ap);
   va_end (ap);
-  fprintf (stderr, "\n");
+  err_printf ("\n");
   delete_temp_files ();
   exit (1);
 }
@@ -5589,11 +5613,11 @@ error VPROTO((const char *msgid, ...))
   msgid = va_arg (ap, const char *);
 #endif
 
-  fprintf (stderr, "%s: ", programname);
-  vfprintf (stderr, _(msgid), ap);
+  err_printf ("%s: ", programname);
+  err_vprintf (_(msgid), ap);
   va_end (ap);
 
-  fprintf (stderr, "\n");
+  err_printf ("\n");
 }
 
 static void
@@ -5610,11 +5634,82 @@ notice VPROTO((const char *msgid, ...))
   msgid = va_arg (ap, const char *);
 #endif
 
-  vfprintf (stderr, _(msgid), ap);
+  err_vprintf (_(msgid), ap);
   va_end (ap);
 }
 
-
+/* The driver's messages go through these.  If ERR_BUFFERED, they are
+   kept in a buffer of 4096 bytes written out when it is full, at
+   err_flush and at exit, when stderr is not a console, for
+   compatibility with GNU 2.9-ee-991111b.  */
+
+static char err_buf[4096];
+static int err_len;
+
+static void
+err_vprintf (format, ap)
+     const char *format;
+     va_list ap;
+{
+  char small[512];
+  char *s = small;
+  int n, i;
+  va_list aq;
+
+  if (! err_buffered)
+    {
+      vfprintf (stderr, format, ap);
+      return;
+    }
+  va_copy (aq, ap);
+  n = vsnprintf (small, sizeof small, format, aq);
+  va_end (aq);
+  if (n >= (int) sizeof small)
+    {
+      s = xmalloc (n + 1);
+      vsnprintf (s, n + 1, format, ap);
+    }
+  for (i = 0; i < n; i++)
+    {
+      err_buf[err_len++] = s[i];
+      if (err_len == sizeof err_buf)
+	{
+	  fwrite (err_buf, 1, err_len, stderr);
+	  err_len = 0;
+	}
+    }
+  if (s != small)
+    free (s);
+}
+
+static void
+err_printf VPROTO((const char *format, ...))
+{
+#ifndef ANSI_PROTOTYPES
+  const char *format;
+#endif
+  va_list ap;
+
+  VA_START (ap, format);
+
+#ifndef ANSI_PROTOTYPES
+  format = va_arg (ap, const char *);
+#endif
+
+  err_vprintf (format, ap);
+  va_end (ap);
+}
+
+static void
+err_flush ()
+{
+  if (err_len)
+    fwrite (err_buf, 1, err_len, stderr);
+  err_len = 0;
+  fflush (stderr);
+}
+
+
 static void
 validate_all_switches ()
 {
