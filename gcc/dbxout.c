@@ -226,6 +226,12 @@ enum typestatus {TYPE_UNSEEN, TYPE_XREF, TYPE_DEFINED};
 struct typeinfo
 {
   enum typestatus status;
+  int opt_stab;			/* 1 + the opt_links entry of the last
+				   type stab defining the type, or 0 */
+  int opt_named;		/* 1 + the last type stab naming the type
+				   without defining it, or 0 */
+  int opt_used;			/* nonzero if a stab that is not a type
+				   stab refers to the type */
 #ifdef DBX_USE_BINCL
   int file_number;
   int type_number;
@@ -238,6 +244,40 @@ struct typeinfo
    That is its index in this vector.  */
 
 struct typeinfo *typevec;
+
+/* With -fopt-stabs, the stab of a TYPE_DECL is output commented out,
+   `#.stabs'.  At the end of the file its `#' is turned into a blank if
+   a stab that is not such a type stab, or a type stab needed, refers to
+   a type it defines, or to the type it names if it is the last stab
+   naming that type without defining it.  The stabs of `int' and `char'
+   are turned as soon as they are output.  */
+
+struct opt_stab
+{
+  long pos;			/* where its `#' is, -1 once turned */
+  int needed;
+  int named;			/* nonzero once it has its type */
+  int ndeps, adeps;
+  int *deps;			/* the types it refers to */
+};
+
+static struct opt_stab *opt_stabs;
+static int n_opt_stabs, opt_stabs_alloc;
+
+/* The type stabs defining each type, in lists from typevec.  */
+
+struct opt_link
+{
+  int stab;
+  int next;			/* 1 + the next entry, or 0 */
+};
+
+static struct opt_link *opt_links;
+static int n_opt_links, opt_links_alloc;
+
+/* The type stab being output, -1 if none.  */
+
+static int current_opt_stab = -1;
 
 /* Number of elements of space allocated in `typevec'.  */
 
@@ -313,8 +353,10 @@ static int current_sym_nchars;
 #endif
 
 #if DBX_CONTIN_LENGTH > 0
+/* With -fopt-stabs no stab is continued: a `#' comments out one line.  */
 #define CONTIN  \
-  do {if (current_sym_nchars > DBX_CONTIN_LENGTH) dbxout_continue ();} while (0)
+  do {if (current_sym_nchars > DBX_CONTIN_LENGTH && ! flag_opt_stabs)	\
+	dbxout_continue ();} while (0)
 #else
 #define CONTIN
 #endif
@@ -328,6 +370,16 @@ static void dbxout_function_end		PROTO((void));
 #endif
 static void dbxout_typedefs		PROTO((tree));
 static void dbxout_type_index		PROTO((tree));
+static void dbxout_new_type_number	PROTO((tree));
+static void opt_stab_begin		PROTO((tree));
+static void opt_stab_type		PROTO((tree, int));
+static void opt_stab_add		PROTO((int));
+static void opt_stab_dep		PROTO((int));
+static void opt_stab_xref		PROTO((tree));
+static void opt_stab_need		PROTO((int));
+static void opt_stab_need_type	PROTO((int));
+static void opt_stab_turn		PROTO((int));
+static void opt_stabs_finish		PROTO((void));
 #if DBX_CONTIN_LENGTH > 0
 static void dbxout_continue		PROTO((void));
 #endif
@@ -588,6 +640,7 @@ dbxout_finish (file, filename)
 #ifdef DBX_OUTPUT_MAIN_SOURCE_FILE_END
   DBX_OUTPUT_MAIN_SOURCE_FILE_END (file, filename);
 #endif /* DBX_OUTPUT_MAIN_SOURCE_FILE_END */
+  opt_stabs_finish ();
 }
 
 /* Output the index of a type.  */
@@ -604,6 +657,223 @@ dbxout_type_index (type)
   fprintf (asmfile, "(%d,%d)", t->file_number, t->type_number);
   CHARS (7);
 #endif
+}
+
+/* Give TYPE the next type number.  */
+
+static void
+dbxout_new_type_number (type)
+     tree type;
+{
+  TYPE_SYMTAB_ADDRESS (type) = next_type_number++;
+
+  /* Make sure type vector is long enough to record about this type.  */
+
+  if (next_type_number == typevec_len)
+    {
+      typevec
+	= (struct typeinfo *) xrealloc (typevec,
+					typevec_len * 2 * sizeof typevec[0]);
+      bzero ((char *) (typevec + typevec_len),
+	     typevec_len * sizeof typevec[0]);
+      typevec_len *= 2;
+    }
+
+#ifdef DBX_USE_BINCL
+  typevec[TYPE_SYMTAB_ADDRESS (type)].file_number
+    = current_file->file_number;
+  typevec[TYPE_SYMTAB_ADDRESS (type)].type_number
+    = current_file->next_type_number++;
+#endif
+}
+
+/* Start the stab of a TYPE_DECL of type TYPE with a blank, or with
+   -fopt-stabs a `#' that opt_stab_turn may turn into one; TYPE then
+   gets its type number now if it has none.  */
+
+static void
+opt_stab_begin (type)
+     tree type;
+{
+  struct opt_stab *o;
+
+  if (! flag_opt_stabs)
+    {
+      putc (' ', asmfile);
+      return;
+    }
+  if (n_opt_stabs == opt_stabs_alloc)
+    {
+      opt_stabs_alloc = opt_stabs_alloc ? 2 * opt_stabs_alloc : 64;
+      opt_stabs = (struct opt_stab *) (opt_stabs
+				       ? xrealloc (opt_stabs, opt_stabs_alloc
+						   * sizeof *opt_stabs)
+				       : xmalloc (opt_stabs_alloc
+						  * sizeof *opt_stabs));
+    }
+  o = &opt_stabs[n_opt_stabs];
+  o->pos = ftell (asmfile);
+  o->needed = o->named = o->ndeps = o->adeps = 0;
+  o->deps = 0;
+  current_opt_stab = n_opt_stabs++;
+  putc ('#', asmfile);
+  if (TYPE_SYMTAB_ADDRESS (type) == 0)
+    dbxout_new_type_number (type);
+}
+
+/* Make the type stab being output one of those defining type number
+   INDEX.  */
+
+static void
+opt_stab_add (index)
+     int index;
+{
+  struct typeinfo *t = &typevec[index];
+
+  if (t->opt_stab && opt_links[t->opt_stab - 1].stab == current_opt_stab)
+    return;
+  if (n_opt_links == opt_links_alloc)
+    {
+      opt_links_alloc = opt_links_alloc ? 2 * opt_links_alloc : 64;
+      opt_links = (struct opt_link *) (opt_links
+				       ? xrealloc (opt_links, opt_links_alloc
+						   * sizeof *opt_links)
+				       : xmalloc (opt_links_alloc
+						  * sizeof *opt_links));
+    }
+  opt_links[n_opt_links].stab = current_opt_stab;
+  opt_links[n_opt_links].next = t->opt_stab;
+  t->opt_stab = ++n_opt_links;
+}
+
+/* With -fopt-stabs, note that the stab being output defines TYPE if
+   DEFINING, else that it refers to TYPE.  The first type a type stab
+   refers to or defines is the one it names.  */
+
+static void
+opt_stab_type (type, defining)
+     tree type;
+     int defining;
+{
+  int index = TYPE_SYMTAB_ADDRESS (type);
+  struct opt_stab *o;
+
+  if (! flag_opt_stabs)
+    return;
+  if (current_opt_stab < 0)
+    {
+      typevec[index].opt_used = 1;
+      return;
+    }
+  o = &opt_stabs[current_opt_stab];
+  if (defining || ! o->named)
+    {
+      o->named = 1;
+      if (defining)
+	opt_stab_add (index);
+      else
+	typevec[index].opt_named = current_opt_stab + 1;
+      if (type == integer_type_node || type == char_type_node)
+	{
+	  typevec[index].opt_used = 1;
+	  opt_stab_turn (current_opt_stab);
+	}
+      return;
+    }
+  opt_stab_dep (index);
+}
+
+/* Note that the type stab being output refers to type number INDEX.  */
+
+static void
+opt_stab_dep (index)
+     int index;
+{
+  struct opt_stab *o = &opt_stabs[current_opt_stab];
+
+  if (o->ndeps == o->adeps)
+    {
+      o->adeps = o->adeps ? 2 * o->adeps : 4;
+      o->deps = (int *) (o->deps
+			 ? xrealloc (o->deps, o->adeps * sizeof *o->deps)
+			 : xmalloc (o->adeps * sizeof *o->deps));
+    }
+  o->deps[o->ndeps++] = index;
+}
+
+/* With -fopt-stabs, note that TYPE, which opt_stab_type was told the
+   stab being output defines, is only a cross reference there: the stab
+   also refers to the type's full definition.  */
+
+static void
+opt_stab_xref (type)
+     tree type;
+{
+  if (flag_opt_stabs && current_opt_stab >= 0)
+    opt_stab_dep (TYPE_SYMTAB_ADDRESS (type));
+}
+
+/* Note that type stab I is needed, and the types it refers to.  */
+
+static void
+opt_stab_need (i)
+     int i;
+{
+  struct opt_stab *o = &opt_stabs[i];
+  int j;
+
+  if (o->needed)
+    return;
+  o->needed = 1;
+  for (j = 0; j < o->ndeps; j++)
+    opt_stab_need_type (o->deps[j]);
+}
+
+/* Note that the type stabs of type number INDEX are needed.  */
+
+static void
+opt_stab_need_type (index)
+     int index;
+{
+  int l;
+
+  for (l = typevec[index].opt_stab; l; l = opt_links[l - 1].next)
+    opt_stab_need (opt_links[l - 1].stab);
+  if (typevec[index].opt_named)
+    opt_stab_need (typevec[index].opt_named - 1);
+}
+
+/* Turn the `#' of type stab I into a blank.  */
+
+static void
+opt_stab_turn (i)
+     int i;
+{
+  struct opt_stab *o = &opt_stabs[i];
+
+  if (o->pos >= 0 && fseek (asmfile, o->pos, SEEK_SET) == 0)
+    {
+      putc (' ', asmfile);
+      fseek (asmfile, 0L, SEEK_END);
+    }
+  o->pos = -1;
+}
+
+/* Turn the `#' of each type stab needed into a blank.  */
+
+static void
+opt_stabs_finish ()
+{
+  int i;
+
+  if (! flag_opt_stabs)
+    return;
+  for (i = 0; i < next_type_number; i++)
+    if (typevec[i].opt_used)
+      opt_stab_need_type (i);
+  for (i = 0; i < n_opt_stabs; i++)
+    if (opt_stabs[i].needed)
+      opt_stab_turn (i);
 }
 
 #if DBX_CONTIN_LENGTH > 0
@@ -1036,30 +1306,9 @@ dbxout_type (type, full, show_arg_types)
 	full = 0;
     }
 
+  /* Type has no dbx number assigned.  Assign next available number.  */
   if (TYPE_SYMTAB_ADDRESS (type) == 0)
-    {
-      /* Type has no dbx number assigned.  Assign next available number.  */
-      TYPE_SYMTAB_ADDRESS (type) = next_type_number++;
-
-      /* Make sure type vector is long enough to record about this type.  */
-
-      if (next_type_number == typevec_len)
-	{
-	  typevec
-	    = (struct typeinfo *) xrealloc (typevec,
-					    typevec_len * 2 * sizeof typevec[0]);
-	  bzero ((char *) (typevec + typevec_len),
-		 typevec_len * sizeof typevec[0]);
-	  typevec_len *= 2;
-	}
-
-#ifdef DBX_USE_BINCL
-      typevec[TYPE_SYMTAB_ADDRESS (type)].file_number
-	= current_file->file_number;
-      typevec[TYPE_SYMTAB_ADDRESS (type)].type_number
-	= current_file->next_type_number++;
-#endif
-    }
+    dbxout_new_type_number (type);
 
   /* Output the number of this type, to refer to it.  */
   dbxout_type_index (type);
@@ -1084,11 +1333,17 @@ dbxout_type (type, full, show_arg_types)
       if (! full || TYPE_SIZE (type) == 0
 	  /* No way in DBX fmt to describe a variable size.  */
 	  || TREE_CODE (TYPE_SIZE (type)) != INTEGER_CST)
-	return;
+	{
+	  opt_stab_type (type, 0);
+	  return;
+	}
       break;
     case TYPE_DEFINED:
+      opt_stab_type (type, 0);
       return;
     }
+
+  opt_stab_type (type, 1);
 
 #ifdef DBX_NO_XREFS
   /* For systems where dbx output does not allow the `=xsNAME:' syntax,
@@ -1366,6 +1621,7 @@ dbxout_type (type, full, show_arg_types)
 	      fprintf (asmfile, "$$%d", anonymous_type_number++);
 	    fprintf (asmfile, ":");
 	    typevec[TYPE_SYMTAB_ADDRESS (type)].status = TYPE_XREF;
+	    opt_stab_xref (type);
 	    break;
 	  }
 
@@ -1469,6 +1725,7 @@ dbxout_type (type, full, show_arg_types)
 	  CHARS (3);
 	  dbxout_type_name (type);
 	  typevec[TYPE_SYMTAB_ADDRESS (type)].status = TYPE_XREF;
+	  opt_stab_xref (type);
 	  fprintf (asmfile, ":");
 	  return;
 	}
@@ -1797,14 +2054,16 @@ dbxout_symbol (decl, local)
 		current_sym_addr = 0;
 		current_sym_nchars = 2 + IDENTIFIER_LENGTH (name);
 
-		fprintf (asmfile, " %s \"%s:T", ASM_STABS_OP,
+		opt_stab_begin (type);
+		fprintf (asmfile, "%s \"%s:T", ASM_STABS_OP,
 			 IDENTIFIER_POINTER (name));
 		dbxout_type (type, 1, 0);
 		dbxout_finish_symbol (NULL_TREE);
 	      }
 
 	    /* Output typedef name.  */
-	    fprintf (asmfile, " %s \"%s:", ASM_STABS_OP,
+	    opt_stab_begin (type);
+	    fprintf (asmfile, "%s \"%s:", ASM_STABS_OP,
 		     IDENTIFIER_POINTER (DECL_NAME (decl)));
 
 	    /* Short cut way to output a tag also.  */
@@ -1858,7 +2117,8 @@ dbxout_symbol (decl, local)
 	    current_sym_addr = 0;
 	    current_sym_nchars = 2 + IDENTIFIER_LENGTH (name);
 
-	    fprintf (asmfile, " %s \"%s:T", ASM_STABS_OP,
+	    opt_stab_begin (type);
+	    fprintf (asmfile, "%s \"%s:T", ASM_STABS_OP,
 		     IDENTIFIER_POINTER (name));
 	    dbxout_type (type, 1, 0);
 	    dbxout_finish_symbol (NULL_TREE);
@@ -1877,7 +2137,8 @@ dbxout_symbol (decl, local)
 
 	    /* Some debuggers fail when given NULL names, so give this a
 	       harmless name of ` '.  */
-	    fprintf (asmfile, " %s \" :T", ASM_STABS_OP);
+	    opt_stab_begin (type);
+	    fprintf (asmfile, "%s \" :T", ASM_STABS_OP);
 	    dbxout_type (type, 1, 0);
 	    dbxout_finish_symbol (NULL_TREE);
 	  }
@@ -2219,6 +2480,7 @@ dbxout_finish_symbol (sym)
     fprintf (asmfile, "%d", current_sym_value);
   putc ('\n', asmfile);
 #endif
+  current_opt_stab = -1;
 }
 
 /* Output definitions of all the decls in a chain.  */

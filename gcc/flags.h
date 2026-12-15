@@ -305,6 +305,10 @@ extern int flag_default_single_float;
 
 extern int flag_rel_stabs;
 
+/* -fopt-stabs.  */
+
+extern int flag_opt_stabs;
+
 /* -fdevstudio.  */
 
 extern int flag_devstudio;

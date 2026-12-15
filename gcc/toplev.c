@@ -598,6 +598,11 @@ int flag_default_single_float;
 
 int flag_rel_stabs;
 
+/* Nonzero means the stabs of the types no other stab needs are
+   commented out (-fopt-stabs).  */
+
+int flag_opt_stabs;
+
 /* Nonzero means messages are written as Microsoft Developer Studio
    reads them: `FILE(LINE) : ' (-fdevstudio).  */
 
@@ -944,6 +949,8 @@ lang_independent_options f_options[] =
    "Any integer will default to type float rather than double" },
   {"byte-bool", &flag_byte_bool, 1,
    "byte sized bool type" },
+  {"opt-stabs", &flag_opt_stabs, 1,
+   "optimise stabs debug info" },
   {"rel-stabs", &flag_rel_stabs, 1,
    "release mode (i.e. no source) stabs debug info" },
   {"branch-count-reg",&flag_branch_on_count_reg, 1,
