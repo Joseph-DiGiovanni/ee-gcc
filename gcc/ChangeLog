@@ -1,5 +1,9 @@
 2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* cccp.c (do_pragma): Do not warn that #pragma once is obsolete.
+
+2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* cccp.c (main): -lang-c++ allows C9x macros with a variable
 	number of arguments.
 
