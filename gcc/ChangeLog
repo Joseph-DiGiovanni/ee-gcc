@@ -1,5 +1,11 @@
 2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* cppexp.c (parse_charconst): Merge the characters in an int and
+	do not sign-extend them.  Give a wide constant one character,
+	the low byte of its value.
+
+2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* c-typeck.c (init_component_length, init_component): New.
 	(error_init, pedwarn_init, warning_init): Take a format and the
 	text naming the component.  All callers changed.

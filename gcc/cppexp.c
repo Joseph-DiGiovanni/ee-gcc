@@ -253,9 +253,12 @@ parse_charconst (pfile, start, end)
      U_CHAR *end;
 {
   struct operation op;
-  HOST_WIDE_INT result = 0;
+  /* The characters are merged in an int and never sign-extended:
+     '\377' is 255, '\377\377\377\377' is -1,
+     '\1\2\3\4\5' is 0x02030405.  */
+  unsigned int result = 0;
   int num_chars = 0;
-  int num_bits;
+  int wide = 0;
   unsigned int width = MAX_CHAR_TYPE_SIZE, mask = MAX_CHAR_TYPE_MASK;
   int max_chars;
   U_CHAR *ptr = start;
@@ -268,12 +271,18 @@ parse_charconst (pfile, start, end)
   int c;
 #endif
 
+  /* A wide character constant has one character (MB_CUR_MAX of the C
+     locale), converted by mbtowc from the char it was stored in:
+     L'\777' is 255, L'\400' and L'\x1234' are 0 and 0x34.  */
   if (*ptr == 'L')
     {
       ++ptr;
+      wide = 1;
       width = MAX_WCHAR_TYPE_SIZE, mask = MAX_WCHAR_TYPE_MASK;
+      max_chars = 1;
     }
-  max_chars = MAX_LONG_TYPE_SIZE / width;
+  else
+    max_chars = MAX_LONG_TYPE_SIZE / width;
 
   ++ptr;  /* skip initial quote */
 
@@ -303,7 +312,9 @@ parse_charconst (pfile, start, end)
       /* Merge character into result; ignore excess chars.  */
       if (++num_chars <= max_chars)
 	{
-	  if (width < HOST_BITS_PER_INT)
+	  if (wide)
+	    result = (unsigned char) c;
+	  else if (width < HOST_BITS_PER_INT)
 	    result = (result << width) | (c & ((1 << width) - 1));
 	  else
 	    result = c;
@@ -330,17 +341,7 @@ parse_charconst (pfile, start, end)
   else if (num_chars != 1 && ! CPP_TRADITIONAL (pfile))
     cpp_warning (pfile, "multi-character character constant");
 
-  /* If char type is signed, sign-extend the constant.  */
-  num_bits = num_chars * width;
-      
-  if (cpp_lookup (pfile, (U_CHAR *)"__CHAR_UNSIGNED__",
-		  sizeof ("__CHAR_UNSIGNED__")-1, -1)
-      || ((result >> (num_bits - 1)) & 1) == 0)
-    op.value = result & ((unsigned HOST_WIDEST_INT) ~0
-			 >> (HOST_BITS_PER_WIDEST_INT - num_bits));
-  else
-    op.value = result | ~((unsigned HOST_WIDEST_INT) ~0
-			  >> (HOST_BITS_PER_WIDEST_INT - num_bits));
+  op.value = (int) result;
 
   /* This is always a signed type.  */
   op.unsignedp = 0;
