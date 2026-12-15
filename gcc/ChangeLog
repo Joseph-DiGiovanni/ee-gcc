@@ -1,5 +1,22 @@
 2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* textmode.c: New file.
+	* configure.in (--enable-win32-compat): New option.  Define
+	HOST_TEXT_IO.
+	* acconfig.h (HOST_TEXT_IO): Add.
+	* config.in, configure: Regenerate.
+	* system.h (text_open, text_read, text_fopen, text_freopen)
+	(text_format_g): Declare.
+	(open, read, fopen, freopen): Use them with HOST_TEXT_IO.
+	* Makefile.in (OBJS, HOST_RTL): Add textmode.o.
+	(HOST_CFLAGS): Define GENERATOR_FILE.
+	(textmode.o): New rule.
+	* config/mips/mips.c (mips_output_double, mips_output_float):
+	Format the comment with text_format_g with HOST_TEXT_IO.
+	* print-rtl.c (print_rtx): Likewise for floating constants.
+
+2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* config/mips/mips.h (mips_vu0_string, mips_vu0_last): Declare.
 	(TARGET_OPTIONS): Add VU0_TARGET_OPTIONS.
 	(VU0_TARGET_OPTIONS): New.

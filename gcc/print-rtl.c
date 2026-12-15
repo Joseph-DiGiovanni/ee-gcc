@@ -310,8 +310,16 @@ print_rtx (in_rtx)
   if (GET_CODE (in_rtx) == CONST_DOUBLE && FLOAT_MODE_P (GET_MODE (in_rtx)))
     {
       double val;
+#if defined (HOST_TEXT_IO) && ! defined (GENERATOR_FILE)
+      char buf[40];
+#endif
       REAL_VALUE_FROM_CONST_DOUBLE (val, in_rtx);
+#if defined (HOST_TEXT_IO) && ! defined (GENERATOR_FILE)
+      text_format_g (buf, 16, val);
+      fprintf (outfile, " [%s]", buf);
+#else
       fprintf (outfile, " [%.16g]", val);
+#endif
     }
 #endif
 

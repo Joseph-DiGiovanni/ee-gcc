@@ -1,5 +1,9 @@
 2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* Make-lang.in (g++$(exeext)): Link textmode.o.
+
+2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* lex.c (init_parse): Exit with FATAL_EXIT_CODE instead of
 	aborting when cpp_start_read fails.
 

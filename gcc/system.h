@@ -470,4 +470,24 @@ extern void abort ();
 /* Get libiberty declarations. */
 #include "libiberty.h"
 
+/* With --enable-win32-compat, files are read and written in text mode
+   as on a Win32 host, and floating-point values in comments and dumps
+   are printed in the format of the Microsoft C library; see
+   textmode.c.  */
+#if defined (HOST_TEXT_IO) && ! defined (TEXTMODE_C) && ! defined (GENERATOR_FILE)
+extern void text_format_g PARAMS ((char *, int, double));
+extern int text_open PARAMS ((const char *, int, ...));
+extern long text_read PARAMS ((int, void *, size_t));
+extern FILE *text_fopen PARAMS ((const char *, const char *));
+extern FILE *text_freopen PARAMS ((const char *, const char *, FILE *));
+#undef open
+#define open text_open
+#undef read
+#define read(FD, BUF, COUNT) text_read (FD, BUF, COUNT)
+#undef fopen
+#define fopen(NAME, MODE) text_fopen (NAME, MODE)
+#undef freopen
+#define freopen(NAME, MODE, STREAM) text_freopen (NAME, MODE, STREAM)
+#endif
+
 #endif /* __GCC_SYSTEM_H__ */

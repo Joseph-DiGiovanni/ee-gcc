@@ -5710,10 +5710,16 @@ mips_output_double (stream, value)
 {
 #ifdef REAL_VALUE_TO_TARGET_DOUBLE
   long value_long[2];
+  char buf[40];
   REAL_VALUE_TO_TARGET_DOUBLE (value, value_long);
 
-  fprintf (stream, "\t.word\t0x%08lx\t\t# %.20g\n\t.word\t0x%08lx\n",
-	   value_long[0], value, value_long[1]);
+#ifdef HOST_TEXT_IO
+  text_format_g (buf, 20, value);
+#else
+  sprintf (buf, "%.20g", value);
+#endif
+  fprintf (stream, "\t.word\t0x%08lx\t\t# %s\n\t.word\t0x%08lx\n",
+	   value_long[0], buf, value_long[1]);
 #else
   fprintf (stream, "\t.double\t%.20g\n", value);
 #endif
@@ -5729,9 +5735,15 @@ mips_output_float (stream, value)
 {
 #ifdef REAL_VALUE_TO_TARGET_SINGLE
   long value_long;
+  char buf[40];
   REAL_VALUE_TO_TARGET_SINGLE (value, value_long);
 
-  fprintf (stream, "\t.word\t0x%08lx\t\t# %.12g (float)\n", value_long, value);
+#ifdef HOST_TEXT_IO
+  text_format_g (buf, 12, value);
+#else
+  sprintf (buf, "%.12g", value);
+#endif
+  fprintf (stream, "\t.word\t0x%08lx\t\t# %s (float)\n", value_long, buf);
 #else
   fprintf (stream, "\t.float\t%.12g\n", value);
 #endif

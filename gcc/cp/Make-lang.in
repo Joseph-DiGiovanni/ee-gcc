@@ -94,7 +94,7 @@ g++.o: $(CONFIG_H) intl.h multilib.h config.status system.h \
   -c g++.c
 
 # Create the compiler driver for g++.
-GXX_OBJS = g++.o g++spec.o intl.o prefix.o version.o 
+GXX_OBJS = g++.o g++spec.o intl.o prefix.o version.o textmode.o
 g++$(exeext): $(GXX_OBJS) $(EXTRA_GCC_OBJS) $(LIBDEPS)
 	$(CC) $(ALL_CFLAGS) $(LDFLAGS) -o $@ \
 	  $(GXX_OBJS) $(EXTRA_GCC_OBJS) $(LIBS)

@@ -8,6 +8,9 @@
 /* Define if you want expensive run-time checks. */
 #undef ENABLE_CHECKING
 
+/* Define to emulate the text-mode file I/O of a Win32 host.  */
+#undef HOST_TEXT_IO
+
 /* Define to 1 if NLS is requested.  */
 #undef ENABLE_NLS
 
