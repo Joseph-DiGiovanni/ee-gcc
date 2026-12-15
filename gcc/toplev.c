@@ -2776,7 +2776,7 @@ open_dump_file (suffix, function_name)
        strcpy (dumpname, dump_base_name);
        strcat (dumpname, suffix);
        
-       rtl_dump_file = text_fopen (dumpname, "a");
+       rtl_dump_file = fopen (dumpname, "ab");
        
        if (rtl_dump_file == NULL)
 	 pfatal_with_name (dumpname);
@@ -2835,7 +2835,7 @@ clean_dump_file (suffix)
   strcpy (dumpname, dump_base_name);
   strcat (dumpname, suffix);
        
-  rtl_dump_file = text_fopen (dumpname, "w");
+  rtl_dump_file = fopen (dumpname, "wb");
 
   if (rtl_dump_file == NULL)
     pfatal_with_name (dumpname);       
@@ -3118,7 +3118,7 @@ compile_file (name)
      all the other output files.  */
   if (flag_gen_aux_info)
     {
-      aux_info_file = text_fopen (aux_info_file_name, "w");
+      aux_info_file = fopen (aux_info_file_name, "wb");
       if (aux_info_file == 0)
 	pfatal_with_name (aux_info_file_name);
     }
@@ -3270,7 +3270,7 @@ compile_file (name)
 	  if (!strcmp (asm_file_name, "-"))
 	    asm_out_file = stdout;
 	  else
-	    asm_out_file = text_fopen (asm_file_name, "w");
+	    asm_out_file = fopen (asm_file_name, "wb");
 	  if (asm_out_file == 0)
 	    pfatal_with_name (asm_file_name);
 	}

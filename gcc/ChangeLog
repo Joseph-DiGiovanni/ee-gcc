@@ -1,5 +1,12 @@
 2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* c-lex.c (init_parse): Open the input in binary mode.
+	Do not include textio.h.
+	* toplev.c (open_dump_file, clean_dump_file, compile_file): Open
+	the dump, auxiliary information and assembler files in binary mode.
+
+2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* calls.c (software_library_call_warning): No exclamation mark.
 
 2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>

@@ -1,5 +1,10 @@
 2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* lex.c (init_parse): Open the input in binary mode.  Do not
+	include textio.h.
+
+2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* lex.c (check_newline): With -fabslineno, ignore line markers and
 	#line.
 
