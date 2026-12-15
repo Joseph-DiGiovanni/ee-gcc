@@ -1,5 +1,10 @@
 2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* haifa-sched.c (schedule_insns): Initialize insn_orig_block to -1:
+	an insn outside every basic block belongs to none.
+
+2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* config/mips/mips.c (override_options): Report that -mabi=32 does
 	not work twice.
 

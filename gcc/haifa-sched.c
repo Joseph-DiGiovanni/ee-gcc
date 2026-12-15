@@ -8534,7 +8534,11 @@ schedule_insns (dump_file)
   is_load_insn = (char *) xmalloc (max_uid * sizeof (char));
   bzero ((char *) is_load_insn, max_uid * sizeof (char));
 
+  /* An insn outside every basic block (a deleted insn left as a note
+     between blocks) belongs to none: after reload, a dependence on it
+     is removed like an inter-block one.  */
   insn_orig_block = (int *) xmalloc (max_uid * sizeof (int));
+  memset ((char *) insn_orig_block, -1, max_uid * sizeof (int));
   insn_luid = (int *) xmalloc (max_uid * sizeof (int));
 
   luid = 0;
