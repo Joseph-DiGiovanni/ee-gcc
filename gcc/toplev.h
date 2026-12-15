@@ -111,4 +111,6 @@ extern void fnotice			PROTO ((FILE *, const char *, ...))
   ATTRIBUTE_PRINTF_2;
 #endif
 
+extern int clean_sibcall_blocks;
+
 #endif /* __GCC_TOPLEV_H */

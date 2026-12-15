@@ -209,12 +209,20 @@ cplus_expand_expr (exp, target, tmode, modifier)
       return NULL;
 
     case VEC_INIT_EXPR:
-      return expand_expr
-	(expand_vec_init
-	 (NULL_TREE, TREE_OPERAND (exp, 0),
-	  build_binary_op (MINUS_EXPR, TREE_OPERAND (exp, 2),
-			   integer_one_node, 1),
-	  TREE_OPERAND (exp, 1), 0), target, tmode, modifier);
+      {
+	tree init;
+
+	/* The constructors of the elements of a `new T[n]' are made for
+	   a new-expression too.  */
+	building_new_constructor++;
+	init = expand_vec_init (NULL_TREE, TREE_OPERAND (exp, 0),
+				build_binary_op (MINUS_EXPR,
+						 TREE_OPERAND (exp, 2),
+						 integer_one_node, 1),
+				TREE_OPERAND (exp, 1), 0);
+	building_new_constructor--;
+	return expand_expr (init, target, tmode, modifier);
+      }
 
     case NEW_EXPR:
       return expand_expr (build_new_1 (exp), target, tmode, modifier);

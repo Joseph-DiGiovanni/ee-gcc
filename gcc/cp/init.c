@@ -73,6 +73,10 @@ static tree minus_one;
 #define NEW_COOKIE_ALIGN_TYPE double_type_node
 #endif
 
+/* Nonzero while build_new_1 looks up the constructor of a new-expression
+   (methods synthesized then, see finish_function).  */
+int building_new_constructor;
+
 /* Set up local variable for this file.  MUST BE CALLED AFTER
    INIT_DECL_PROCESSING.  */
 
@@ -2403,8 +2407,10 @@ build_new_1 (exp)
 	  if (newrval && TREE_CODE (TREE_TYPE (newrval)) == POINTER_TYPE)
 	    newrval = build_indirect_ref (newrval, NULL_PTR);
 
+	  building_new_constructor++;
 	  newrval = build_method_call (newrval, ctor_identifier,
 				       init, TYPE_BINFO (true_type), flags);
+	  building_new_constructor--;
 
 	  if (newrval == NULL_TREE || newrval == error_mark_node)
 	    return error_mark_node;

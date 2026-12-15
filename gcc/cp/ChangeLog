@@ -1,5 +1,15 @@
 2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* init.c (building_new_constructor): New.
+	(build_new_1): Set it while the constructor is looked up.
+	* cp-tree.h (building_new_constructor): Declare.
+	* expr.c (cplus_expand_expr): Set it for the element
+	constructors of new[].
+	* decl.c (finish_function): Clean up the sibling call pass's
+	blocks only in constructors synthesized for a new-expression.
+
+2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* parse.y (structsp): A class head that is
 	error_mark_node is not a class type.
 	(base_class.1): A base class that is not a type is

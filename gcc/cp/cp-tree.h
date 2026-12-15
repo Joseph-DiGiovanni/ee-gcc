@@ -1561,6 +1561,9 @@ struct lang_decl
 
 extern int flag_new_for_scope;
 
+/* In init.c */
+extern int building_new_constructor;
+
 /* This flag is true of a local VAR_DECL if it was declared in a for
    statement, but we are no longer in the scope of the for.  */
 #define DECL_DEAD_FOR_LOCAL(NODE) DECL_LANG_FLAG_7 (NODE)

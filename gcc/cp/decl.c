@@ -14003,6 +14003,18 @@ finish_function (lineno, flags, nested)
       /* Run the optimizers and output the assembler code for this
          function.  */
 
+      /* The blocks the sibling call pass finds are
+	 left as they are (unreachable loops, jumps to the next block
+	 and the handlers of exception regions nothing can throw in
+	 stay), except in the constructors synthesized for a
+	 new-expression: `new B' and `new B (b)' clean up B::B () and
+	 B::B (const B &), `B b;' and `throw B ()' do not.  The blocks
+	 of a function whose compilation is deferred are still cleaned
+	 up when it is output later from the insns saved for inlining
+	 (rest_of_compilation).  */
+      clean_sibcall_blocks = (nested
+			      && building_new_constructor);
+
       if (DECL_ARTIFICIAL (fndecl))
 	{
 	  /* Do we really *want* to inline this synthesized method?  */
@@ -14019,6 +14031,8 @@ finish_function (lineno, flags, nested)
 	}
       else
 	rest_of_compilation (fndecl);
+
+      clean_sibcall_blocks = 1;
 
       flag_keep_inline_functions = saved_flag_keep_inline_functions;
 

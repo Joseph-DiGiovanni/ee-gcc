@@ -1,5 +1,16 @@
 2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* c-decl.c (current_function_has_declspecs): New.
+	(start_function): Set it.
+	(finish_function): Set clean_sibcall_blocks from it.
+	(struct c_function): Add has_declspecs.
+	(push_c_function_context, pop_c_function_context): Save and
+	restore it.
+	* toplev.c (clean_sibcall_blocks): Make it global.
+	* toplev.h (clean_sibcall_blocks): Declare.
+
+2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* dbxout.c (print_int_cst_octal): Print all of the high word.
 
 2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>

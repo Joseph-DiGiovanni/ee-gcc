@@ -279,7 +279,9 @@ const char *dump_base_name;
 extern int target_flags;
 
 /* Nonzero if the basic blocks the sibling call pass finds are cleaned
-   up: the unreachable ones deleted, the others tidied and merged.  */
+   up: the unreachable ones deleted, the others tidied and merged.  The
+   C++ front end clears it but for methods synthesized for a
+   new-expression.  */
 
 int clean_sibcall_blocks = 1;
 
