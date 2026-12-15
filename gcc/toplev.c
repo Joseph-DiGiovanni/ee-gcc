@@ -586,6 +586,12 @@ int flag_edge_lcm = 1;
 int flag_edge_lm = 1;
 int flag_edge_sm = 1;
 
+/* -offset-info FILE: the members of each named structure the C front end
+   lays out, written to FILE as `.equ TAG_MEMBER,OFFSET'.  */
+
+static FILE *offset_info_file;
+static char *offset_info_file_name;
+
 /* Nonzero means to rerun cse after loop optimization.  This increases
    compilation time about 20% and picks up a few more common expressions.  */
 
@@ -2731,6 +2737,15 @@ compile_file (name)
   if (flag_caller_saves)
     init_caller_save ();
 
+  /* The -offset-info file is opened before the -aux-info file and the
+     assembler file (the first of them that cannot be opened is named).  */
+  if (offset_info_file_name)
+    {
+      offset_info_file = fopen (offset_info_file_name, "w");
+      if (offset_info_file == 0)
+	pfatal_with_name (offset_info_file_name);
+    }
+
   /* If auxiliary info generation is desired, open the output file.
      This goes in the same directory as the source file--unlike
      all the other output files.  */
@@ -3317,6 +3332,13 @@ compile_file (name)
 
   /* Close the dump files.  */
 
+  if (offset_info_file)
+    {
+      fclose (offset_info_file);
+      if (errorcount)
+	unlink (offset_info_file_name);
+    }
+
   if (flag_gen_aux_info)
     {
       fclose (aux_info_file);
@@ -3500,6 +3522,31 @@ rest_of_decl_compilation (decl, asmspec, top_level, at_end)
 	   && TREE_CODE (decl) == TYPE_DECL)
     TIMEVAR (symout_time, sdbout_symbol (decl, 0));
 #endif
+}
+
+/* For -offset-info: write the byte offset of each named member of the
+   structure TYPE NAME just laid out, as `.equ NAME_MEMBER,OFFSET'.  Bit
+   fields and members at a variable offset are left out; unions are not
+   written.  */
+
+void
+output_offset_info (type, name)
+     tree type;
+     tree name;
+{
+  tree field;
+
+  if (offset_info_file == 0 || TREE_CODE (type) != RECORD_TYPE || name == 0)
+    return;
+
+  for (field = TYPE_FIELDS (type); field; field = TREE_CHAIN (field))
+    if (TREE_CODE (field) == FIELD_DECL && DECL_NAME (field)
+	&& ! DECL_ARTIFICIAL (field) && ! DECL_BIT_FIELD_TYPE (field)
+	&& TREE_CODE (DECL_FIELD_BITPOS (field)) == INTEGER_CST)
+      fprintf (offset_info_file, "\t.equ %s_%s,%d\n",
+	       IDENTIFIER_POINTER (name), IDENTIFIER_POINTER (DECL_NAME (field)),
+	       (int) (TREE_INT_CST_LOW (DECL_FIELD_BITPOS (field))
+		      / BITS_PER_UNIT));
 }
 
 /* Called after finishing a record, union or enumeral type.  */
@@ -4571,6 +4618,7 @@ display_help ()
     }
   
   printf ("  -aux-info <file>        Emit declaration info into <file>.X\n");
+  printf ("  -offset-info <file>     Emit structure member offsets into <file>.s\n");
   printf ("  -quiet                  Do not display functions compiled or elapsed time\n");
   printf ("  -version                Display the compiler's version\n");
   printf ("  -d[letters]             Enable dumps from specific passes of the compiler\n");
@@ -5362,6 +5410,8 @@ main (argc, argv)
 	      flag_gen_aux_info = 1;
 	      aux_info_file_name = (str[8] != '\0' ? str+8 : argv[++i]);
 	    }
+	  else if (!strncmp (str, "offset-info", 11))
+	    offset_info_file_name = (str[11] != '\0' ? str+11 : argv[++i]);
 	  else if (!strcmp (str, "-help"))
 	    {
 	      display_help ();

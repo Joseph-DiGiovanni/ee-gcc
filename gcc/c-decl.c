@@ -6040,6 +6040,10 @@ finish_struct (t, fieldlist, attributes)
       else x = TREE_CHAIN (x);
     }
 
+  /* -offset-info: the members of a structure with a tag.  */
+  if (TYPE_NAME (t) && TREE_CODE (TYPE_NAME (t)) == IDENTIFIER_NODE)
+    output_offset_info (t, TYPE_NAME (t));
+
   /*  Now we have the truly final field list.
       Store it in this type and in the variants.  */
 

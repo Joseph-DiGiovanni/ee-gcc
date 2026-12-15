@@ -4321,6 +4321,12 @@ finish_struct_1 (t, warn_anon)
 	TYPE_DECL_SUPPRESS_DEBUG (TYPE_MAIN_DECL (t)) = 1;
     }
 
+  /* -offset-info: the members of a class with a name (not of a template
+     instance, whose name is no assembler symbol).  */
+  if (! ANON_AGGRNAME_P (TYPE_IDENTIFIER (t))
+      && ! CLASSTYPE_TEMPLATE_INFO (t))
+    output_offset_info (t, TYPE_IDENTIFIER (t));
+
   /* Finish debugging output for this type.  */
   rest_of_type_compilation (t, toplevel_bindings_p ());
 

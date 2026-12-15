@@ -1,5 +1,9 @@
 2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* class.c (finish_struct_1): Call output_offset_info.
+
+2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* lang-specs.h: No -Qn.
 	* lex.c (finish_parse): Count cpplib's errors.
 

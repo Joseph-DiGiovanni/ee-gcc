@@ -1,5 +1,16 @@
 2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* toplev.c (offset_info_file, offset_info_file_name): New.
+	(output_offset_info): New function.
+	(compile_file): Open and close the -offset-info file.
+	(display_help): List -offset-info.
+	(main): Take -offset-info.
+	* toplev.h (output_offset_info): Declare.
+	* c-decl.c (finish_struct): Call output_offset_info.
+	* invoke.texi: Document -offset-info.
+
+2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* config/mips/mips.h (PROCESSOR_R5400, MASK_MIPS5400)
 	(TARGET_MIPS5400): New.
 	(TARGET_SWITCHES): Add -m5400.

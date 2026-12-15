@@ -5951,6 +5951,11 @@ program will work on other systems which always work this way.
 @item -fno-ident
 Ignore the @samp{#ident} directive.
 
+@item -offset-info @var{file}
+Write the byte offset of each member of a C structure that has a tag to
+@var{file}, as assembler @samp{.equ @var{tag}_@var{member},@var{offset}}
+lines.  Bit-fields and members at a variable offset are left out.
+
 @item -fno-gnu-linker
 Do not output global initializations (such as C++ constructors and
 destructors) in the form used by the GNU linker (on systems where the GNU

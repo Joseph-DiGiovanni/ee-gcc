@@ -69,6 +69,8 @@ extern void report_error_function	PROTO ((const char *));
 extern void rest_of_decl_compilation	PROTO ((union tree_node *,
 						const char *, int, int));
 extern void rest_of_type_compilation	PROTO ((union tree_node *, int));
+extern void output_offset_info		PROTO ((union tree_node *,
+						union tree_node *));
 extern void rest_of_compilation		PROTO ((union tree_node *));
 
 /* The *_with_decl functions aren't suitable for ATTRIBUTE_PRINTF. */
