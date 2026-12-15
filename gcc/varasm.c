@@ -220,6 +220,15 @@ force_data_section ()
   data_section ();
 }
 
+/* Tell varasm.c that the assembler has been switched to a section it
+   does not keep track of, so that the next switch is always output.  */
+
+void
+forget_section ()
+{
+  in_section = no_section;
+}
+
 /* Tell assembler to switch to read-only data section.  This is normally
    the text section.  */
 

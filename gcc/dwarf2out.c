@@ -116,6 +116,8 @@ typedef struct dw_fde_struct
   char *dw_fde_current_label;
   char *dw_fde_end;
   dw_cfi_ref dw_fde_cfi;
+  /* The assembler name of the function if it is one-only, else 0.  */
+  char *dw_fde_one_only;
 }
 dw_fde_node;
 
@@ -203,6 +205,7 @@ static void reg_save			PROTO((char *, unsigned, unsigned,
 					       long));
 static void initial_return_save		PROTO((rtx));
 static void output_cfi			PROTO((dw_cfi_ref, dw_fde_ref));
+static void output_frame_table		PROTO((int, int, long));
 static void output_call_frame_info	PROTO((int));
 static unsigned reg_number		PROTO((rtx));
 static void dwarf2out_stack_adjust	PROTO((rtx));
@@ -1700,16 +1703,47 @@ output_cfi (cfi, fde)
 
 /* Output the call frame information used to used to record information
    that relates to calculating the frame pointer, and records the
-   location of saved registers.  */
+   location of saved registers.
+
+   The exception handling information is one table, numbered 0, for the
+   functions that are not one-only, then one table for each one-only
+   function, numbered from 1, in a one-only data section named after the
+   function, so that the linker keeps the table of the copy of the
+   function it keeps.  */
 
 static void
 output_call_frame_info (for_eh)
      int for_eh;
 {
+  unsigned long i;
+  int table = 0;
+
+  if (! for_eh)
+    {
+      output_frame_table (0, 0, -2);
+      return;
+    }
+
+  output_frame_table (1, table++, -1);
+  for (i = 0; i < fde_table_in_use; ++i)
+    if (fde_table[i].dw_fde_one_only)
+      output_frame_table (1, table++, i);
+}
+
+/* Output frame table number TABLE: if WHICH is -2, of every function; if
+   -1, of the functions that are not one-only; else of function WHICH.  */
+
+static void
+output_frame_table (for_eh, table, which)
+     int for_eh;
+     int table;
+     long which;
+{
   register unsigned long i;
   register dw_fde_ref fde;
   register dw_cfi_ref cfi;
   char l1[20], l2[20];
+  char frame_begin[30];
 #ifdef ASM_OUTPUT_DEFINE_LABEL_DIFFERENCE_SYMBOL
   char ld[20];
 #endif
@@ -1723,28 +1757,43 @@ output_call_frame_info (for_eh)
   if (flag_debug_asm)
     app_enable ();
 
+  sprintf (frame_begin, "__FRAME_BEGIN__%d", table);
   if (for_eh)
     {
 #ifdef EH_FRAME_SECTION
       EH_FRAME_SECTION ();
 #else
-      tree label = get_file_function_name ('F');
+      char *name = IDENTIFIER_POINTER (get_file_function_name ('F'));
+      /* The name is `_GLOBAL_', a separator, `F' and a separator, then
+	 the rest (tree.c's FILE_FUNCTION_FORMAT); the table's number
+	 goes after the second separator.  */
+      int prefix = sizeof ("_GLOBAL_") - 1 + 3;
+      char *label = (char *) alloca (strlen (name) + 12);
 
-      force_data_section ();
+      sprintf (label, "%.*s%d%s", prefix, name, table, name + prefix);
+      if (which >= 0)
+	{
+	  fprintf (asm_out_file,
+		   "\t.section .gnu.linkonce.d.%s,\"a\",@progbits\n",
+		   fde_table[which].dw_fde_one_only);
+	  forget_section ();
+	}
+      else
+	force_data_section ();
       ASM_OUTPUT_ALIGN (asm_out_file, floor_log2 (PTR_SIZE));
-      ASM_GLOBALIZE_LABEL (asm_out_file, IDENTIFIER_POINTER (label));
-      ASM_OUTPUT_LABEL (asm_out_file, IDENTIFIER_POINTER (label));
+      ASM_GLOBALIZE_LABEL (asm_out_file, label);
+      ASM_OUTPUT_LABEL (asm_out_file, label);
 #endif
-      assemble_label ("__FRAME_BEGIN__");
+      assemble_label (frame_begin);
     }
   else
     ASM_OUTPUT_SECTION (asm_out_file, FRAME_SECTION);
 
   /* Output the CIE. */
-  ASM_GENERATE_INTERNAL_LABEL (l1, CIE_AFTER_SIZE_LABEL, for_eh);
-  ASM_GENERATE_INTERNAL_LABEL (l2, CIE_END_LABEL, for_eh);
+  ASM_GENERATE_INTERNAL_LABEL (l1, CIE_AFTER_SIZE_LABEL, table);
+  ASM_GENERATE_INTERNAL_LABEL (l2, CIE_END_LABEL, table);
 #ifdef ASM_OUTPUT_DEFINE_LABEL_DIFFERENCE_SYMBOL
-  ASM_GENERATE_INTERNAL_LABEL (ld, CIE_LENGTH_LABEL, for_eh);
+  ASM_GENERATE_INTERNAL_LABEL (ld, CIE_LENGTH_LABEL, table);
   if (for_eh)
     ASM_OUTPUT_DWARF_OFFSET4 (asm_out_file, ld);
   else
@@ -1848,6 +1897,9 @@ output_call_frame_info (for_eh)
   for (i = 0; i < fde_table_in_use; ++i)
     {
       fde = &fde_table[i];
+      if (which == -1 ? fde->dw_fde_one_only != 0
+	  : which >= 0 && i != (unsigned long) which)
+	continue;
 
       ASM_GENERATE_INTERNAL_LABEL (l1, FDE_AFTER_SIZE_LABEL, for_eh + i*2);
       ASM_GENERATE_INTERNAL_LABEL (l2, FDE_END_LABEL, for_eh + i*2);
@@ -1877,7 +1929,7 @@ output_call_frame_info (for_eh)
 	 If the for_eh case is changed, then the struct in frame.c has
 	 to be adjusted appropriately.  */
       if (for_eh)
-	ASM_OUTPUT_DWARF_DELTA4 (asm_out_file, l1, "__FRAME_BEGIN__");
+	ASM_OUTPUT_DWARF_DELTA4 (asm_out_file, l1, frame_begin);
       else
 	ASM_OUTPUT_DWARF_OFFSET (asm_out_file, stripattributes (FRAME_SECTION));
       if (flag_debug_asm)
@@ -1965,6 +2017,10 @@ dwarf2out_begin_prologue ()
   fde->dw_fde_current_label = NULL;
   fde->dw_fde_end = NULL;
   fde->dw_fde_cfi = NULL;
+  fde->dw_fde_one_only = 0;
+  if (DECL_ONE_ONLY (current_function_decl))
+    fde->dw_fde_one_only
+      = xstrdup (IDENTIFIER_POINTER (DECL_ASSEMBLER_NAME (current_function_decl)));
 
   args_size = old_args_size = 0;
 }

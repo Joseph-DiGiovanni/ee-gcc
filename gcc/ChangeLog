@@ -1,5 +1,25 @@
 2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* config/mips/ee.h (MAKE_DECL_ONE_ONLY, UNIQUE_SECTION_P): Do not
+	undefine.
+	(SUPPORTS_ONE_ONLY): Define: only without stabs or COFF debugging
+	information above -g1, or with -fforce-link-once.
+	* dwarf2out.c (dw_fde_struct): New field dw_fde_one_only.
+	(dwarf2out_begin_prologue): Set it for a one-only function.
+	(output_call_frame_info): Output a table for the functions that are
+	not one-only, then one per one-only function.
+	(output_frame_table): New function, from output_call_frame_info:
+	number the table's labels and put a one-only function's table in
+	a link-once data section named after it, then forget the current
+	section.
+	* varasm.c (forget_section): New function.
+	* output.h (forget_section): Declare.
+	* toplev.c (flag_force_link_once): New variable.
+	(f_options): Add -fforce-link-once.
+	* flags.h (flag_force_link_once): Declare.
+
+2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* tree.c (get_file_function_name_long): Always use the input file
 	name, after weak_global_object_name.
 	(first_global_object_name): Do not declare.

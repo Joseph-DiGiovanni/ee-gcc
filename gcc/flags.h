@@ -321,6 +321,11 @@ extern int flag_compiler_id;
 
 extern int flag_devstudio;
 
+/* -fforce-link-once: one-only sections also with debugging
+   information.  */
+
+extern int flag_force_link_once;
+
 /* Nonzero allows GCC to violate some IEEE or ANSI rules regarding math
    operations in the interest of optimization.  For example it allows
    GCC to assume arguments to sqrt are nonnegative numbers, allowing

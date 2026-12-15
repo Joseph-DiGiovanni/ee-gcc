@@ -171,9 +171,11 @@ Boston, MA 02111-1307, USA.  */
     fprintf (STREAM, "\n");						\
   } while (0)
 
-/* No one-only sections: template instances and vtables are weak
-   symbols in the ordinary sections (.text, .rdata).  With
-   -ffunction-sections and -fdata-sections each function or variable
-   still gets a section of its own, .text.NAME or .data.NAME.  */
-#undef MAKE_DECL_ONE_ONLY
-#undef UNIQUE_SECTION_P
+/* Template instances, inline functions and vtables go in one-only
+   (link-once) sections, but not with stabs or COFF debugging
+   information above -g1 unless -fforce-link-once: then they are weak
+   symbols in the ordinary sections (.text, .rdata).  */
+#define SUPPORTS_ONE_ONLY						\
+  (debug_info_level <= DINFO_LEVEL_TERSE					\
+   || (write_symbols != DBX_DEBUG && write_symbols != SDB_DEBUG)	\
+   || flag_force_link_once)
