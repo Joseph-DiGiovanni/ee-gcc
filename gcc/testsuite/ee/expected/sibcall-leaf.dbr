@@ -1,0 +1,44 @@
+
+;; Function f
+
+(note 2 0 3 "" NOTE_INSN_DELETED)
+
+(note 3 2 4 "" NOTE_INSN_FUNCTION_BEG)
+
+(note 4 3 6 "" NOTE_INSN_DELETED)
+
+(note 6 4 21 "" NOTE_INSN_DELETED)
+
+;; Start of basic block 0, registers live: 29 [$sp]
+(note 21 6 26 [bb 0] NOTE_INSN_BASIC_BLOCK)
+
+(note 26 21 29 "" NOTE_INSN_PROLOGUE_END)
+
+(insn 29 26 22 (sequence[ 
+            (call_insn/j:TI 10 26 8 (call (mem:SI (symbol_ref:SI ("g")) 0)
+                    (const_int 0)) 488 {sibcall_internal1} (insn_list 8 (insn_list 8 (nil)))
+                (expr_list:REG_DEAD (reg:SI 4 a0)
+                    (nil))
+                (expr_list (use (reg:SI 4 a0))
+                    (nil)))
+            (insn:TI 8 10 22 (set (reg:SI 4 a0)
+                    (const_int 1)) 253 {movsi_internal2} (nil)
+                (expr_list:REG_EQUAL (const_int 1)
+                    (nil)))
+        ] ) -1 (nil)
+    (nil))
+
+(insn 22 29 27 (use (const_int 0)) -1 (insn_list:REG_DEP_ANTI 10 (nil))
+    (nil))
+;; End of basic block 0
+
+(note 27 22 24 "" NOTE_INSN_DELETED)
+
+(note 24 27 11 "" NOTE_INSN_DELETED)
+
+(barrier 11 24 16)
+
+(note 16 11 25 "" NOTE_INSN_DELETED)
+
+(note 25 16 0 "" NOTE_INSN_DELETED)
+

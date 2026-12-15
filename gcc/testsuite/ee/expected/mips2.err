@@ -1,0 +1,2 @@
+cc1: Only MIPS-III or MIPS-IV CPUs can support 64 bit fp registers
+exit status 33

@@ -1,0 +1,84 @@
+
+;; Function known
+
+(note 2 0 18 "" NOTE_INSN_DELETED)
+
+(note 18 2 4 [bb 0] NOTE_INSN_BASIC_BLOCK)
+
+(insn 4 18 5 (set (reg/v:SI 84)
+        (reg:SI 4 a0)) -1 (nil)
+    (nil))
+
+(note 5 4 6 "" NOTE_INSN_FUNCTION_BEG)
+
+(note 6 5 8 "" NOTE_INSN_DELETED)
+
+(note 8 6 10 "" NOTE_INSN_DELETED)
+
+(insn 10 8 11 (set (reg/i:SI 2 v0)
+        (const:SI (constant_p_rtx:SI (reg/v:SI 84)))) -1 (nil)
+    (nil))
+
+(insn 11 10 0 (use (reg/i:SI 2 v0)) -1 (nil)
+    (nil))
+
+;; Function f
+
+(note 2 0 3 "" NOTE_INSN_DELETED)
+
+(note 3 2 4 "" NOTE_INSN_FUNCTION_BEG)
+
+(note 4 3 6 "" NOTE_INSN_DELETED)
+
+(note 6 4 22 0 NOTE_INSN_BLOCK_BEG)
+
+(note 22 6 8 [bb 0] NOTE_INSN_BASIC_BLOCK)
+
+(insn 8 22 9 (set (reg/v:SI 85)
+        (const_int 1)) -1 (nil)
+    (nil))
+
+(note 9 8 10 0 NOTE_INSN_BLOCK_BEG)
+
+(insn/i 10 9 11 (set (reg:SI 84)
+        (const:SI (constant_p_rtx:SI (reg/v:SI 85)))) -1 (nil)
+    (nil))
+
+(note 11 10 13 0 NOTE_INSN_BLOCK_END)
+
+(insn 13 11 14 (set (reg/i:SI 2 v0)
+        (reg:SI 84)) -1 (nil)
+    (nil))
+
+(insn 14 13 18 (use (reg/i:SI 2 v0)) -1 (nil)
+    (nil))
+
+(note 18 14 0 0 NOTE_INSN_BLOCK_END)
+
+;; Function g
+
+(note 2 0 20 "" NOTE_INSN_DELETED)
+
+(note 20 2 4 [bb 0] NOTE_INSN_BASIC_BLOCK)
+
+(insn 4 20 5 (set (reg/v:SI 84)
+        (reg:SI 4 a0)) -1 (nil)
+    (nil))
+
+(note 5 4 6 "" NOTE_INSN_FUNCTION_BEG)
+
+(note 6 5 8 "" NOTE_INSN_DELETED)
+
+(note 8 6 10 "" NOTE_INSN_DELETED)
+
+(insn 10 8 12 (set (reg:SI 86)
+        (plus:SI (reg/v:SI 84)
+            (const_int 1))) -1 (nil)
+    (nil))
+
+(insn 12 10 13 (set (reg/i:SI 2 v0)
+        (const:SI (constant_p_rtx:SI (reg:SI 86)))) -1 (nil)
+    (nil))
+
+(insn 13 12 0 (use (reg/i:SI 2 v0)) -1 (nil)
+    (nil))

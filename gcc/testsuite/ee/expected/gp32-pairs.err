@@ -1,0 +1,2 @@
+gp32-pairs.c: In function `third_word':
+gp32-pairs.c:43: warning: cast to pointer from integer of different size

@@ -1,0 +1,3 @@
+ti-arith.c: In function `add':
+ti-arith.c:3: unsupported wide integer operation
+exit status 33

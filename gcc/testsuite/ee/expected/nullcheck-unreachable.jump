@@ -1,0 +1,207 @@
+
+;; Function f
+
+(note 2 0 73 "" NOTE_INSN_DELETED)
+
+(note 73 2 4 [bb 0] NOTE_INSN_BASIC_BLOCK)
+
+(insn 4 73 6 (set (reg/v:SI 84)
+        (reg:SI 4 a0)) -1 (nil)
+    (nil))
+
+(insn 6 4 7 (set (reg/v:SI 85)
+        (reg:SI 5 a1)) -1 (nil)
+    (nil))
+
+(note 7 6 8 "" NOTE_INSN_FUNCTION_BEG)
+
+(note 8 7 10 "" NOTE_INSN_DELETED)
+
+(note 10 8 12 0 NOTE_INSN_BLOCK_BEG)
+
+(insn 12 10 79 (set (reg/v:SI 86)
+        (mem:SI (reg/v:SI 84) 2)) -1 (nil)
+    (nil))
+
+(insn 79 12 80 (set (reg/v:SI 85)
+        (plus:SI (reg/v:SI 85)
+            (const_int -1))) -1 (nil)
+    (nil))
+
+(insn 80 79 81 (set (reg:SI 90)
+        (const_int -1)) -1 (nil)
+    (expr_list:REG_EQUAL (const_int -1)
+        (nil)))
+
+(jump_insn 81 80 14 (set (pc)
+        (if_then_else (eq:SI (reg/v:SI 85)
+                (reg:SI 90))
+            (label_ref 82)
+            (pc))) 364 {branch_equality} (nil)
+    (nil))
+
+(note 14 81 25 "" NOTE_INSN_LOOP_BEG)
+
+(note 25 14 29 "" NOTE_INSN_DELETED)
+
+(note 29 25 30 "" NOTE_INSN_LOOP_BEG)
+
+(code_label 30 29 74 7 "")
+
+(note 74 30 33 [bb 1] NOTE_INSN_BASIC_BLOCK)
+
+(insn 33 74 35 (set (reg:SI 4 a0)
+        (reg/v:SI 85)) -1 (nil)
+    (nil))
+
+(call_insn 35 33 37 (parallel[ 
+            (call (mem:SI (symbol_ref:SI ("g")) 0)
+                (const_int 0))
+            (clobber (reg:SI 31 ra))
+        ] ) -1 (nil)
+    (nil)
+    (expr_list (use (reg:SI 4 a0))
+        (nil)))
+
+(note 37 35 39 "" NOTE_INSN_LOOP_CONT)
+
+(jump_insn 39 37 40 (set (pc)
+        (label_ref 30)) -1 (nil)
+    (nil))
+
+(barrier 40 39 41)
+
+(note 41 40 54 "" NOTE_INSN_LOOP_END)
+
+(note 54 41 85 "" NOTE_INSN_LOOP_CONT)
+
+(note 85 54 60 "" NOTE_INSN_LOOP_VTOP)
+
+(note 60 85 82 "" NOTE_INSN_LOOP_END)
+
+(code_label 82 60 76 11 "")
+
+(note 76 82 64 [bb 2] NOTE_INSN_BASIC_BLOCK)
+
+(insn 64 76 65 (set (reg/i:SI 2 v0)
+        (reg/v:SI 86)) -1 (nil)
+    (nil))
+
+(insn 65 64 69 (use (reg/i:SI 2 v0)) -1 (nil)
+    (nil))
+
+(note 69 65 0 0 NOTE_INSN_BLOCK_END)
+
+;; Function k
+
+(note 2 0 66 "" NOTE_INSN_DELETED)
+
+(note 66 2 4 [bb 0] NOTE_INSN_BASIC_BLOCK)
+
+(insn 4 66 6 (set (reg/v:SI 84)
+        (reg:SI 4 a0)) -1 (nil)
+    (nil))
+
+(insn 6 4 7 (set (reg/v:SI 85)
+        (reg:SI 5 a1)) -1 (nil)
+    (nil))
+
+(note 7 6 8 "" NOTE_INSN_FUNCTION_BEG)
+
+(note 8 7 10 "" NOTE_INSN_DELETED)
+
+(note 10 8 12 0 NOTE_INSN_BLOCK_BEG)
+
+(insn 12 10 15 (set (reg/v:SI 86)
+        (reg/v:SI 84)) -1 (nil)
+    (nil))
+
+(insn 15 12 18 (set (reg/v:SI 87)
+        (mem:SI (reg/v:SI 86) 2)) -1 (nil)
+    (nil))
+
+(jump_insn 18 15 20 (set (pc)
+        (if_then_else (eq:SI (reg/v:SI 84)
+                (const_int 0))
+            (label_ref 34)
+            (pc))) 360 {branch_zero} (nil)
+    (nil))
+
+(note 20 18 21 "" NOTE_INSN_LOOP_BEG)
+
+(code_label 21 20 67 14 "")
+
+(note 67 21 24 [bb 1] NOTE_INSN_BASIC_BLOCK)
+
+(insn 24 67 26 (set (reg:SI 4 a0)
+        (reg/v:SI 85)) -1 (nil)
+    (nil))
+
+(call_insn 26 24 28 (parallel[ 
+            (call (mem:SI (symbol_ref:SI ("g")) 0)
+                (const_int 0))
+            (clobber (reg:SI 31 ra))
+        ] ) -1 (nil)
+    (nil)
+    (expr_list (use (reg:SI 4 a0))
+        (nil)))
+
+(note 28 26 30 "" NOTE_INSN_LOOP_CONT)
+
+(jump_insn 30 28 31 (set (pc)
+        (label_ref 21)) -1 (nil)
+    (nil))
+
+(barrier 31 30 32)
+
+(note 32 31 34 "" NOTE_INSN_LOOP_END)
+
+(code_label 34 32 68 13 "")
+
+(note 68 34 37 [bb 2] NOTE_INSN_BASIC_BLOCK)
+
+(jump_insn 37 68 69 (set (pc)
+        (if_then_else (eq:SI (reg/v:SI 85)
+                (const_int 0))
+            (label_ref 53)
+            (pc))) 360 {branch_zero} (nil)
+    (nil))
+
+(note 69 37 47 [bb 3] NOTE_INSN_BASIC_BLOCK)
+
+(insn 47 69 49 (set (reg:SI 4 a0)
+        (reg/v:SI 87)) -1 (nil)
+    (nil))
+
+(call_insn 49 47 51 (parallel[ 
+            (set (reg:SI 2 v0)
+                (call (mem:SI (symbol_ref:SI ("h")) 0)
+                    (const_int 0)))
+            (clobber (reg:SI 31 ra))
+        ] ) -1 (nil)
+    (nil)
+    (expr_list (use (reg:SI 4 a0))
+        (expr_list (use (reg:SI 4 a0))
+            (nil))))
+
+(insn 51 49 52 (set (reg/v:SI 87)
+        (reg:SI 2 v0)) -1 (nil)
+    (nil))
+
+(note 52 51 65 "" NOTE_INSN_DELETED)
+
+(insn 65 52 53 (use (const_int 0)) -1 (nil)
+    (nil))
+
+(code_label 53 65 70 17 "")
+
+(note 70 53 56 [bb 4] NOTE_INSN_BASIC_BLOCK)
+
+(insn 56 70 57 (set (reg/i:SI 2 v0)
+        (reg/v:SI 87)) -1 (nil)
+    (nil))
+
+(insn 57 56 61 (use (reg/i:SI 2 v0)) -1 (nil)
+    (nil))
+
+(note 61 57 0 0 NOTE_INSN_BLOCK_END)

@@ -1,0 +1,3 @@
+cc1: Invalid option `-Wpromote-doubles'
+cc1: Invalid option `-fdevstudio'
+exit status 33

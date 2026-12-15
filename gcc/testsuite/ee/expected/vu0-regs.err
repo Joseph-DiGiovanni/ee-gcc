@@ -1,0 +1,5 @@
+vu0-regs.c: In function `f':
+vu0-regs.c:4: unknown register name `vf1' in `asm'
+vu0-regs.c: In function `g':
+vu0-regs.c:5: inconsistent operand constraints in an `asm'
+exit status 33

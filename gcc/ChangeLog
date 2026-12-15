@@ -1,5 +1,9 @@
 2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* config/mips/t-r5900 (check-ee): New rule.
+
+2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* config/mips/mips.h (TARGET_FDIV_NOPS): New.
 	* config/mips/mips.md (divsf3, sqrtsf2): Put two nops before the
 	instruction with TARGET_FDIV_NOPS.
