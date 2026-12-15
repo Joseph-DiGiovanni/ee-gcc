@@ -1,5 +1,11 @@
 2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* toplev.c (flag_byte_bool): New variable.
+	(f_options): Add -fbyte-bool.
+	* flags.h (flag_byte_bool): Declare.
+
+2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* cccp.c (main): -Wall does not imply -Wcomment.
 
 2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>

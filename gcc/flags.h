@@ -284,6 +284,10 @@ extern int flag_volatile_global;
 
 extern int flag_volatile_static;
 
+/* -fbyte-bool.  */
+
+extern int flag_byte_bool;
+
 /* Nonzero allows GCC to violate some IEEE or ANSI rules regarding math
    operations in the interest of optimization.  For example it allows
    GCC to assume arguments to sqrt are nonnegative numbers, allowing

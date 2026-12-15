@@ -6452,7 +6452,8 @@ init_decl_processing ()
   integer_three_node = build_int_2 (3, 0);
   TREE_TYPE (integer_three_node) = integer_type_node;
 
-  boolean_type_node = make_unsigned_type (BOOL_TYPE_SIZE);
+  boolean_type_node = make_unsigned_type (flag_byte_bool ? CHAR_TYPE_SIZE
+					  : BOOL_TYPE_SIZE);
   TREE_SET_CODE (boolean_type_node, BOOLEAN_TYPE);
   TYPE_MAX_VALUE (boolean_type_node) = build_int_2 (1, 0);
   TREE_TYPE (TYPE_MAX_VALUE (boolean_type_node)) = boolean_type_node;

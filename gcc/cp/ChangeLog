@@ -1,5 +1,10 @@
 2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* decl.c (init_decl_processing): With -fbyte-bool, bool has the
+	size of a char.
+
+2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* semantics.c (finish_while_stmt): Emit a line note before
 	expand_end_loop.
 

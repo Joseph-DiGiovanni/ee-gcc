@@ -584,6 +584,10 @@ int flag_volatile_global;
 
 int flag_volatile_static;
 
+/* Nonzero means bool is one byte wide (-fbyte-bool).  */
+
+int flag_byte_bool;
+
 /* Nonzero means just do syntax checking; don't output anything.  */
 
 int flag_syntax_only = 0;
@@ -919,6 +923,8 @@ lang_independent_options f_options[] =
   {"sched-spec-load-dangerous",&flag_schedule_speculative_load_dangerous, 1,
    "Allow speculative motion of more loads" },
 #endif  /* HAIFA */
+  {"byte-bool", &flag_byte_bool, 1,
+   "byte sized bool type" },
   {"branch-count-reg",&flag_branch_on_count_reg, 1,
    "Replace add,compare,branch with branch on count reg"},
   {"pic", &flag_pic, 1,
