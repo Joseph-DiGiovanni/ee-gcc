@@ -51,6 +51,7 @@ Boston, MA 02111-1307, USA.  */
 #include "except.h"
 #include "toplev.h"
 #include "expr.h"
+#include "range.h"
 #include "basic-block.h"
 #include "intl.h"
 
@@ -300,6 +301,7 @@ int local_reg_dump = 0;
 int global_reg_dump = 0;
 int flow2_dump = 0;
 int peephole2_dump = 0;
+int live_range_dump = 0;
 int sched2_dump = 0;
 int jump2_opt_dump = 0;
 #ifdef DELAY_SLOTS
@@ -597,6 +599,15 @@ int flag_optimize_comparisons;
    and store it a byte at a time (-funaligned-pointers).  */
 
 int flag_unaligned_pointers;
+
+/* Nonzero means split the live ranges of pseudos used in innermost
+   loops (-flive-range), describe them to the debugger with the GNU
+   extensions of stabs (-flive-range-gdb, on by default) and give each a
+   scope block (-flive-range-scope).  */
+
+int flag_live_range;
+int flag_live_range_gdb = 1;
+int flag_live_range_scope;
 
 /* -offset-info FILE: the members of each named structure the C front end
    lays out, written to FILE as `.equ TAG_MEMBER,OFFSET'.  */
@@ -986,6 +997,12 @@ lang_independent_options f_options[] =
    "Enables a register move optimisation"},
   {"optimize-register-move", &flag_regmove, 1,
    "Do the full regmove optimization pass"},
+  {"live-range", &flag_live_range, 1,
+   "Enable live range splitting" },
+  {"live-range-gdb", &flag_live_range_gdb, 1,
+   "Use GDB extensions to denote live ranges" },
+  {"live-range-scope", &flag_live_range_scope, 1,
+   "Create scope blocks for debugging live ranges" },
   {"pack-struct", &flag_pack_struct, 1,
    "Pack structure members together without holes" },
   {"stack-check", &flag_stack_check, 1,
@@ -1360,6 +1377,7 @@ int flow_time;
 int combine_time;
 int regmove_time;
 int sched_time;
+int live_range_time;
 int local_alloc_time;
 int global_alloc_time;
 int flow2_time;
@@ -2744,6 +2762,7 @@ compile_file (name)
   combine_time = 0;
   regmove_time = 0;
   sched_time = 0;
+  live_range_time = 0;
   local_alloc_time = 0;
   global_alloc_time = 0;
   flow2_time = 0;
@@ -2881,6 +2900,8 @@ compile_file (name)
     }
   if (peephole2_dump)
     clean_dump_file (".peephole2");
+  if (live_range_dump)
+    clean_dump_file (".range");
   if (sched2_dump)
     {
       clean_dump_file (".sched2");
@@ -3477,6 +3498,7 @@ compile_file (name)
       print_time ("combine", combine_time);
       print_time ("regmove", regmove_time);
       print_time ("sched", sched_time);
+      print_time ("live-range", live_range_time);
       print_time ("local-alloc", local_alloc_time);
       print_time ("global-alloc", global_alloc_time);
       print_time ("flow2", flow2_time);
@@ -4272,9 +4294,24 @@ rest_of_compilation (decl)
      allocate pseudo-regs that are used only within 1 basic block.  */
 
   if (!obey_regdecls)
+    TIMEVAR (local_alloc_time, recompute_reg_usage (insns, ! optimize_size));
+
+  /* Split the live ranges of the pseudos used in the innermost loops.  */
+
+  if (optimize > 0 && flag_live_range && !obey_regdecls)
+    {
+      if (live_range_dump)
+	open_dump_file (".range", decl_printable_name (decl, 2));
+
+      TIMEVAR (live_range_time, live_range (insns, rtl_dump_file));
+
+      if (live_range_dump)
+	close_dump_file (print_rtl_with_bb, insns);
+    }
+
+  if (!obey_regdecls)
     TIMEVAR (local_alloc_time,
 	     {
-	       recompute_reg_usage (insns, ! optimize_size);
 	       regclass (insns, max_reg_num ());
 	       local_alloc ();
 	     });
@@ -5065,6 +5102,7 @@ main (argc, argv)
  		    flow_dump = 1;
  		    flow2_dump = 1;
  		    global_reg_dump = 1;
+		    live_range_dump = 1;
  		    jump_opt_dump = 1;
  		    addressof_dump = 1;
  		    jump2_opt_dump = 1;
@@ -5114,6 +5152,9 @@ main (argc, argv)
 		    break;
 		  case 'J':
 		    jump2_opt_dump = 1;
+		    break;
+		  case 'K':
+		    live_range_dump = 1;
 		    break;
 #ifdef STACK_REGS		    
 		  case 'k':

@@ -69,6 +69,7 @@ Boston, MA 02111-1307, USA.  */
 /* Get N_SLINE and N_SOL from stab.h if we can expect the file to exist.  */
 #if defined (DBX_DEBUGGING_INFO) || defined (XCOFF_DEBUGGING_INFO)
 #include "dbxout.h"
+#include "range.h"
 #if defined (USG) || !defined (HAVE_STAB_H)
 #include "gstab.h"  /* If doing DBX on sysV, use our own stab.h.  */
 #else
@@ -2135,6 +2136,16 @@ final_scan_insn (insn, file, optimize, prescan, nopeepholes)
 	  fputs (ASM_APP_OFF, file);
 	  app_on = 0;
 	}
+#ifdef DBX_DEBUGGING_INFO
+      if ((NOTE_LINE_NUMBER (insn) == NOTE_INSN_RANGE_START
+	   || NOTE_LINE_NUMBER (insn) == NOTE_INSN_RANGE_END)
+	  && LIVE_RANGE_GDB_P)
+	{
+	  /* Mark the start or end of a live range for the debugger.  */
+	  dbxout_live_range (insn);
+	  break;
+	}
+#endif
       if (NOTE_LINE_NUMBER (insn) == NOTE_INSN_BLOCK_BEG
 	  && (debug_info_level == DINFO_LEVEL_NORMAL
 	      || debug_info_level == DINFO_LEVEL_VERBOSE

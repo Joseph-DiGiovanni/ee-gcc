@@ -1,5 +1,45 @@
 2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* range.c, range.h: New files.
+	* Makefile.in (OBJS): Add range.o.
+	(range.o): New rule.
+	(toplev.o, global.o, final.o): Depend on range.h.
+	* toplev.c (flag_live_range, flag_live_range_gdb)
+	(flag_live_range_scope, live_range_dump, live_range_time): New.
+	(f_options): Add live-range, live-range-gdb and
+	live-range-scope.
+	(compile_file): Clean the .range dump.  Print live_range_time.
+	(rest_of_compilation): Split live ranges with -flive-range.
+	(main): Handle -dK.
+	* flags.h (flag_live_range, flag_live_range_gdb)
+	(flag_live_range_scope): Declare.
+	* regs.h (reg_info_def): Add live_range.
+	(REG_LIVE_RANGE, REG_LIVE_RANGE_COPY, REG_LIVE_RANGE_CANDIDATE):
+	New.
+	* global.c (CLEAR_CONFLICT, allocno_global, live_range_infos)
+	(n_live_ranges, live_range_copy_info, live_range_copy_index):
+	New.
+	(live_range_map, live_range_free, live_range_conflicts)
+	(live_range_unallocated, live_range_original)
+	(live_range_reg_free): New functions.
+	(global_alloc): Map the live ranges.  Undo ranges whose copies
+	were not allocated and allocate again.
+	(allocno_compare): Allocate live range copies first.
+	(find_reg): Prefer the hard register of the original pseudo.
+	* final.c (final_scan_insn): Mark live range notes for dbxout.
+	* dbxout.h (dbxout_live_range): Declare.
+	* dbxout.c (next_live_range_label, next_live_range_marker)
+	(live_range_parms): New.
+	(dbxout_live_range, live_range_reg, dbxout_live_range_marker)
+	(dbxout_live_range_regs, dbxout_parm_name): New functions.
+	(dbxout_symbol_location, dbxout_parms): Describe split
+	variables.
+	(dbxout_symbol_name): Take the marker number.
+	* invoke.texi: Document -flive-range,
+	-flive-range-gdb, -flive-range-scope and -dK.
+
+2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* global.c (global_alloc): Dump the allocnos in sorted order.
 	* toplev.c (peephole2_dump): New.
 	(compile_file): Clean the .peephole2 dump.

@@ -32,6 +32,7 @@ Boston, MA 02111-1307, USA.  */
 #include "reload.h"
 #include "output.h"
 #include "toplev.h"
+#include "range.h"
 
 /* This pass of the compiler performs global register allocation.
    It assigns hard register numbers to all the pseudo registers
@@ -132,6 +133,10 @@ static int allocno_row_words;
  (conflicts[(I) * allocno_row_words + (J) / INT_BITS]	\
   |= ((INT_TYPE) 1 << ((J) % INT_BITS)))
 
+#define CLEAR_CONFLICT(I, J) \
+ (conflicts[(I) * allocno_row_words + (J) / INT_BITS]	\
+  &= ~((INT_TYPE) 1 << ((J) % INT_BITS)))
+
 /* Set of hard regs currently live (during scan of all insns).  */
 
 static HARD_REG_SET hard_regs_live;
@@ -184,6 +189,21 @@ static int *allocno_n_refs;
    This is actually the max of the live lengths of the regs.  */
 
 static int *allocno_live_length;
+
+/* Indexed by (global) allocno, nonzero if local-alloc did not give the
+   allocno a hard register.  */
+
+static char *allocno_global;
+
+/* The RANGE_INFO of each live range, in the order of the insns, and
+   their number.  For each copy made by live range splitting, the
+   RANGE_INFO of its range and its index in the range (0 for the other
+   registers).  Made by live_range_map.  */
+
+static rtx *live_range_infos;
+static int n_live_ranges;
+static rtx *live_range_copy_info;
+static int *live_range_copy_index;
 
 /* Number of refs (weighted) to each hard reg, as used by local alloc.
    It is zero for a reg that contains global pseudos or is explicitly used.  */
@@ -257,8 +277,15 @@ static HARD_REG_SET eliminable_regset;
 
 static int allocno_compare	PROTO((const GENERIC_PTR, const GENERIC_PTR));
 static void global_conflicts	PROTO((void));
+static void live_range_map	PROTO((void));
+static void live_range_free	PROTO((void));
+static void live_range_conflicts PROTO((void));
+static int live_range_unallocated PROTO((FILE *));
 static void expand_preferences	PROTO((void));
 static void prune_preferences	PROTO((void));
+static int live_range_original	PROTO((int, int *));
+static int live_range_reg_free	PROTO((int, enum machine_mode,
+				       HARD_REG_SET));
 static void find_reg		PROTO((int, HARD_REG_SET, int, int, int));
 static void record_one_conflict PROTO((int));
 static void record_conflicts	PROTO((int *, int));
@@ -297,7 +324,9 @@ global_alloc (file)
 
   register size_t i;
   rtx x;
+  int pass = 1;
 
+ again:
   max_allocno = 0;
 
   /* A machine may have certain hard registers that
@@ -501,6 +530,8 @@ global_alloc (file)
 	 and between allocnos and hard regs.  */
 
       global_conflicts ();
+      live_range_map ();
+      live_range_conflicts ();
 
       /* Eliminate conflicts between pseudos and eliminable registers.  If
 	 the register is not eliminated, the pseudo won't really be able to
@@ -546,13 +577,23 @@ global_alloc (file)
 
       if (file)
 	{
-	  fprintf (file, "\nPass 1 registers to be allocated in sorted order:\n");
+	  fprintf (file, "\nPass %d registers to be allocated in sorted order:\n",
+		   pass);
 	  for (i = 0; i < (size_t) max_allocno; i++)
-	    fprintf (file, "Register %d, refs = %d, live_length = %d, size = %d\n",
-		     allocno_reg[allocno_order[i]],
-		     allocno_n_refs[allocno_order[i]],
-		     allocno_live_length[allocno_order[i]],
-		     allocno_size[allocno_order[i]]);
+	    {
+	      int regno = allocno_reg[allocno_order[i]];
+
+	      fprintf (file, "Register %d, refs = %d, live_length = %d, size = %d",
+		       regno,
+		       allocno_n_refs[allocno_order[i]],
+		       allocno_live_length[allocno_order[i]],
+		       allocno_size[allocno_order[i]]);
+	      if (REG_LIVE_RANGE (regno) == REG_LIVE_RANGE_COPY)
+		fprintf (file, ", live range copy");
+	      else if (REG_LIVE_RANGE (regno) == REG_LIVE_RANGE_CANDIDATE)
+		fprintf (file, ", live range candidate");
+	      fprintf (file, "\n");
+	    }
 	  fprintf (file, "\n");
 	}
       
@@ -560,6 +601,12 @@ global_alloc (file)
 
       if (file)
 	dump_conflicts (file);
+
+      /* Remember which pseudos local-alloc left to us, in case live
+	 range splitting is undone and they are allocated again.  */
+      allocno_global = (char *) alloca (max_allocno);
+      for (i = 0; i < (size_t) max_allocno; i++)
+	allocno_global[i] = reg_renumber[allocno_reg[i]] < 0;
 
       /* Try allocating them, one by one, in that order,
 	 except for parameters marked with reg_live_length[regno] == -2.  */
@@ -580,6 +627,16 @@ global_alloc (file)
 	    if (reg_alternate_class (allocno_reg[allocno_order[i]]) != NO_REGS)
 	      find_reg (allocno_order[i], 0, 1, 0, 0);
 	  }
+
+      /* If a copy made by live range splitting did not get a hard
+	 register, undo its live range and allocate again.  */
+      if (pass == 1 && live_range_unallocated (file))
+	{
+	  free (conflicts);
+	  live_range_free ();
+	  pass = 2;
+	  goto again;
+	}
     }
 
   /* Do the reloads now while the allocno data still exist, so that we can
@@ -595,6 +652,7 @@ global_alloc (file)
     }
 
   free (conflicts);
+  live_range_free ();
   return retval;
 }
 
@@ -607,6 +665,8 @@ allocno_compare (v1p, v2p)
      const GENERIC_PTR v2p;
 {
   int v1 = *(int *)v1p, v2 = *(int *)v2p;
+  int copy1 = REG_LIVE_RANGE (allocno_reg[v1]) == REG_LIVE_RANGE_COPY;
+  int copy2 = REG_LIVE_RANGE (allocno_reg[v2]) == REG_LIVE_RANGE_COPY;
   /* Note that the quotient will never be bigger than
      the value of floor_log2 times the maximum number of
      times a register can occur in one insn (surely less than 100).
@@ -619,6 +679,12 @@ allocno_compare (v1p, v2p)
     = (((double) (floor_log2 (allocno_n_refs[v2]) * allocno_n_refs[v2])
 	/ allocno_live_length[v2])
        * 10000 * allocno_size[v2]);
+
+  /* Allocate the copies made by live range splitting first, so that
+     they get the registers that are free within their ranges.  */
+  if (copy1 != copy2)
+    return copy2 - copy1;
+
   if (pri2 - pri1)
     return pri2 - pri1;
 
@@ -805,6 +871,129 @@ global_conflicts ()
 	}
     }
 }
+/* Record the live ranges of the function and the range of each copy
+   in live_range_infos, live_range_copy_info and live_range_copy_index.  */
+
+static void
+live_range_map ()
+{
+  rtx insn;
+  int i, n = 0;
+
+  for (insn = get_insns (); insn; insn = NEXT_INSN (insn))
+    if (GET_CODE (insn) == NOTE
+	&& NOTE_LINE_NUMBER (insn) == NOTE_INSN_RANGE_START)
+      n++;
+
+  n_live_ranges = 0;
+  if (n == 0)
+    return;
+
+  live_range_infos = (rtx *) xmalloc (n * sizeof (rtx));
+  live_range_copy_info = (rtx *) xcalloc (max_reg_num (), sizeof (rtx));
+  live_range_copy_index = (int *) xmalloc (max_reg_num () * sizeof (int));
+  for (insn = get_insns (); insn; insn = NEXT_INSN (insn))
+    if (GET_CODE (insn) == NOTE
+	&& NOTE_LINE_NUMBER (insn) == NOTE_INSN_RANGE_START)
+      {
+	rtx info = NOTE_RANGE_INFO (insn);
+
+	live_range_infos[n_live_ranges++] = info;
+	for (i = 0; i < RANGE_INFO_NUM_REGS (info); i++)
+	  {
+	    int copy = RANGE_REG_COPY (info, i);
+
+	    if (live_range_copy_info[copy] == 0)
+	      {
+		live_range_copy_info[copy] = info;
+		live_range_copy_index[copy] = i;
+	      }
+	  }
+      }
+}
+
+/* Free what live_range_map made.  */
+
+static void
+live_range_free ()
+{
+  if (n_live_ranges == 0)
+    return;
+
+  free (live_range_infos);
+  free (live_range_copy_info);
+  free (live_range_copy_index);
+  n_live_ranges = 0;
+}
+
+/* A pseudo register whose live range was split holds the same value as
+   its copies within the ranges where both are live, so remove the
+   conflicts between them.  */
+
+static void
+live_range_conflicts ()
+{
+  int r, i;
+
+  for (r = 0; r < n_live_ranges; r++)
+    {
+      rtx info = live_range_infos[r];
+
+      for (i = 0; i < RANGE_INFO_NUM_REGS (info); i++)
+	{
+	  int a1 = reg_allocno[RANGE_REG_PSEUDO (info, i)];
+	  int a2 = reg_allocno[RANGE_REG_COPY (info, i)];
+
+	  if (a1 >= 0 && a2 >= 0)
+	    {
+	      CLEAR_CONFLICT (a1, a2);
+	      CLEAR_CONFLICT (a2, a1);
+	    }
+	}
+    }
+}
+
+/* Undo the live ranges that have a copy which did not get a hard
+   register, and take back the hard registers given to the pseudos that
+   are allocated globally, so they can be allocated again.  Return nonzero
+   if a live range was undone.  */
+
+static int
+live_range_unallocated (file)
+     FILE *file;
+{
+  int undone = 0;
+  int r, i;
+
+  for (r = 0; r < n_live_ranges; r++)
+    {
+      rtx info = live_range_infos[r];
+
+      for (i = 0; i < RANGE_INFO_NUM_REGS (info); i++)
+	if (reg_allocno[RANGE_REG_COPY (info, i)] >= 0
+	    && reg_renumber[RANGE_REG_COPY (info, i)] < 0)
+	  break;
+
+      if (i == RANGE_INFO_NUM_REGS (info))
+	continue;
+
+      if (file)
+	for (i = 0; i < RANGE_INFO_NUM_REGS (info); i++)
+	  fprintf (file, "Live range copy register %d not allocated\n",
+		   RANGE_REG_COPY (info, i));
+
+      undo_live_range (info);
+      undone = 1;
+    }
+
+  if (undone)
+    for (i = 0; i < max_allocno; i++)
+      if (allocno_global[i])
+	reg_renumber[allocno_reg[i]] = -1;
+
+  return undone;
+}
+
 /* Expand the preference information by looking for cases where one allocno
    dies in an insn that sets an allocno.  If those two allocnos don't conflict,
    merge any preferences between those allocnos.  */
@@ -913,6 +1102,53 @@ prune_preferences ()
 	    IOR_HARD_REG_SET (regs_someone_prefers[allocno], temp);
 	  }
     }
+}
+
+/* Return the pseudo register whose live range was split into REGNO, a
+   copy made by live range splitting, and store in *PCOPIES whether a
+   copy insn connects REGNO with it.  Return REGNO itself, with *PCOPIES
+   nonzero, if REGNO is a pseudo register whose live range was split.  */
+
+static int
+live_range_original (regno, pcopies)
+     int regno;
+     int *pcopies;
+{
+  rtx info;
+  int i;
+
+  *pcopies = 1;
+  if (REG_LIVE_RANGE (regno) != REG_LIVE_RANGE_COPY
+      || n_live_ranges == 0
+      || (info = live_range_copy_info[regno]) == 0)
+    return regno;
+
+  i = live_range_copy_index[regno];
+  *pcopies = (RANGE_REG_COPY_FLAGS (info, i)
+	      & (LIVE_RANGE_COPYIN | LIVE_RANGE_COPYOUT));
+  return RANGE_REG_PSEUDO (info, i);
+}
+
+/* Return nonzero if a value of mode MODE can go in hard register REGNO,
+   none of whose registers are in USED.  REGNO may be -1.  */
+
+static int
+live_range_reg_free (regno, mode, used)
+     int regno;
+     enum machine_mode mode;
+     HARD_REG_SET used;
+{
+  int j, lim;
+
+  if (regno < 0 || ! HARD_REGNO_MODE_OK (regno, mode))
+    return 0;
+
+  lim = regno + HARD_REGNO_NREGS (regno, mode);
+  for (j = regno; j < lim; j++)
+    if (TEST_HARD_REG_BIT (used, j))
+      return 0;
+
+  return 1;
 }
 
 /* Assign a hard register to ALLOCNO; look for one that is the beginning
@@ -1033,6 +1269,47 @@ find_reg (allocno, losers, alt_regs_p, accept_call_clobbered, retrying)
 
      First do this for those register with copy preferences, then all
      preferred registers.  */
+
+  /* A pseudo whose live range was split, and its copies within the
+     ranges that are copied to or from it, prefer the hard registers
+     already given to one another, so that the copy insns go away.  */
+  if (best_reg >= 0 && REG_LIVE_RANGE (allocno_reg[allocno]))
+    {
+      int regno = allocno_reg[allocno];
+      int copies;
+      int orig = live_range_original (regno, &copies);
+      int r;
+
+      if (! copies)
+	goto no_live_range_prefs;
+
+      if (orig != regno && live_range_reg_free (reg_renumber[orig], mode,
+						 used))
+	{
+	  best_reg = reg_renumber[orig];
+	  goto no_prefs;
+	}
+
+      for (r = 0; r < n_live_ranges; r++)
+	{
+	  rtx info = live_range_infos[r];
+
+	  for (i = 0; i < RANGE_INFO_NUM_REGS (info); i++)
+	    {
+	      int copy = RANGE_REG_COPY (info, i);
+
+	      if (RANGE_REG_PSEUDO (info, i) == orig && copy != regno
+		  && (RANGE_REG_COPY_FLAGS (info, i)
+		      & (LIVE_RANGE_COPYIN | LIVE_RANGE_COPYOUT))
+		  && live_range_reg_free (reg_renumber[copy], mode, used))
+		{
+		  best_reg = reg_renumber[copy];
+		  goto no_prefs;
+		}
+	    }
+	}
+    }
+ no_live_range_prefs:
 
   AND_COMPL_HARD_REG_SET (hard_reg_copy_preferences[allocno], used);
   GO_IF_HARD_REG_SUBSET (hard_reg_copy_preferences[allocno],

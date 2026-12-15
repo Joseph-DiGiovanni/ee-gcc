@@ -55,6 +55,8 @@ typedef struct reg_info_def {
   int calls_crossed;		/* # of calls (REG n) is live across */
   int basic_block;		/* # of basic blocks (REG n) is used in */
   char changes_size;		/* whether (SUBREG (REG n)) changes size */
+				/* field set by live range splitting */
+  char live_range;		/* whether (REG n) was split or is a copy */
 } reg_info;
 
 extern varray_type reg_n_info;
@@ -85,6 +87,14 @@ extern unsigned int reg_n_max;
    such objects to be in certain (usually floating-point) registers.  */
 
 #define REG_CHANGES_SIZE(N) (VARRAY_REG (reg_n_info, N)->changes_size)
+
+/* Indexed by N; REG_LIVE_RANGE_COPY if pseudo register N holds the value
+   of another pseudo register within a live range, REG_LIVE_RANGE_CANDIDATE
+   if the live range of pseudo register N was split, otherwise 0.  */
+
+#define REG_LIVE_RANGE(N) (VARRAY_REG (reg_n_info, N)->live_range)
+#define REG_LIVE_RANGE_COPY 1
+#define REG_LIVE_RANGE_CANDIDATE 2
 
 /* Get the number of consecutive words required to hold pseudo-reg N.  */
 

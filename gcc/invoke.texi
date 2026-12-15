@@ -2052,6 +2052,8 @@ Dump after first jump optimization, to @file{@var{file}.jump}.
 Dump after last jump optimization, to @file{@var{file}.jump2}.
 @item k
 Dump after conversion from registers to stack, to @file{@var{file}.stack}.
+@item K
+Dump after live range splitting, to @file{@var{file}.range}.
 @item l
 Dump after local register allocation, to @file{@var{file}.lreg}.
 @item L
@@ -2391,6 +2393,19 @@ the same location kill out of loops (the default).
 
 @item -fedge-sm
 Accepted with @samp{-fedge-lcm}; no stores are moved.
+
+@item -flive-range
+Split the live range of a pseudo register that is used in an innermost
+loop and live outside it: inside the loop it gets a new pseudo register,
+which the register allocators may put in a different hard register.
+
+@item -flive-range-gdb
+With @samp{-flive-range} and @samp{-gstabs+}, describe in the debugging
+information which register holds a variable in each range.
+
+@item -flive-range-scope
+With @samp{-flive-range}, make a lexical block for each range, so that
+a debugger without the stabs extensions finds the variable.
 
 @item -fexpensive-optimizations
 Perform a number of minor optimizations that are relatively expensive.

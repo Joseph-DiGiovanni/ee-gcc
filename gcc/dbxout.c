@@ -282,6 +282,23 @@ static int next_file_number;
 
 static int next_block_number;
 
+/* Live range splitting can give a variable a different register within
+   each of its live ranges.  The start and end of each range is marked by
+   a label LRn, numbered like LBBn, and a stab defining a marker number
+   "#k" for it.  The stab of the variable is then prefixed with a marker
+   number of its own, which the stabs "#k:rT;l(#start,#end)" giving its
+   register in each range refer to.  The marker numbers count over the
+   whole file.  */
+
+static int next_live_range_label;
+static int next_live_range_marker = 1;
+
+/* The parameters whose stabs got a marker number, with that number, in
+   reverse order.  Their ranges are described after the function's
+   outermost block.  */
+
+static tree live_range_parms;
+
 /* These variables are for dbxout_symbol to communicate to
    dbxout_finish_symbol.
    current_sym_code is the symbol-type-code, a symbol N_... define in stab.h.
@@ -340,7 +357,11 @@ static void print_int_cst_octal		PROTO((tree));
 static void print_octal			PROTO((unsigned HOST_WIDE_INT, int));
 static void dbxout_type_name		PROTO((tree));
 static void dbxout_symbol_location	PROTO((tree, tree, char *, rtx));
-static void dbxout_symbol_name		PROTO((tree, char *, int));
+static void dbxout_symbol_name		PROTO((tree, char *, int, int));
+static rtx live_range_reg		PROTO((tree, rtx));
+static int dbxout_live_range_marker	PROTO((tree));
+static void dbxout_live_range_regs	PROTO((tree, tree, int));
+static void dbxout_parm_name		PROTO((tree, int, int));
 static void dbxout_prepare_symbol	PROTO((tree));
 static void dbxout_finish_symbol	PROTO((tree));
 static void dbxout_block		PROTO((tree, int, tree));
@@ -1962,6 +1983,7 @@ dbxout_symbol_location (decl, type, suffix, home)
 {
   int letter = 0;
   int regno = -1;
+  int marker;
 
   /* Don't mention a variable at all
      if it was completely optimized into nothingness.
@@ -2163,23 +2185,30 @@ dbxout_symbol_location (decl, type, suffix, home)
   DBX_STATIC_BLOCK_START (asmfile, current_sym_code);
 #endif
 
-  dbxout_symbol_name (decl, suffix, letter);
+  marker = suffix == 0 ? dbxout_live_range_marker (decl) : 0;
+  dbxout_symbol_name (decl, suffix, letter, marker);
   dbxout_type (type, 0, 0);
   dbxout_finish_symbol (decl);
+  if (marker)
+    dbxout_live_range_regs (decl, type, marker);
+  if (TREE_CODE (decl) != PARM_DECL)
+    DECL_LIVE_RANGE_RTL (decl) = 0;
 
 #ifdef DBX_STATIC_BLOCK_END
   DBX_STATIC_BLOCK_END (asmfile, current_sym_code);
 #endif
 }
-
-/* Output the symbol name of DECL for a stabs, with suffix SUFFIX.
+
+/* Output the symbol name of DECL for a stabs, with suffix SUFFIX,
+   preceded by the definition of the marker number MARKER if it is not 0.
    Then output LETTER to indicate the kind of location the symbol has.  */
 
 static void
-dbxout_symbol_name (decl, suffix, letter)
+dbxout_symbol_name (decl, suffix, letter, marker)
      tree decl;
      char *suffix;
      int letter;
+     int marker;
 {
   /* One slight hitch: if this is a VAR_DECL which is a static
      class member, we must put out the mangled name instead of the
@@ -2188,10 +2217,127 @@ dbxout_symbol_name (decl, suffix, letter)
   char *name = IDENTIFIER_POINTER (DECL_ASSEMBLER_NAME (decl));
   if (name == 0)
     name = "(anon)";
-  fprintf (asmfile, "%s \"%s%s:", ASM_STABS_OP, name,
-	   (suffix ? suffix : ""));
+  fprintf (asmfile, "%s \"", ASM_STABS_OP);
+  if (marker)
+    fprintf (asmfile, "#%d=", marker);
+  fprintf (asmfile, "%s%s:", name, (suffix ? suffix : ""));
 
   if (letter) putc (letter, asmfile);
+}
+
+/* Output the label and the stab marking NOTE, the start or the end of a
+   live range, and record the marker number in the range.  */
+
+void
+dbxout_live_range (note)
+     rtx note;
+{
+  rtx info = NOTE_RANGE_INFO (note);
+  char buf[20];
+
+  ASM_GENERATE_INTERNAL_LABEL (buf, "LR", next_live_range_label);
+  ASM_OUTPUT_INTERNAL_LABEL (asmfile, "LR", next_live_range_label);
+  next_live_range_label++;
+
+  fprintf (asmfile, "%s \"#%d=\",%d,0,0,", ASM_STABS_OP,
+	   next_live_range_marker, N_SLINE);
+  assemble_name (asmfile, buf);
+  fprintf (asmfile, "\n");
+
+  if (NOTE_LINE_NUMBER (note) == NOTE_INSN_RANGE_START)
+    RANGE_INFO_MARKER_START (info) = next_live_range_marker++;
+  else
+    RANGE_INFO_MARKER_END (info) = next_live_range_marker++;
+}
+
+/* Return the register that holds DECL within the live range starting
+   at NOTE, or 0 if DECL is not in a hard register there.  */
+
+static rtx
+live_range_reg (decl, note)
+     tree decl;
+     rtx note;
+{
+  rtx info = NOTE_RANGE_INFO (note);
+  int i;
+
+  for (i = 0; i < RANGE_INFO_NUM_REGS (info); i++)
+    if (RANGE_REG_SYMBOL_NODE (info, i) == decl)
+      {
+	rtx reg = regno_reg_rtx[RANGE_REG_COPY (info, i)];
+
+	if (GET_CODE (reg) == REG && REGNO (reg) < FIRST_PSEUDO_REGISTER)
+	  return reg;
+	break;
+      }
+
+  return 0;
+}
+
+/* If DECL was given a register of its own in a live range, return a new
+   marker number for its stab, otherwise 0.  It gets one even if the
+   register allocators took all of these registers back, so that the
+   numbers are those of the stabs of GNU 2.9-ee-991111b and 2.9-ee-991111-01.  */
+
+static int
+dbxout_live_range_marker (decl)
+     tree decl;
+{
+  return DECL_LIVE_RANGE_RTL (decl) ? next_live_range_marker++ : 0;
+}
+
+/* Output the stabs giving the register of DECL, of type TYPE, in each of
+   its live ranges, for the variable whose stab defined MARKER.  */
+
+static void
+dbxout_live_range_regs (decl, type, marker)
+     tree decl, type;
+     int marker;
+{
+  rtx x, reg;
+
+  for (x = DECL_LIVE_RANGE_RTL (decl); x; x = XEXP (x, 1))
+    if ((reg = live_range_reg (decl, XEXP (x, 0))) != 0)
+      {
+	rtx info = NOTE_RANGE_INFO (XEXP (x, 0));
+
+	current_sym_code = N_RSYM;
+	current_sym_value = DBX_REGISTER_NUMBER (REGNO (reg));
+	fprintf (asmfile, "%s \"#%d:r", ASM_STABS_OP, marker);
+	dbxout_type (type, 0, 0);
+	fprintf (asmfile, ";l(#%d,#%d)", RANGE_INFO_MARKER_START (info),
+		 RANGE_INFO_MARKER_END (info));
+	dbxout_finish_symbol (NULL_TREE);
+      }
+}
+
+/* Start the stab of the parameter PARMS, ending with the letter LETTER.
+   If HOW is nonzero, a parameter that was given registers of its own in
+   live ranges gets a marker number, and its registers there are described
+   after the function's outermost block; if HOW is 2, this stab defines
+   the marker number.  HOW is 1 for the stab of a parameter passed in
+   memory: it takes a number, and its registers are described with it
+   after the outermost block, but no stab defines the number.  These
+   are the stabs of GNU 2.9-ee-991111b and 2.9-ee-991111-01.  */
+
+static void
+dbxout_parm_name (parms, letter, how)
+     tree parms;
+     int letter;
+     int how;
+{
+  int marker = how ? dbxout_live_range_marker (parms) : 0;
+
+  current_sym_nchars = 2 + IDENTIFIER_LENGTH (DECL_NAME (parms));
+  fprintf (asmfile, "%s \"", ASM_STABS_OP);
+  if (marker)
+    {
+      if (how == 2)
+	fprintf (asmfile, "#%d=", marker);
+      live_range_parms = tree_cons (parms, build_int_2 (marker, 0),
+				    live_range_parms);
+    }
+  fprintf (asmfile, "%s:%c", IDENTIFIER_POINTER (DECL_NAME (parms)), letter);
 }
 
 static void
@@ -2291,13 +2437,7 @@ dbxout_parms (parms)
 
 	    FORCE_TEXT;
 	    if (DECL_NAME (parms))
-	      {
-		current_sym_nchars = 2 + IDENTIFIER_LENGTH (DECL_NAME (parms));
-
-		fprintf (asmfile, "%s \"%s:%c", ASM_STABS_OP,
-			 IDENTIFIER_POINTER (DECL_NAME (parms)),
-			 DBX_MEMPARM_STABS_LETTER);
-	      }
+	      dbxout_parm_name (parms, DBX_MEMPARM_STABS_LETTER, 1);
 	    else
 	      {
 		current_sym_nchars = 8;
@@ -2358,12 +2498,7 @@ dbxout_parms (parms)
 
 	    FORCE_TEXT;
 	    if (DECL_NAME (parms))
-	      {
-		current_sym_nchars = 2 + IDENTIFIER_LENGTH (DECL_NAME (parms));
-		fprintf (asmfile, "%s \"%s:%c", ASM_STABS_OP,
-			 IDENTIFIER_POINTER (DECL_NAME (parms)),
-			 regparm_letter);
-	      }
+	      dbxout_parm_name (parms, regparm_letter, 2);
 	    else
 	      {
 		current_sym_nchars = 8;
@@ -2411,13 +2546,7 @@ dbxout_parms (parms)
 
 	    FORCE_TEXT;
 	    if (DECL_NAME (parms))
-	      {
-		current_sym_nchars = 2 + strlen (IDENTIFIER_POINTER (DECL_NAME (parms)));
-
-		fprintf (asmfile, "%s \"%s:%c", ASM_STABS_OP,
-			 IDENTIFIER_POINTER (DECL_NAME (parms)),
-			 regparm_letter);
-	      }
+	      dbxout_parm_name (parms, regparm_letter, 0);
 	    else
 	      {
 		current_sym_nchars = 8;
@@ -2460,13 +2589,7 @@ dbxout_parms (parms)
 
 	    FORCE_TEXT;
 	    if (DECL_NAME (parms))
-	      {
-		current_sym_nchars = 2 + strlen (IDENTIFIER_POINTER (DECL_NAME (parms)));
-
-		fprintf (asmfile, "%s \"%s:%c", ASM_STABS_OP,
-			 IDENTIFIER_POINTER (DECL_NAME (parms)),
-			 DBX_MEMPARM_STABS_LETTER);
-	      }
+	      dbxout_parm_name (parms, DBX_MEMPARM_STABS_LETTER, 0);
 	    else
 	      {
 		current_sym_nchars = 8;
@@ -2706,10 +2829,22 @@ void
 dbxout_function (decl)
      tree decl;
 {
+  tree parms;
+
 #ifndef DBX_FUNCTION_FIRST
   dbxout_really_begin_function (decl);
 #endif
   dbxout_block (DECL_INITIAL (decl), 0, DECL_ARGUMENTS (decl));
+
+  /* The registers of the parameters in their live ranges.  */
+  live_range_parms = nreverse (live_range_parms);
+  for (parms = live_range_parms; parms; parms = TREE_CHAIN (parms))
+    dbxout_live_range_regs (TREE_PURPOSE (parms),
+			    TREE_TYPE (TREE_PURPOSE (parms)),
+			    TREE_INT_CST_LOW (TREE_VALUE (parms)));
+  live_range_parms = 0;
+  for (parms = DECL_ARGUMENTS (decl); parms; parms = TREE_CHAIN (parms))
+    DECL_LIVE_RANGE_RTL (parms) = 0;
 #ifdef DBX_OUTPUT_FUNCTION_END
   DBX_OUTPUT_FUNCTION_END (asmfile, decl);
 #endif

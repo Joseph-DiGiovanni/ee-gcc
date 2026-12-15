@@ -462,6 +462,12 @@ extern int flag_optimize_comparisons;
 /* Nonzero means data reached through a pointer may be unaligned.  */
 extern int flag_unaligned_pointers;
 
+/* Live range splitting: -flive-range, -flive-range-gdb and
+   -flive-range-scope.  */
+extern int flag_live_range;
+extern int flag_live_range_gdb;
+extern int flag_live_range_scope;
+
 /* Emit code to check for stack overflow; also may cause large objects
    to be allocated dynamically.  */
 extern int flag_stack_check;
