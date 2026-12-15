@@ -8135,16 +8135,22 @@ cp_finish_decl (decl, init, asmspec_tree, need_pop, flags)
 	  current_function_cannot_inline
 	    = "function with static variable cannot be inline";
 
-	  /* If flag_weak, we don't need to mess with this, as we can just
-	     make the function weak, and let it refer to its unique local
-	     copy.  This works because we don't allow the function to be
-	     inlined.  */
-	  if (! flag_weak)
+	  /* Even with flag_weak, where the function could be weak and
+	     refer to its unique local copy, make the data public (common
+	     or as public as the function) under the function's name, as
+	     without flag_weak.  */
 	    {
 	      if (DECL_INTERFACE_KNOWN (current_function_decl))
 		{
 		  TREE_PUBLIC (decl) = 1;
 		  DECL_EXTERNAL (decl) = DECL_EXTERNAL (current_function_decl);
+		  /* Defined wherever the function is: one-only (a global
+		     symbol in a link-once section when initialized), or
+		     weak if one-only sections are not used.  */
+		  if (SUPPORTS_ONE_ONLY)
+		    DECL_ONE_ONLY (decl) = 1;
+		  else
+		    DECL_WEAK (decl) = 1;
 		}
 	      else if (DECL_INITIAL (decl) == NULL_TREE
 		       || DECL_INITIAL (decl) == error_mark_node)
