@@ -1,5 +1,10 @@
 2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* config/mips/ee.h (ASM_OUTPUT_ALIGNED_BSS): Define.
+	(ASM_OUTPUT_ALIGNED_LOCAL): Output a .size directive.
+
+2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* config/mips/mips.md (movdi_uld): Unspec 4.
 	(movdi_usd): Unspec 5.
 

@@ -92,16 +92,40 @@ Boston, MA 02111-1307, USA.  */
 #undef HOST_WIDE_INT_DEC_VALUE
 #define HOST_WIDE_INT_DEC_VALUE(X) ((HOST_WIDE_INT) (int) (X))
 
-/* Uninitialized statics go to .bss (.sbss within -G), as a label, then
-   the alignment and the size, between .section and .previous.  */
+/* Uninitialized statics go to .bss (.sbss within -G), as the size
+   (unless -finhibit-size-directive), a label, then the alignment and
+   the space, between .section and .previous.  */
 #define ASM_OUTPUT_ALIGNED_LOCAL(STREAM, NAME, SIZE, ALIGN)		\
   do {									\
     fprintf (STREAM, "\t.section\t%s\n",				\
 	     ((SIZE) > 0 && (SIZE) <= mips_section_threshold		\
 	      ? ".sbss" : ".bss"));					\
+    if (!flag_inhibit_size_directive)					\
+      {									\
+	fprintf (STREAM, "\t%s\t ", SIZE_ASM_OP);			\
+	assemble_name (STREAM, NAME);					\
+	fprintf (STREAM, ",%d\n", (SIZE));				\
+      }									\
     mips_declare_object (STREAM, NAME, "", ":\n", 0);			\
     ASM_OUTPUT_ALIGN (STREAM, floor_log2 ((ALIGN) / BITS_PER_UNIT));	\
     ASM_OUTPUT_SKIP (STREAM, (SIZE));					\
+    fputs ("\t.previous\n", STREAM);					\
+  } while (0)
+
+/* Uninitialized global data that is not common (all of it in C++, which
+   then defers variables initialized at run time to the end of the file
+   like these) goes to .bss (.sbss within -G) between .section and
+   .previous: the alignment, then the object's type, size and label.  */
+#define ASM_OUTPUT_ALIGNED_BSS(STREAM, DECL, NAME, SIZE, ALIGN)		\
+  do {									\
+    ASM_GLOBALIZE_LABEL (STREAM, NAME);					\
+    fprintf (STREAM, "\t.section\t%s\n",				\
+	     ((SIZE) > 0 && (SIZE) <= mips_section_threshold		\
+	      ? ".sbss" : ".bss"));					\
+    ASM_OUTPUT_ALIGN (STREAM, floor_log2 ((ALIGN) / BITS_PER_UNIT));	\
+    last_assemble_variable_decl = (DECL);				\
+    ASM_DECLARE_OBJECT_NAME (STREAM, NAME, DECL);			\
+    ASM_OUTPUT_SKIP (STREAM, (SIZE) ? (SIZE) : 1);			\
     fputs ("\t.previous\n", STREAM);					\
   } while (0)
 
