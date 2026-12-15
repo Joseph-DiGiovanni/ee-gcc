@@ -824,7 +824,10 @@ add_new_handler (region, newhandler)
 /* Remove a handler label. The handler label is being deleted, so all
    regions which reference this handler should have it removed from their
    list of possible handlers. Any region which has the final handler
-   removed can be deleted. */
+   removed can be deleted.
+
+   Handlers are matched by label number: a handler's label rtx may have
+   been freed and its memory reused for the label being deleted.  */
 
 void remove_handler (removing_label)
      rtx removing_label;
@@ -836,7 +839,7 @@ void remove_handler (removing_label)
       last = NULL;
       handler = function_eh_regions[x].handlers;
       for ( ; handler; last = handler, handler = handler->next)
-        if (handler->handler_label == removing_label)
+        if (handler->handler_number == CODE_LABEL_NUMBER (removing_label))
           {
             if (last)
               {

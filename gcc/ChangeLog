@@ -1,5 +1,10 @@
 2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* except.c (remove_handler): Match handlers by label number, not by
+	the label's rtx, which may have been freed and reused.
+
+2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* config/mips/mips.md (R5900 rsqrt.s): New pattern dividing a
 	register by a square root.
 
