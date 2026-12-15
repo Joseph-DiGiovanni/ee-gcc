@@ -3262,7 +3262,7 @@ case 340:
     break;}
 case 341:
 #line 1756 "c-parse.y"
-{ expand_end_loop (); ;
+{ emit_line_note (input_filename, lineno); expand_end_loop (); ;
     break;}
 case 342:
 #line 1759 "c-parse.y"

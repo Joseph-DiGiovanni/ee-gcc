@@ -3839,7 +3839,7 @@ case 351:
     break;}
 case 352:
 #line 1865 "objc-parse.y"
-{ expand_end_loop (); ;
+{ emit_line_note (input_filename, lineno); expand_end_loop (); ;
     break;}
 case 353:
 #line 1868 "objc-parse.y"

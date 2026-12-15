@@ -1753,7 +1753,7 @@ stmt:
 					     truthvalue_conversion ($4));
 		  position_after_white_space (); }
 	  lineno_labeled_stmt
-		{ expand_end_loop (); }
+		{ emit_line_note (input_filename, lineno); expand_end_loop (); }
 	| do_stmt_start
 	  '(' expr ')' ';'
 		{ emit_line_note (input_filename, lineno);

@@ -248,7 +248,10 @@ finish_while_stmt (while_stmt)
   if (processing_template_decl)
     RECHAIN_STMTS_FROM_CHAIN (while_stmt, WHILE_BODY (while_stmt));
   else
-    expand_end_loop ();
+    {
+      emit_line_note (input_filename, lineno);
+      expand_end_loop ();
+    }
   finish_stmt ();
 }
 

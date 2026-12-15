@@ -1,5 +1,10 @@
 2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* semantics.c (finish_while_stmt): Emit a line note before
+	expand_end_loop.
+
+2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* parse.y (structsp): A class_head that is error_mark_node is not a
 	class type.
 	* parse.c: Regenerate.
