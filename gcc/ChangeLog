@@ -1,5 +1,18 @@
 2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* textio.c (text_format_g): New function.
+	* textio.h (text_format_g): Declare.
+	* config/mips/mips.c: Include textio.h.
+	(mips_output_double, mips_output_float): Format the comment with
+	text_format_g.
+	* print-rtl.c (print_rtx): Print floating constants with
+	text_format_g.
+	* Makefile.in (HOST_PRINT): Add textio.o.
+	($(HOST_PREFIX_1)textio.o): New rule.
+	(print-rtl.o): Depend on textio.h.
+
+2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* configure.in (--enable-win32-compat): New option, to define
 	WIN32_COMPAT.
 	* configure: Regenerate.

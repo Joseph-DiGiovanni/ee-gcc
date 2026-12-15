@@ -25,6 +25,7 @@ Boston, MA 02111-1307, USA.  */
 #include "real.h"
 #include "flags.h"
 #include "basic-block.h"
+#include "textio.h"
 
 
 /* How to print out a register name.
@@ -313,8 +314,10 @@ print_rtx (in_rtx)
   if (GET_CODE (in_rtx) == CONST_DOUBLE && FLOAT_MODE_P (GET_MODE (in_rtx)))
     {
       double val;
+      char buf[40];
       REAL_VALUE_FROM_CONST_DOUBLE (val, in_rtx);
-      fprintf (outfile, " [%.16g]", val);
+      text_format_g (buf, 16, val);
+      fprintf (outfile, " [%s]", buf);
     }
 #endif
 

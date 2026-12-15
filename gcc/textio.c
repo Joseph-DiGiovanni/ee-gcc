@@ -253,6 +253,104 @@ text_stdio ()
 #endif
 }
 
+/* Format VALUE into BUF as `%.PRECg' does, on Win32 and with
+   WIN32_COMPAT as in the Microsoft C library: at most 17 significant
+   digits, an exponent of at least three digits
+   (`1.0000000000000001e-005') and no sign on a negative zero.  The
+   digits are those of VALUE rounded to 17 significant digits, then
+   rounded half up to PREC digits.  BUF has room for 40 characters.  */
+
+void
+text_format_g (buf, prec, value)
+     char *buf;
+     int prec;
+     double value;
+{
+#if defined (_WIN32) || defined (WIN32_COMPAT)
+  char tmp[40];
+  char digits[18];
+  char *p = buf;
+  int exp, i, n;
+
+  if (value != value)
+    {
+      strcpy (buf, "1.#QNAN");
+      return;
+    }
+  if (value - value != 0)
+    {
+      strcpy (buf, value < 0 ? "-1.#INF" : "1.#INF");
+      return;
+    }
+  if (value == 0)
+    value = 0;
+  if (prec > 17)
+    prec = 17;
+  else if (prec < 1)
+    prec = 1;
+
+  /* TMP is `[-]D.DDDDDDDDDDDDDDDDe[+-]XX'.  */
+  sprintf (tmp, "%.16e", value);
+  i = 0;
+  if (tmp[0] == '-')
+    *p++ = '-', i = 1;
+  digits[0] = tmp[i];
+  memcpy (digits + 1, tmp + i + 2, 16);
+  digits[17] = 0;
+  exp = atoi (tmp + i + 19);
+
+  if (prec < 17 && digits[prec] >= '5')
+    {
+      for (n = prec - 1; n >= 0 && digits[n] == '9'; n--)
+	digits[n] = '0';
+      if (n >= 0)
+	digits[n]++;
+      else
+	{
+	  digits[0] = '1';
+	  exp++;
+	}
+    }
+  digits[prec] = 0;
+  for (n = prec; n > 1 && digits[n - 1] == '0'; n--)
+    digits[n - 1] = 0;
+
+  if (exp < -4 || exp >= prec)
+    {
+      *p++ = digits[0];
+      if (n > 1)
+	{
+	  *p++ = '.';
+	  memcpy (p, digits + 1, n - 1);
+	  p += n - 1;
+	}
+      sprintf (p, "e%c%03d", exp < 0 ? '-' : '+', exp < 0 ? -exp : exp);
+    }
+  else if (exp < 0)
+    {
+      *p++ = '0';
+      *p++ = '.';
+      for (i = exp; i < -1; i++)
+	*p++ = '0';
+      strcpy (p, digits);
+    }
+  else
+    {
+      for (i = 0; i <= exp; i++)
+	*p++ = i < n ? digits[i] : '0';
+      if (n > exp + 1)
+	{
+	  *p++ = '.';
+	  strcpy (p, digits + exp + 1);
+	}
+      else
+	*p = 0;
+    }
+#else
+  sprintf (buf, "%.*g", prec, value);
+#endif
+}
+
 /* The name messages give the program called NAME: on Win32 and with
    WIN32_COMPAT, NAME.exe.  */
 

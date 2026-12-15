@@ -23,3 +23,4 @@ extern FILE *text_fopen PROTO((const char *, const char *));
 extern void text_stdio PROTO((void));
 extern int text_reopen_stdout PROTO((const char *));
 extern char *text_progname PROTO((const char *));
+extern void text_format_g PROTO((char *, int, double));
