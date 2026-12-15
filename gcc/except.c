@@ -823,7 +823,12 @@ add_new_handler (region, newhandler)
 /* Remove a handler label. The handler label is being deleted, so all
    regions which reference this handler should have it removed from their
    list of possible handlers. Any region which has the final handler
-   removed can be deleted. */
+   removed can be deleted.
+
+   The regions of the functions compiled before keep pointers to labels
+   whose memory may have been reused for this label: match the label
+   number too, so that whether a handler of an earlier function goes
+   does not depend on the host's heap.  */
 
 void remove_handler (removing_label)
      rtx removing_label;
@@ -835,7 +840,8 @@ void remove_handler (removing_label)
       last = NULL;
       handler = function_eh_regions[x].handlers;
       for ( ; handler; last = handler, handler = handler->next)
-        if (handler->handler_label == removing_label)
+        if (handler->handler_label == removing_label
+	    && handler->handler_number == CODE_LABEL_NUMBER (removing_label))
           {
             if (last)
               {

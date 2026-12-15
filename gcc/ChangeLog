@@ -1,5 +1,10 @@
 2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* except.c (remove_handler): Match the handler's label number as
+	well as its label.
+
+2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* gcse.c (struct ls_expr, pre_ldst_mems): New.
 	(ldst_entry, free_ldst_mems, print_ldst_list, find_rtx_in_ldst)
 	(simple_mem, invalidate_any_buried_refs, compute_ld_motion_mems)
