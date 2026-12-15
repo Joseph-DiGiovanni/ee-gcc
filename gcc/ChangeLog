@@ -1,5 +1,10 @@
 2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* config/mips/mips.md (R5900 rsqrt.s): New pattern dividing a
+	register by a square root.
+
+2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* configure.in (ac_exeext): .exe for a Win32 host.
 	* configure: Regenerate.
 	* build-make (ALL): Set to all.build.
