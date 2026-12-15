@@ -6591,7 +6591,7 @@ case 515:
     break;}
 case 516:
 #line 2358 "parse.y"
-{ if (yyval.ttype != error_mark_node) yyval.ttype = TYPE_MAIN_DECL (yyvsp[0].ttype); ;
+{ yyval.ttype = TYPE_P (yyvsp[0].ttype) ? TYPE_MAIN_DECL (yyvsp[0].ttype) : error_mark_node; ;
     break;}
 case 518:
 #line 2361 "parse.y"

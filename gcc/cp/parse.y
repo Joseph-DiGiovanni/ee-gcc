@@ -2355,7 +2355,7 @@ base_class:
 
 base_class.1:
 	  typename_sub
-		{ if ($$ != error_mark_node) $$ = TYPE_MAIN_DECL ($1); }
+		{ $$ = TYPE_P ($1) ? TYPE_MAIN_DECL ($1) : error_mark_node; }
 	| nonnested_type
 	| SIGOF '(' expr ')'
 		{
