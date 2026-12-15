@@ -1,5 +1,19 @@
 2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* config/mips/mips.h (struct mips_frame_info): Add wide_mask.
+	* config/mips/mips.c (mips_mark_wide_gpr, mips_wide_gpr_mask): New.
+	(OPT_STACK_P, GP_TOP_SLOT_SIZE): Define.
+	(compute_frame_size): With -fopt-stack, give the general registers
+	neither used in 128-bit modes nor clobbered by an asm 8-byte slots
+	above the others.
+	(save_restore_insns): Save and restore them so, in DImode, but $31
+	in word_mode, and the others in TImode.
+	* toplev.c (flag_opt_stack): New variable.
+	(f_options): Add -fopt-stack.
+	* flags.h (flag_opt_stack): Declare.
+
+2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* final.c (final_scan_insn): With -fno-inline-debugging, output no
 	line numbers of inlined bodies.
 	* toplev.c (flag_inline_debugging): New variable, 1 by default.

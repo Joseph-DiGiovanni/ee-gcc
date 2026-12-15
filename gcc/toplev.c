@@ -636,6 +636,11 @@ int flag_inline_debugging = 1;
 
 int flag_force_link_once;
 
+/* -fopt-stack: general registers not used in 128-bit modes are saved in
+   8-byte slots (mips.c's compute_frame_size).  */
+
+int flag_opt_stack;
+
 /* Nonzero means C++ static objects get destructors (-fstatic-dtors, on
    by default; an option of C++ only).  */
 
@@ -996,6 +1001,8 @@ lang_independent_options f_options[] =
    "Generate debugging information for inlined functions" },
   {"force-link-once", &flag_force_link_once, 1,
    "Force generation of link_once sections" },
+  {"opt-stack", &flag_opt_stack, 1,
+   "Optimise stack frame" },
   {"static-dtors", &flag_static_dtors, 1,
    "Generate static destructors" },
   {"branch-count-reg",&flag_branch_on_count_reg, 1,

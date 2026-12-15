@@ -2263,6 +2263,8 @@ struct mips_frame_info
   int  gp_reg_size;		/* # bytes needed to store gp regs */
   int  fp_reg_size;		/* # bytes needed to store fp regs */
   long mask;			/* mask of saved gp registers */
+  long wide_mask;		/* -fopt-stack: saved gp registers used in
+				   128-bit modes (16-byte slots) */
   long fmask;			/* mask of saved fp registers */
   long gp_save_offset;		/* offset from vfp to store gp registers */
   long fp_save_offset;		/* offset from vfp to store fp registers */

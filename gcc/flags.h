@@ -339,6 +339,11 @@ extern int flag_inline_debugging;
 
 extern int flag_force_link_once;
 
+/* -fopt-stack: general registers not used in 128-bit modes are saved in
+   8-byte slots.  */
+
+extern int flag_opt_stack;
+
 /* -fstatic-dtors (C++ only): static objects get destructors.  */
 
 extern int flag_static_dtors;

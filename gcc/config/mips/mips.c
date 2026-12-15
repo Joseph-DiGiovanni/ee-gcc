@@ -5726,6 +5726,87 @@ mips_output_float (stream, value)
 
 */
 
+/* -fopt-stack: a saved general register takes a 16-byte slot (sq/lq)
+   only if the function may change all its 128 bits: if it uses the
+   register in a 128-bit mode or clobbers it (an asm's clobber list), or
+   if it receives a nonlocal goto.  The others take 8 bytes (sd/ld), as
+   does the return address unless an asm clobbers it.  for_each_rtx
+   callback marking the registers used in a 128-bit mode in *DATA.  */
+
+static int
+mips_mark_wide_gpr (x, data)
+     rtx *x;
+     void *data;
+{
+  rtx reg = *x;
+
+  if (reg != 0
+      && GET_CODE (reg) == REG
+      && GP_REG_P (REGNO (reg))
+      && GET_MODE_SIZE (GET_MODE (reg)) > 8)
+    *(long *) data |= 1L << (REGNO (reg) - GP_REG_FIRST);
+  return 0;
+}
+
+/* The general registers to save in 16-byte slots with -fopt-stack:
+   those in the current function's insns, and, while reload runs, those
+   given to its 128-bit pseudos, as mips_mark_wide_gpr describes.  */
+
+static long
+mips_wide_gpr_mask ()
+{
+  long wide = 0;
+  long clobbered = 0;
+  rtx insn;
+  int i;
+
+  if (current_function_has_nonlocal_label)
+    return ~(1L << 31);
+
+  push_topmost_sequence ();
+  for (insn = get_insns (); insn; insn = NEXT_INSN (insn))
+    if (GET_RTX_CLASS (GET_CODE (insn)) == 'i')
+      {
+	rtx pat = PATTERN (insn);
+
+	for_each_rtx (&pat, mips_mark_wide_gpr, &wide);
+
+	/* The registers an asm clobbers.  */
+	if (GET_CODE (pat) == PARALLEL && asm_noperands (pat) >= 0)
+	  for (i = 0; i < XVECLEN (pat, 0); i++)
+	    {
+	      rtx x = XVECEXP (pat, 0, i);
+
+	      if (GET_CODE (x) == CLOBBER
+		  && GET_CODE (XEXP (x, 0)) == REG
+		  && GP_REG_P (REGNO (XEXP (x, 0))))
+		clobbered |= 1L << (REGNO (XEXP (x, 0)) - GP_REG_FIRST);
+	    }
+      }
+  pop_topmost_sequence ();
+
+  if (reg_renumber != 0 && ! reload_completed)
+    for (i = FIRST_PSEUDO_REGISTER; i < max_regno; i++)
+      if (reg_renumber[i] >= 0
+	  && GP_REG_P (reg_renumber[i])
+	  && GET_MODE_SIZE (PSEUDO_REGNO_MODE (i)) > 8)
+	wide |= 1L << (reg_renumber[i] - GP_REG_FIRST);
+
+  return (wide & ~(1L << 31)) | clobbered;
+}
+
+/* Whether -fopt-stack sizes the general register save slots: not in
+   functions taking variable arguments.  */
+#define OPT_STACK_P							\
+  (flag_opt_stack && gpr_mode == TImode					\
+   && ! current_function_varargs && ! current_function_stdarg)
+
+/* The size of the topmost general register save slot.  */
+#define GP_TOP_SLOT_SIZE(MASK, WIDE_MASK)			\
+  (OPT_STACK_P							\
+   ? (((MASK) & ~(WIDE_MASK)) != 0 ? 8 : 16)			\
+   : GET_MODE_SIZE (gpr_mode))
+
 HOST_WIDE_INT
 compute_frame_size (size)
      HOST_WIDE_INT size;	/* # of var. bytes allocated */
@@ -5739,10 +5820,15 @@ compute_frame_size (size)
   HOST_WIDE_INT gp_reg_size;	/* # bytes needed to store gp regs */
   HOST_WIDE_INT fp_reg_size;	/* # bytes needed to store fp regs */
   long mask;			/* mask of saved gp registers */
+  long wide_mask = 0;		/* those saved in 16-byte slots */
   int  num_gp_slots = 0;	/* # of gp registers saved */
   long fmask;			/* mask of saved fp registers */
   int  fp_inc;			/* 1 or 2 depending on the size of fp regs */
   long fp_bits;			/* bitmask to use for each fp register */
+
+  if (OPT_STACK_P)
+    wide_mask = (current_frame_info.initialized
+		 ? current_frame_info.wide_mask : mips_wide_gpr_mask ());
 
   gp_reg_size = 0;
   fp_reg_size = 0;
@@ -5786,7 +5872,12 @@ compute_frame_size (size)
 		  || (GET_MODE_SIZE (DECL_MODE (DECL_RESULT (current_function_decl)))
 		      <= 4))))
 	{
-	  gp_reg_size += GET_MODE_SIZE (gpr_mode);
+	  if (! OPT_STACK_P)
+	    gp_reg_size += GET_MODE_SIZE (gpr_mode);
+	  else if (wide_mask & (1L << (regno - GP_REG_FIRST)))
+	    gp_reg_size += 16;
+	  else
+	    gp_reg_size += 8;
 	  num_gp_slots++;
 	  mask |= 1L << (regno - GP_REG_FIRST);
 
@@ -5865,12 +5956,14 @@ compute_frame_size (size)
   current_frame_info.extra_size = extra_size;
   current_frame_info.gp_reg_size = gp_reg_size;
   current_frame_info.fp_reg_size = fp_reg_size;
+  wide_mask &= mask;
   current_frame_info.mask = mask;
+  current_frame_info.wide_mask = wide_mask;
   current_frame_info.fmask = fmask;
   current_frame_info.initialized = reload_completed;
   /* `regs=' counts two words for every general register saved as a
-     128-bit value, also with -mgp32; the $gp that -mabicalls saves is
-     not counted.  */
+     128-bit value, also with -fopt-stack and with -mgp32; the $gp that
+     -mabicalls saves is not counted.  */
   current_frame_info.num_gp = (gpr_mode == TImode ? 2 * num_gp_slots
 				: gp_reg_size / UNITS_PER_WORD);
   current_frame_info.num_fp = fp_reg_size / (fp_inc * UNITS_PER_FPREG);
@@ -5883,7 +5976,7 @@ compute_frame_size (size)
          top of the stack.  */
       if (! mips_entry)
 	offset = (args_size + extra_size + var_size
-		  + gp_reg_size - GET_MODE_SIZE (gpr_mode));
+		  + gp_reg_size - GP_TOP_SLOT_SIZE (mask, wide_mask));
       else
 	offset = total_size - GET_MODE_SIZE (gpr_mode);
 
@@ -5930,6 +6023,7 @@ save_restore_insns (store_p, large_reg, large_offset, file)
      FILE *file;	/* file to write instructions instead of making RTL */
 {
   long mask = current_frame_info.mask;
+  long wide_mask = current_frame_info.wide_mask;
   long fmask = current_frame_info.fmask;
   int regno;
   rtx base_reg_rtx;
@@ -5937,6 +6031,8 @@ save_restore_insns (store_p, large_reg, large_offset, file)
   HOST_WIDE_INT gp_offset;
   HOST_WIDE_INT fp_offset;
   HOST_WIDE_INT end_offset;
+  HOST_WIDE_INT wide_offset = 0;
+  HOST_WIDE_INT narrow_offset = 0;
   rtx insn;
 
   if (frame_pointer_needed
@@ -5954,7 +6050,12 @@ save_restore_insns (store_p, large_reg, large_offset, file)
      General registers saved as 128-bit values go from the top of the
      save area down, lowest number first, so that the return address
      takes the bottom slot.  It is saved as a doubleword, but whole with
-     -mgp32, where a doubleword takes a pair of registers.  */
+     -mgp32, where a doubleword takes a pair of registers.
+
+     With -fopt-stack, the registers used in 128-bit modes take 16-byte
+     slots from the bottom of the save area up, then the others 8-byte
+     slots, each group lowest number first: the return address goes
+     to the top slot, unless an asm clobbers it.  */
 
   /* Save GP registers if needed.  */
   if (mask)
@@ -5968,7 +6069,17 @@ save_restore_insns (store_p, large_reg, large_offset, file)
       gp_offset = current_frame_info.gp_sp_offset;
       end_offset
 	= gp_offset - (current_frame_info.gp_reg_size
-		       - GET_MODE_SIZE (gpr_mode));
+		       - GP_TOP_SLOT_SIZE (mask, wide_mask));
+      if (OPT_STACK_P)
+	{
+	  int nwide = 0;
+
+	  for (regno = GP_REG_FIRST; regno <= GP_REG_LAST; regno++)
+	    if (BITSET_P (wide_mask, regno - GP_REG_FIRST))
+	      nwide++;
+	  wide_offset = end_offset;
+	  narrow_offset = end_offset + 16 * nwide;
+	}
 
       if (gp_offset < 0 || end_offset < 0)
 	fatal ("gp_offset (%ld) or end_offset (%ld) is less than zero.",
@@ -6084,6 +6195,24 @@ save_restore_insns (store_p, large_reg, large_offset, file)
 	    enum machine_mode save_mode
 	      = (regno == GP_REG_FIRST + 31 && gpr_mode == TImode
 		 && TARGET_64BIT ? DImode : gpr_mode);
+
+	    if (OPT_STACK_P)
+	      {
+		if (BITSET_P (wide_mask, regno - GP_REG_FIRST))
+		  {
+		    save_mode = gpr_mode;
+		    gp_offset = wide_offset, wide_offset += 16;
+		  }
+		else
+		  {
+		    /* An 8-byte slot holds a doubleword: with -mgp32, for
+		       compatibility with SN Systems' GCC 2.95.3, REGNO and
+		       the register after it, but $31 alone.  */
+		    save_mode = (regno == GP_REG_FIRST + 31
+				 ? word_mode : DImode);
+		    gp_offset = narrow_offset, narrow_offset += 8;
+		  }
+	      }
 
 	    if (file == 0)
 	      {
