@@ -297,6 +297,10 @@ extern int flag_volatile_static;
 
 extern int flag_byte_bool;
 
+/* -frelax-128.  */
+
+extern int flag_relax_128;
+
 /* -fdefault-single-float.  */
 
 extern int flag_default_single_float;

@@ -1,5 +1,20 @@
 2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* toplev.c (flag_relax_128): New variable.
+	(f_options): Add -frelax-128.
+	* flags.h (flag_relax_128): Declare.
+	* expr.c (check_max_integer_computation_mode): Return at once with
+	-frelax-128; allow every integer conversion.  Strip the NOPs first,
+	from Jason Merrill's change of 1999-06-23.
+	(expand_expr): Do not check with -frelax-128.  Check only a mode
+	different from the expression's, from the same change; allow
+	RTL_EXPRs, from Gavin Romig-Koch's change of 1999-06-25.
+	* fold-const.c (fold): Do not call
+	check_max_integer_computation_mode.
+	* config/mips/ee.h (MAX_INTEGER_COMPUTATION_MODE): Define.
+
+2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* toplev.c (flag_compiler_id): New variable.
 	(f_options): Add -fcompiler-id.
 	* flags.h (flag_compiler_id): Declare.

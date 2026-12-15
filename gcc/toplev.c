@@ -588,6 +588,11 @@ int flag_volatile_static;
 
 int flag_byte_bool;
 
+/* Nonzero means arithmetic on integers wider than
+   MAX_INTEGER_COMPUTATION_MODE is allowed (-frelax-128).  */
+
+int flag_relax_128;
+
 /* Nonzero means floating constants without a suffix have type float
    (-fdefault-single-float).  */
 
@@ -954,6 +959,8 @@ lang_independent_options f_options[] =
 #endif  /* HAIFA */
   {"default-single-float", &flag_default_single_float, 1,
    "Any integer will default to type float rather than double" },
+  {"relax-128", &flag_relax_128, 1,
+   "128 bit maths will be allowed.  This will not work when the upper 64 bits are used" },
   {"byte-bool", &flag_byte_bool, 1,
    "byte sized bool type" },
   {"opt-stabs", &flag_opt_stabs, 1,

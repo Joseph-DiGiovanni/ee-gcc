@@ -34,6 +34,10 @@ Boston, MA 02111-1307, USA.  */
 #define LONG_LONG_TYPE_SIZE 128
 #undef MAX_LONG_TYPE_SIZE
 #define MAX_LONG_TYPE_SIZE 128
+
+/* Arithmetic on long long is an error unless -frelax-128.  */
+#define MAX_INTEGER_COMPUTATION_MODE DImode
+
 #undef Pmode
 #define Pmode SImode
 #undef POINTER_SIZE
