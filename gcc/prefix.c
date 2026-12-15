@@ -70,6 +70,15 @@ Boston, MA 02111-1307, USA.  */
 #endif
 #include "prefix.h"
 
+/* For compatibility with SN Systems' GCC 2.95.3, on Win32 and with
+   WIN32_COMPAT leave the separators of a path alone here (cccp.c's
+   simplify_filename makes each backslash a slash).  */
+#if defined (_WIN32) || defined (WIN32_COMPAT)
+#undef DIR_SEPARATOR
+#define DIR_SEPARATOR '/'
+#undef DIR_SEPARATOR_2
+#endif
+
 static const char *std_prefix = PREFIX;
 
 static const char *get_key_value	PROTO((char *));

@@ -53,7 +53,15 @@ typedef unsigned char U_CHAR;
 # define PATH_SEPARATOR ':'
 #endif
 
-/* By default, a slash separates directory names.  */
+/* By default, a slash separates directory names.  For compatibility
+   with SN Systems' GCC 2.95.3, on Win32 and with WIN32_COMPAT a
+   backslash separates them as well, and a slash is written.  */
+#if defined (_WIN32) || defined (WIN32_COMPAT)
+#undef DIR_SEPARATOR
+#define DIR_SEPARATOR '/'
+#undef DIR_SEPARATOR_2
+#define DIR_SEPARATOR_2 '\\'
+#endif
 #ifndef DIR_SEPARATOR
 # define DIR_SEPARATOR '/'
 #endif
@@ -84,9 +92,10 @@ static int hack_vms_include_specification ();
 #define INCLUDE_LEN_FUDGE 12	/* leave room for VMS syntax conversion */
 #endif /* VMS */
 
-/* Windows does not natively support inodes, and neither does MSDOS.  */
+/* Windows does not natively support inodes, and neither does MSDOS.
+   With WIN32_COMPAT, never take two names for one file either.  */
 #if (defined (_WIN32) && ! defined (__CYGWIN__) && ! defined (_UWIN)) \
-  || defined (__MSDOS__)
+  || defined (__MSDOS__) || defined (WIN32_COMPAT)
 #define INO_T_EQ(a, b) 0
 #endif
 
@@ -4779,6 +4788,9 @@ base_name (fname)
   if ((p = rindex (s, '/'))) s = p + 1;
 #ifdef DIR_SEPARATOR
   if ((p = rindex (s, DIR_SEPARATOR))) s = p + 1;
+#endif
+#ifdef DIR_SEPARATOR_2
+  if ((p = rindex (s, DIR_SEPARATOR_2))) s = p + 1;
 #endif
   return s;
 }
