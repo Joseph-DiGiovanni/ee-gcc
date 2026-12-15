@@ -309,6 +309,10 @@ extern int flag_rel_stabs;
 
 extern int flag_opt_stabs;
 
+/* -fcompiler-id.  */
+
+extern int flag_compiler_id;
+
 /* -fdevstudio.  */
 
 extern int flag_devstudio;
