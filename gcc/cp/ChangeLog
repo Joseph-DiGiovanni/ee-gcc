@@ -1,5 +1,12 @@
 2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* decl2.c (do_static_destruction): Nothing to do with
+	-fno-static-dtors.
+	(generate_ctor_and_dtor_functions_for_priority): No destructor
+	function with -fno-static-dtors.
+
+2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* decl.c (cp_finish_decl): Give static data of an inline function
 	or template instance its public name even with flag_weak; make that
 	of a template instance one-only, or weak without one-only support.

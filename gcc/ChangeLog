@@ -1,5 +1,13 @@
 2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* toplev.c (flag_static_dtors): New variable, 1 by default.
+	(f_options): Add -fstatic-dtors.
+	(f_option_in_language): New function.
+	(display_help, main, print_switch_values): Use it.
+	* flags.h (flag_static_dtors): Declare.
+
+2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* c-typeck.c (constructor_last_filled): New variable.
 	(struct constructor_stack): New field last_filled.
 	(really_start_incremental_init, push_init_level, pop_init_level):

@@ -326,6 +326,10 @@ extern int flag_devstudio;
 
 extern int flag_force_link_once;
 
+/* -fstatic-dtors (C++ only): static objects get destructors.  */
+
+extern int flag_static_dtors;
+
 /* Nonzero allows GCC to violate some IEEE or ANSI rules regarding math
    operations in the interest of optimization.  For example it allows
    GCC to assume arguments to sqrt are nonnegative numbers, allowing

@@ -221,6 +221,7 @@ static void dump_rtl PROTO((const char *, tree, void (*) (FILE *, rtx), rtx));
 static void clean_dump_file PROTO((const char *));
 static void compile_file PROTO((char *));
 static void display_help PROTO ((void));
+static int f_option_in_language PROTO ((size_t));
 
 static void print_version PROTO((FILE *, const char *));
 static int print_single_switch PROTO((FILE *, int, int, const char *,
@@ -624,6 +625,11 @@ int flag_devstudio;
 
 int flag_force_link_once;
 
+/* Nonzero means C++ static objects get destructors (-fstatic-dtors, on
+   by default; an option of C++ only).  */
+
+int flag_static_dtors = 1;
+
 /* Nonzero means just do syntax checking; don't output anything.  */
 
 int flag_syntax_only = 0;
@@ -975,6 +981,8 @@ lang_independent_options f_options[] =
    "release mode (i.e. no source) stabs debug info" },
   {"force-link-once", &flag_force_link_once, 1,
    "Force generation of link_once sections" },
+  {"static-dtors", &flag_static_dtors, 1,
+   "Generate static destructors" },
   {"branch-count-reg",&flag_branch_on_count_reg, 1,
    "Replace add,compare,branch with branch on count reg"},
   {"pic", &flag_pic, 1,
@@ -4610,6 +4618,17 @@ rest_of_compilation (decl)
   free_basic_block_vars (0);
 }
 
+/* Nonzero if the -f option at index J of f_options is one of this
+   compiler's language: -fstatic-dtors is an option of C++ only.  */
+
+static int
+f_option_in_language (j)
+     size_t j;
+{
+  return (f_options[j].variable != &flag_static_dtors
+	  || !strcmp (lang_identify (), "cplusplus"));
+}
+
 static void
 display_help ()
 {
@@ -4630,7 +4649,8 @@ display_help ()
     {
       const char * description = f_options[i].description;
       
-      if (description != NULL && * description != 0)
+      if (description != NULL && * description != 0
+	  && f_option_in_language (i))
 	printf ("  -f%-21s %s\n",
 		f_options[i].string, description);
     }
@@ -5190,6 +5210,8 @@ main (argc, argv)
 		   !found && j < sizeof (f_options) / sizeof (f_options[0]);
 		   j++)
 		{
+		  if (! f_option_in_language (j))
+		    continue;
 		  if (!strcmp (p, f_options[j].string))
 		    {
 		      *f_options[j].variable = f_options[j].on_value;
@@ -5722,7 +5744,8 @@ print_switch_values (file, pos, max, indent, sep, term)
 			     _("options enabled: "), "");
 
   for (j = 0; j < sizeof f_options / sizeof f_options[0]; j++)
-    if (*f_options[j].variable == f_options[j].on_value)
+    if (*f_options[j].variable == f_options[j].on_value
+	&& f_option_in_language (j))
       pos = print_single_switch (file, pos, max, indent, sep, term,
 				 "-f", f_options[j].string);
 

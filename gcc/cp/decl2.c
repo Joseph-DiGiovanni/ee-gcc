@@ -3432,8 +3432,9 @@ do_static_destruction (decl, sentry, priority)
   rtx new_insns;
   priority_info pi;
 
-  /* If we don't need a destructor, there's nothing to do.  */
-  if (!TYPE_NEEDS_DESTRUCTOR (TREE_TYPE (decl)))
+  /* If we don't need a destructor, or static objects get none
+     (-fno-static-dtors), there's nothing to do.  */
+  if (!TYPE_NEEDS_DESTRUCTOR (TREE_TYPE (decl)) || !flag_static_dtors)
     return;
     
   /* Get the priority information for this PRIORITY,  */
@@ -3632,8 +3633,9 @@ generate_ctor_and_dtor_functions_for_priority (n, data)
       || (priority == DEFAULT_INIT_PRIORITY && static_ctors))
     generate_ctor_or_dtor_function (/*constructor_p=*/1,
 				    priority);
-  if (pi->destructions_p
-      || (priority == DEFAULT_INIT_PRIORITY && static_dtors))
+  if (flag_static_dtors
+      && (pi->destructions_p
+	  || (priority == DEFAULT_INIT_PRIORITY && static_dtors)))
     generate_ctor_or_dtor_function (/*constructor_p=*/0,
 				    priority);
 
