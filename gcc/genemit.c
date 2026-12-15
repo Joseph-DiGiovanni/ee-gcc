@@ -228,7 +228,8 @@ gen_exp (x)
       else
 	{
 	  printf ("GEN_INT (");
-	  printf (HOST_WIDE_INT_PRINT_DEC, INTVAL (x));
+	  printf (HOST_WIDE_INT_PRINT_DEC,
+		  HOST_WIDE_INT_DEC_VALUE (INTVAL (x)));
 	  printf (")");
 	}
       return;

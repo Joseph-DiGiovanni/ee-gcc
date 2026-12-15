@@ -1,5 +1,12 @@
 2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* error.c (OB_PUTI), ptree.c (print_lang_type)
+	(lang_print_xnode), xref.c (simplify_type): Print
+	HOST_WIDE_INT_DEC_VALUE of each value printed with
+	HOST_WIDE_INT_PRINT_DEC.
+
+2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* lex.c: Include ../textio.h.
 	(init_parse): Open the input file with text_fopen.
 	* repo.c: Include ../textio.h.

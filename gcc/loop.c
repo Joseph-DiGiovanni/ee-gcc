@@ -4052,7 +4052,8 @@ strength_reduce (scan_start, end, loop_top, insn_count,
 	    {
 	      if (GET_CODE (src) == CONST_INT)
 		{
-		  fprintf (loop_dump_stream, HOST_WIDE_INT_PRINT_DEC, INTVAL (src));
+		  fprintf (loop_dump_stream, HOST_WIDE_INT_PRINT_DEC,
+			   HOST_WIDE_INT_DEC_VALUE (INTVAL (src)));
 		  fputc ('\n', loop_dump_stream);
 		}
 	      else
@@ -5407,7 +5408,8 @@ record_biv (v, insn, dest_reg, inc_val, mult_val, location,
       if (GET_CODE (inc_val) == CONST_INT)
 	{
 	  fprintf (loop_dump_stream, " const =");
-	  fprintf (loop_dump_stream, HOST_WIDE_INT_PRINT_DEC, INTVAL (inc_val));
+	  fprintf (loop_dump_stream, HOST_WIDE_INT_PRINT_DEC,
+		   HOST_WIDE_INT_DEC_VALUE (INTVAL (inc_val)));
 	  fputc ('\n', loop_dump_stream);
 	}
       else
@@ -5646,7 +5648,8 @@ record_giv (v, insn, src_reg, dest_reg, mult_val, add_val, benefit,
       if (GET_CODE (mult_val) == CONST_INT)
 	{
 	  fprintf (loop_dump_stream, " mult ");
-	  fprintf (loop_dump_stream, HOST_WIDE_INT_PRINT_DEC, INTVAL (mult_val));
+	  fprintf (loop_dump_stream, HOST_WIDE_INT_PRINT_DEC,
+		   HOST_WIDE_INT_DEC_VALUE (INTVAL (mult_val)));
 	}
       else
 	{
@@ -5657,7 +5660,8 @@ record_giv (v, insn, src_reg, dest_reg, mult_val, add_val, benefit,
       if (GET_CODE (add_val) == CONST_INT)
 	{
 	  fprintf (loop_dump_stream, " add ");
-	  fprintf (loop_dump_stream, HOST_WIDE_INT_PRINT_DEC, INTVAL (add_val));
+	  fprintf (loop_dump_stream, HOST_WIDE_INT_PRINT_DEC,
+		   HOST_WIDE_INT_DEC_VALUE (INTVAL (add_val)));
 	}
       else
 	{
@@ -9360,7 +9364,7 @@ instrument_loop_bct (loop_start, loop_end, loop_num_iterations)
 	  fputs ("instrument_bct: Inserting BCT (", loop_dump_stream);
 	  if (GET_CODE (loop_num_iterations) == CONST_INT)
 	    fprintf (loop_dump_stream, HOST_WIDE_INT_PRINT_DEC,
-		     INTVAL (loop_num_iterations));
+		     HOST_WIDE_INT_DEC_VALUE (INTVAL (loop_num_iterations)));
 	  else
 	    fputs ("runtime", loop_dump_stream);
 	  fputs (" iterations)", loop_dump_stream);

@@ -3484,7 +3484,7 @@ output_asm_insn (template, operands)
 	      {
 		if (GET_CODE (operands[c]) == CONST_INT)
 		  fprintf (asm_out_file, HOST_WIDE_INT_PRINT_DEC,
-			   - INTVAL (operands[c]));
+			   HOST_WIDE_INT_DEC_VALUE (- INTVAL (operands[c])));
 		else
 		  {
 		    putc ('-', asm_out_file);
@@ -3619,7 +3619,8 @@ output_addr_const (file, x)
       break;
 
     case CONST_INT:
-      fprintf (file, HOST_WIDE_INT_PRINT_DEC, INTVAL (x));
+      fprintf (file, HOST_WIDE_INT_PRINT_DEC,
+	       HOST_WIDE_INT_DEC_VALUE (INTVAL (x)));
       break;
 
     case CONST:
@@ -3638,7 +3639,8 @@ output_addr_const (file, x)
 	  else if  (CONST_DOUBLE_LOW (x) < 0)
 	    fprintf (file, HOST_WIDE_INT_PRINT_HEX, CONST_DOUBLE_LOW (x));
 	  else
-	    fprintf (file, HOST_WIDE_INT_PRINT_DEC, CONST_DOUBLE_LOW (x));
+	    fprintf (file, HOST_WIDE_INT_PRINT_DEC,
+		     HOST_WIDE_INT_DEC_VALUE (CONST_DOUBLE_LOW (x)));
 	}
       else
 	/* We can't handle floating point constants;

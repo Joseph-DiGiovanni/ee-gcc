@@ -2650,6 +2650,7 @@ changequote([,])dnl
 	mips64r5900el-*-elf*)
 		tm_file="mips/r5900.h mips/elfl64.h mips/abi64.h mips/ee.h"
 		tmake_file=mips/t-ee
+		need_64bit_hwint=yes
 		use_collect2=yes
 		default_languages=c,c++
 		;;
@@ -3592,6 +3593,12 @@ then
     | mips64r5900el-*)
       enable_haifa=yes;;
   esac
+fi
+
+# Some targets need a HOST_WIDE_INT of 64 bits, even on a 32-bit host.
+if test x$need_64bit_hwint = xyes
+then
+  AC_DEFINE(NEED_64BIT_HOST_WIDE_INT)
 fi
 
 # Handle cpp installation.

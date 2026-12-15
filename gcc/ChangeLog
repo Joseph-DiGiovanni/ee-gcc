@@ -1,5 +1,24 @@
 2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* configure.in (mips64r5900el-*-elf*): Set need_64bit_hwint.
+	(NEED_64BIT_HOST_WIDE_INT): Define if need_64bit_hwint is set.
+	* acconfig.h (NEED_64BIT_HOST_WIDE_INT): New.
+	* configure, config.in: Regenerate.
+	* hwint.h (HOST_BITS_PER_WIDE_INT, HOST_WIDE_INT): 64 bits, long
+	long, if NEED_64BIT_HOST_WIDE_INT is defined and long is narrower.
+	(HOST_WIDE_INT_DEC_VALUE): New macro.
+	* dbxout.c, dwarf2out.c, final.c, genattrtab.c, genemit.c,
+	genpeep.c, genrecog.c, loop.c, print-rtl.c, sdbout.c, unroll.c,
+	config/mips/mips.c: Print HOST_WIDE_INT_DEC_VALUE of each value
+	printed with HOST_WIDE_INT_PRINT_DEC.
+	* config/mips/ee.h (HOST_WIDE_INT_DEC_VALUE): Define.
+	* emit-rtl.c (init_emit_once): Clear every word of the floating
+	CONST_DOUBLEs before copying the value in.
+	* c-lex.c (yyprint): On _WIN32 and with WIN32_COMPAT, write the
+	two halves of the high word of a constant.
+
+2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* textio.c (text_format_g): New function.
 	* textio.h (text_format_g): Declare.
 	* config/mips/mips.c: Include textio.h.

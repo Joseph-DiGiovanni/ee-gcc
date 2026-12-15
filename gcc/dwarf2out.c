@@ -2798,7 +2798,8 @@ restart:
       break;
 
     case CONST_INT:
-      sprintf (buf1, HOST_WIDE_INT_PRINT_DEC, INTVAL (x));
+      sprintf (buf1, HOST_WIDE_INT_PRINT_DEC,
+	       HOST_WIDE_INT_DEC_VALUE (INTVAL (x)));
       dyn_string_append (str, buf1);
       break;
 
@@ -2819,7 +2820,7 @@ restart:
 	    sprintf (buf1, HOST_WIDE_INT_PRINT_HEX, CONST_DOUBLE_LOW (x));
 	  else
 	    sprintf (buf1, HOST_WIDE_INT_PRINT_DEC,
-		     CONST_DOUBLE_LOW (x));
+		     HOST_WIDE_INT_DEC_VALUE (CONST_DOUBLE_LOW (x)));
 	  dyn_string_append (str, buf1);
 	}
       else

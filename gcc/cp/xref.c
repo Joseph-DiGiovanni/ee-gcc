@@ -290,7 +290,7 @@ GNU_xref_end_scope (id,inid,prm,keep)
 
   fprintf (xref_file, "SCP %s %d %d %d ",
 	   filename (xf), xs->start, lineno,xs->lid);
-  fprintf (xref_file, HOST_WIDE_INT_PRINT_DEC, inid);
+  fprintf (xref_file, HOST_WIDE_INT_PRINT_DEC, HOST_WIDE_INT_DEC_VALUE (inid));
   fprintf (xref_file, " %s\n", stype);
 
   if (lxs == NULL) cur_scope = xs->outer;

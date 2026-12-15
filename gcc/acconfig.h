@@ -7,6 +7,10 @@
 /* Define if you want expensive run-time checks. */
 #undef ENABLE_CHECKING
 
+/* Define if the target needs a 64-bit HOST_WIDE_INT, even on a host
+   whose long is 32 bits.  */
+#undef NEED_64BIT_HOST_WIDE_INT
+
 /* Define to 1 if NLS is requested.  */
 #undef ENABLE_NLS
 

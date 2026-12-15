@@ -3777,6 +3777,9 @@ init_emit_once (line_numbers)
 	  bzero ((char *) &u, sizeof u);  /* Zero any holes in a structure.  */
 	  u.d = i == 0 ? dconst0 : i == 1 ? dconst1 : dconst2;
 
+	  /* A REAL_VALUE_TYPE may fill fewer words than the rtx has.  */
+	  bzero ((char *) &CONST_DOUBLE_LOW (tem),
+		 (GET_RTX_LENGTH (CONST_DOUBLE) - 2) * sizeof (rtunion));
 	  bcopy ((char *) &u, (char *) &CONST_DOUBLE_LOW (tem), sizeof u);
 	  CONST_DOUBLE_MEM (tem) = cc0_rtx;
 	  PUT_MODE (tem, mode);

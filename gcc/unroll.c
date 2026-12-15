@@ -312,7 +312,7 @@ unroll_loop (loop_end, insn_count, loop_start, end_insert_before,
     {
       fputs ("Loop unrolling: ", loop_dump_stream);
       fprintf (loop_dump_stream, HOST_WIDE_INT_PRINT_DEC,
-	       loop_info->n_iterations);
+	       HOST_WIDE_INT_DEC_VALUE (loop_info->n_iterations));
       fputs (" iterations.\n", loop_dump_stream);
     }
 
@@ -1337,7 +1337,7 @@ precondition_loop_p (loop_start, loop_info,
 	  fputs ("Preconditioning: Success, number of iterations known, ",
 		 loop_dump_stream);
 	  fprintf (loop_dump_stream, HOST_WIDE_INT_PRINT_DEC,
-		   loop_info->n_iterations);
+		   HOST_WIDE_INT_DEC_VALUE (loop_info->n_iterations));
 	  fputs (".\n", loop_dump_stream);
 	}
       return 1;

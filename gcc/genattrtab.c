@@ -4651,7 +4651,8 @@ write_test_expr (exp, flags)
 
     /* Constant integer.  */
     case CONST_INT:
-      printf (HOST_WIDE_INT_PRINT_DEC, XWINT (exp, 0));
+      printf (HOST_WIDE_INT_PRINT_DEC,
+	      HOST_WIDE_INT_DEC_VALUE (XWINT (exp, 0)));
       break;
 
     /* A random C expression.  */

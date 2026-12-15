@@ -176,7 +176,7 @@ static void sdbout_reg_parms		PROTO((tree));
 #define PUT_SDB_INT_VAL(a) \
  do {									\
    fputs ("\t.val\t", asm_out_file);		       			\
-   fprintf (asm_out_file, HOST_WIDE_INT_PRINT_DEC, (HOST_WIDE_INT)(a));	\
+   fprintf (asm_out_file, HOST_WIDE_INT_PRINT_DEC, HOST_WIDE_INT_DEC_VALUE ((HOST_WIDE_INT)(a)));	\
    fprintf (asm_out_file, "%s", SDB_DELIM);				\
  } while (0)
 
@@ -212,7 +212,7 @@ do { fprintf (asm_out_file, "\t.def\t");	\
 #define PUT_SDB_SIZE(a) \
  do {									\
    fputs ("\t.size\t", asm_out_file);					\
-   fprintf (asm_out_file, HOST_WIDE_INT_PRINT_DEC, (HOST_WIDE_INT)(a));	\
+   fprintf (asm_out_file, HOST_WIDE_INT_PRINT_DEC, HOST_WIDE_INT_DEC_VALUE ((HOST_WIDE_INT)(a)));	\
    fprintf (asm_out_file, "%s", SDB_DELIM);				\
  } while(0)
 #endif

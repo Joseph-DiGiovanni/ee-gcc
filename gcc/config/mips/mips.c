@@ -5083,7 +5083,8 @@ print_operand (file, op, letter)
 	     CONST_DOUBLE_HIGH (op), CONST_DOUBLE_LOW (op));
 
   else if (letter == 'd' && GET_CODE(op) == CONST_INT)
-    fprintf (file, HOST_WIDE_INT_PRINT_DEC, (INTVAL(op)));
+    fprintf (file, HOST_WIDE_INT_PRINT_DEC,
+	     HOST_WIDE_INT_DEC_VALUE (INTVAL(op)));
 
   else if (letter == 'z' && GET_CODE (op) == CONST_INT && INTVAL (op) == 0)
     fputs (reg_names[GP_REG_FIRST], file);
@@ -6037,7 +6038,8 @@ save_restore_insns (store_p, large_reg, large_offset, file)
 	    {
 	      fprintf (file, "\tli\t%s,0x%.08lx\t# ",
 		       reg_names[MIPS_TEMP2_REGNUM], (long) base_offset);
-	      fprintf (file, HOST_WIDE_INT_PRINT_DEC, base_offset);
+	      fprintf (file, HOST_WIDE_INT_PRINT_DEC,
+		       HOST_WIDE_INT_DEC_VALUE (base_offset));
 	      fprintf (file, "\n\t%s\t%s,%s,%s\n",
 		       Pmode == DImode ? "daddu" : "addu",
 		       reg_names[MIPS_TEMP2_REGNUM],
@@ -6144,7 +6146,7 @@ save_restore_insns (store_p, large_reg, large_offset, file)
 			      : (store_p) ? "sw" : "lw"),
 			     reg_names[r]);
 		    fprintf (file, HOST_WIDE_INT_PRINT_DEC, 
-			     gp_offset - base_offset);
+			     HOST_WIDE_INT_DEC_VALUE (gp_offset - base_offset));
 		    fprintf (file, "(%s)\n", reg_names[REGNO(base_reg_rtx)]);
 		    if (! store_p
 			&& TARGET_MIPS16
@@ -6256,7 +6258,8 @@ save_restore_insns (store_p, large_reg, large_offset, file)
 	    {
 	      fprintf (file, "\tli\t%s,0x%.08lx\t# ",
 		       reg_names[MIPS_TEMP2_REGNUM], (long) base_offset);
-	      fprintf (file, HOST_WIDE_INT_PRINT_DEC, base_offset);
+	      fprintf (file, HOST_WIDE_INT_PRINT_DEC,
+		       HOST_WIDE_INT_DEC_VALUE (base_offset));
 	      fprintf (file, "\n\t%s\t%s,%s,%s\n",
 		       Pmode == DImode ? "daddu" : "addu",
 		       reg_names[MIPS_TEMP2_REGNUM],
@@ -6299,7 +6302,7 @@ save_restore_insns (store_p, large_reg, large_offset, file)
 			  : (store_p ? "s.d" : "l.d")),
 			 reg_names[regno]);
 		fprintf (file, HOST_WIDE_INT_PRINT_DEC,
-			 fp_offset - base_offset);
+			 HOST_WIDE_INT_DEC_VALUE (fp_offset - base_offset));
 		fprintf (file, "(%s)\n", reg_names[REGNO(base_reg_rtx)]);
 	      }
 

@@ -17,12 +17,18 @@
 
 #ifndef HOST_BITS_PER_WIDE_INT
 
-# if HOST_BITS_PER_LONG > HOST_BITS_PER_INT
-#  define HOST_BITS_PER_WIDE_INT HOST_BITS_PER_LONG
-#  define HOST_WIDE_INT long
+# if defined (NEED_64BIT_HOST_WIDE_INT) && HOST_BITS_PER_LONG < 64
+/* The target needs 64 bits: use long long.  */
+#  define HOST_BITS_PER_WIDE_INT 64
+#  define HOST_WIDE_INT long long
 # else
-#  define HOST_BITS_PER_WIDE_INT HOST_BITS_PER_INT
-#  define HOST_WIDE_INT int
+#  if HOST_BITS_PER_LONG > HOST_BITS_PER_INT
+#   define HOST_BITS_PER_WIDE_INT HOST_BITS_PER_LONG
+#   define HOST_WIDE_INT long
+#  else
+#   define HOST_BITS_PER_WIDE_INT HOST_BITS_PER_INT
+#   define HOST_WIDE_INT int
+#  endif
 # endif
 
 #endif /* ! HOST_BITS_PER_WIDE_INT */
@@ -30,6 +36,11 @@
 
 /* Provide defaults for the way to print a HOST_WIDE_INT
    in various manners.  */
+
+/* The value printed for a HOST_WIDE_INT X with HOST_WIDE_INT_PRINT_DEC
+   in the output and the dumps.  The target configuration may redefine
+   it to print fewer bits.  */
+#define HOST_WIDE_INT_DEC_VALUE(X) (X)
 
 #ifndef HOST_WIDE_INT_PRINT_DEC
 # if HOST_BITS_PER_WIDE_INT == HOST_BITS_PER_INT

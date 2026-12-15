@@ -944,7 +944,7 @@ dbxout_type_fields (type)
 	      dbxout_type (TREE_TYPE (tem), 0, 0);
 	      fputc (',', asmfile);
 	      fprintf (asmfile, HOST_WIDE_INT_PRINT_DEC,
-		       TREE_INT_CST_LOW (DECL_FIELD_BITPOS (tem)));
+		       HOST_WIDE_INT_DEC_VALUE (TREE_INT_CST_LOW (DECL_FIELD_BITPOS (tem))));
 	      fputc (';', asmfile);
 	      continue;
 	    }
@@ -996,10 +996,10 @@ dbxout_type_fields (type)
 	    {
 	      fputc (',', asmfile);
 	      fprintf (asmfile, HOST_WIDE_INT_PRINT_DEC,
-		       TREE_INT_CST_LOW (DECL_FIELD_BITPOS (tem)));
+		       HOST_WIDE_INT_DEC_VALUE (TREE_INT_CST_LOW (DECL_FIELD_BITPOS (tem))));
 	      fputc (',', asmfile);
 	      fprintf (asmfile, HOST_WIDE_INT_PRINT_DEC,
-		       TREE_INT_CST_LOW (DECL_SIZE (tem)));
+		       HOST_WIDE_INT_DEC_VALUE (TREE_INT_CST_LOW (DECL_SIZE (tem))));
 	      fputc (';', asmfile);
 	    }
 	  CHARS (23);
@@ -1046,7 +1046,7 @@ dbxout_type_method_1 (decl, debug_name)
   if (DECL_VINDEX (decl))
     {
       fprintf (asmfile, HOST_WIDE_INT_PRINT_DEC,
-	       TREE_INT_CST_LOW (DECL_VINDEX (decl)));
+	       HOST_WIDE_INT_DEC_VALUE (TREE_INT_CST_LOW (DECL_VINDEX (decl))));
       fputc (';', asmfile);
       dbxout_type (DECL_CONTEXT (decl), 0, 0);
       fprintf (asmfile, ";");
@@ -1243,7 +1243,7 @@ dbxout_range_type (type)
     {
       fputc (';', asmfile);
       fprintf (asmfile, HOST_WIDE_INT_PRINT_DEC,
-	       TREE_INT_CST_LOW (TYPE_MIN_VALUE (type)));
+	       HOST_WIDE_INT_DEC_VALUE (TREE_INT_CST_LOW (TYPE_MIN_VALUE (type))));
     }
   else
     fprintf (asmfile, ";0");
@@ -1252,7 +1252,7 @@ dbxout_range_type (type)
     {
       fputc (';', asmfile);
       fprintf (asmfile, HOST_WIDE_INT_PRINT_DEC,
-	       TREE_INT_CST_LOW (TYPE_MAX_VALUE (type)));
+	       HOST_WIDE_INT_DEC_VALUE (TREE_INT_CST_LOW (TYPE_MAX_VALUE (type))));
       fputc (';', asmfile);
     }
   else
@@ -1439,7 +1439,8 @@ dbxout_type (type, full, show_arg_types)
       fprintf (asmfile, "r");
       dbxout_type_index (integer_type_node);
       fputc (';', asmfile);
-      fprintf (asmfile, HOST_WIDE_INT_PRINT_DEC, int_size_in_bytes (type));
+      fprintf (asmfile, HOST_WIDE_INT_PRINT_DEC,
+	       HOST_WIDE_INT_DEC_VALUE (int_size_in_bytes (type)));
       fputs (";0;", asmfile);
       CHARS (13);
       break;
@@ -1449,7 +1450,7 @@ dbxout_type (type, full, show_arg_types)
 	{
 	  fputs ("@s", asmfile);
 	  fprintf (asmfile, HOST_WIDE_INT_PRINT_DEC,
-		   BITS_PER_UNIT * int_size_in_bytes (type));
+		   HOST_WIDE_INT_DEC_VALUE (BITS_PER_UNIT * int_size_in_bytes (type)));
 	  fputs (";-20;", asmfile);
 	}
       else
@@ -1468,7 +1469,7 @@ dbxout_type (type, full, show_arg_types)
 	{
 	  fputs ("@s", asmfile);
 	  fprintf (asmfile, HOST_WIDE_INT_PRINT_DEC,
-		   BITS_PER_UNIT * int_size_in_bytes (type));
+		   HOST_WIDE_INT_DEC_VALUE (BITS_PER_UNIT * int_size_in_bytes (type)));
 	  fputs (";-16;", asmfile);
 	}
       else /* Define as enumeral type (False, True) */
@@ -1491,7 +1492,7 @@ dbxout_type (type, full, show_arg_types)
 	  dbxout_type_index (type);
 	  fputc (';', asmfile);
 	  fprintf (asmfile, HOST_WIDE_INT_PRINT_DEC,
-		   int_size_in_bytes (TREE_TYPE (type)));
+		   HOST_WIDE_INT_DEC_VALUE (int_size_in_bytes (TREE_TYPE (type))));
 	  fputs (";0;", asmfile);
 	  CHARS (12);		/* The number is probably incorrect here.  */
 	}
@@ -1500,7 +1501,8 @@ dbxout_type (type, full, show_arg_types)
 	  /* Output a complex integer type as a structure,
 	     pending some other way to do it.  */
 	  fputc ('s', asmfile);
-	  fprintf (asmfile, HOST_WIDE_INT_PRINT_DEC, int_size_in_bytes (type));
+	  fprintf (asmfile, HOST_WIDE_INT_PRINT_DEC,
+		   HOST_WIDE_INT_DEC_VALUE (int_size_in_bytes (type)));
 
 	  fprintf (asmfile, "real:");
 	  CHARS (10);
@@ -1524,7 +1526,7 @@ dbxout_type (type, full, show_arg_types)
 	  have_used_extensions = 1;
 	  fputs ("@s", asmfile);
 	  fprintf (asmfile, HOST_WIDE_INT_PRINT_DEC,
-		   BITS_PER_UNIT * int_size_in_bytes (type));
+		   HOST_WIDE_INT_DEC_VALUE (BITS_PER_UNIT * int_size_in_bytes (type)));
 	  fputc (';', asmfile);
 	  /* Check if a bitstring type, which in Chill is
 	     different from a [power]set.  */
@@ -1543,7 +1545,7 @@ dbxout_type (type, full, show_arg_types)
 	  have_used_extensions = 1;
 	  fputs ("@s", asmfile);
 	  fprintf (asmfile, HOST_WIDE_INT_PRINT_DEC,
-		   BITS_PER_UNIT * int_size_in_bytes (type));
+		   HOST_WIDE_INT_DEC_VALUE (BITS_PER_UNIT * int_size_in_bytes (type)));
 	  fputc (';', asmfile);
 	  fprintf (asmfile, "@S;");
 	  putc ('S', asmfile);
@@ -1628,7 +1630,7 @@ dbxout_type (type, full, show_arg_types)
 	/* Identify record or union, and print its size.  */
 	fputc (((TREE_CODE (type) == RECORD_TYPE) ? 's' : 'u'), asmfile);
 	fprintf (asmfile, HOST_WIDE_INT_PRINT_DEC,
-		 int_size_in_bytes (type));
+		 HOST_WIDE_INT_DEC_VALUE (int_size_in_bytes (type)));
 
 	if (use_gnu_debug_info_extensions)
 	  {
@@ -1652,7 +1654,7 @@ dbxout_type (type, full, show_arg_types)
 		      : '0',
 		      asmfile);
 		fprintf (asmfile, HOST_WIDE_INT_PRINT_DEC,
-			 TREE_INT_CST_LOW (BINFO_OFFSET (child)) * BITS_PER_UNIT);
+			 HOST_WIDE_INT_DEC_VALUE (TREE_INT_CST_LOW (BINFO_OFFSET (child)) * BITS_PER_UNIT));
 		fputc (',', asmfile);
 		CHARS (15);
 		dbxout_type (BINFO_TYPE (child), 0, 0);
@@ -1667,10 +1669,10 @@ dbxout_type (type, full, show_arg_types)
 		dbxout_type (BINFO_TYPE (child), full, 0);
 		fputc (',', asmfile);
 		fprintf (asmfile, HOST_WIDE_INT_PRINT_DEC,
-			 TREE_INT_CST_LOW (BINFO_OFFSET (child)) * BITS_PER_UNIT);
+			 HOST_WIDE_INT_DEC_VALUE (TREE_INT_CST_LOW (BINFO_OFFSET (child)) * BITS_PER_UNIT));
 		fputc (',', asmfile);
 		fprintf (asmfile, HOST_WIDE_INT_PRINT_DEC,
-			 TREE_INT_CST_LOW (DECL_SIZE (TYPE_NAME (BINFO_TYPE (child)))) * BITS_PER_UNIT);
+			 HOST_WIDE_INT_DEC_VALUE (TREE_INT_CST_LOW (DECL_SIZE (TYPE_NAME (BINFO_TYPE (child)))) * BITS_PER_UNIT));
 		fputc (';', asmfile);
 		CHARS (20);
 	      }
@@ -1746,7 +1748,7 @@ dbxout_type (type, full, show_arg_types)
 	  else if (TREE_INT_CST_HIGH (TREE_VALUE (tem)) == -1
 		   && TREE_INT_CST_LOW (TREE_VALUE (tem)) < 0)
 	    fprintf (asmfile, HOST_WIDE_INT_PRINT_DEC,
-		     TREE_INT_CST_LOW (TREE_VALUE (tem)));
+		     HOST_WIDE_INT_DEC_VALUE (TREE_INT_CST_LOW (TREE_VALUE (tem))));
 	  else
 	    print_int_cst_octal (TREE_VALUE (tem));
 	  fprintf (asmfile, ",");
@@ -2184,7 +2186,8 @@ dbxout_symbol (decl, local)
 #else
 		  fprintf (asmfile, "%s \"%s:c=i", ASM_STABS_OP, name);
 
-		  fprintf (asmfile, HOST_WIDE_INT_PRINT_DEC, ival);
+		  fprintf (asmfile, HOST_WIDE_INT_PRINT_DEC,
+			   HOST_WIDE_INT_DEC_VALUE (ival));
 		  fprintf (asmfile, "\",0x%x,0,0,0\n", N_LSYM);
 #endif
 		  return;

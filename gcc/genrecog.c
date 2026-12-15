@@ -1407,7 +1407,8 @@ write_tree_1 (tree, prevpos, afterward, type)
 	         for 1 << 31 .  */
 	      HOST_WIDE_INT offset = p->elt_zero_wide == -2147483647 - 1;
 	      printf ("XWINT (x%d, 0) == ", depth);
-	      printf (HOST_WIDE_INT_PRINT_DEC, p->elt_zero_wide + offset);
+	      printf (HOST_WIDE_INT_PRINT_DEC,
+		      HOST_WIDE_INT_DEC_VALUE (p->elt_zero_wide + offset));
 	      printf ("%s && ", offset ? "-1" : "");
 	    }
 	  if (p->veclen)

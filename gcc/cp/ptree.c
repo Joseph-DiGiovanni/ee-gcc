@@ -71,11 +71,14 @@ print_lang_type (file, node, indent)
     {
       indent_to (file, indent + 3);
       fputs ("index ", file);
-      fprintf (file, HOST_WIDE_INT_PRINT_DEC, TEMPLATE_TYPE_IDX (node));
+      fprintf (file, HOST_WIDE_INT_PRINT_DEC,
+	       HOST_WIDE_INT_DEC_VALUE (TEMPLATE_TYPE_IDX (node)));
       fputs (" level ", file);
-      fprintf (file, HOST_WIDE_INT_PRINT_DEC, TEMPLATE_TYPE_LEVEL (node));
+      fprintf (file, HOST_WIDE_INT_PRINT_DEC,
+	       HOST_WIDE_INT_DEC_VALUE (TEMPLATE_TYPE_LEVEL (node)));
       fputs (" orig_level ", file);
-      fprintf (file, HOST_WIDE_INT_PRINT_DEC, TEMPLATE_TYPE_ORIG_LEVEL (node));
+      fprintf (file, HOST_WIDE_INT_PRINT_DEC,
+	       HOST_WIDE_INT_DEC_VALUE (TEMPLATE_TYPE_ORIG_LEVEL (node)));
       return;
     }
 
@@ -173,11 +176,14 @@ lang_print_xnode (file, node, indent)
     case TEMPLATE_PARM_INDEX:
       indent_to (file, indent + 3);
       fputs ("index ", file);
-      fprintf (file, HOST_WIDE_INT_PRINT_DEC, TEMPLATE_PARM_IDX (node));
+      fprintf (file, HOST_WIDE_INT_PRINT_DEC,
+	       HOST_WIDE_INT_DEC_VALUE (TEMPLATE_PARM_IDX (node)));
       fputs (" level ", file);
-      fprintf (file, HOST_WIDE_INT_PRINT_DEC, TEMPLATE_PARM_LEVEL (node));
+      fprintf (file, HOST_WIDE_INT_PRINT_DEC,
+	       HOST_WIDE_INT_DEC_VALUE (TEMPLATE_PARM_LEVEL (node)));
       fputs (" orig_level ", file);
-      fprintf (file, HOST_WIDE_INT_PRINT_DEC, TEMPLATE_PARM_ORIG_LEVEL (node));
+      fprintf (file, HOST_WIDE_INT_PRINT_DEC,
+	       HOST_WIDE_INT_DEC_VALUE (TEMPLATE_PARM_ORIG_LEVEL (node)));
       break;
     default:
       break;

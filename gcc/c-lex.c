@@ -338,6 +338,15 @@ yyprint (file, yychar, yylval)
 
     case CONSTANT:
       t = yylval.ttype;
+#if (defined (_WIN32) || defined (WIN32_COMPAT)) && HOST_BITS_PER_WIDE_INT == 64 && HOST_BITS_PER_LONG == 32
+      /* For compatibility with SN Systems' GCC 2.95.3, print the two
+	 halves of the high word of the constant.  */
+      if (TREE_CODE (t) == INTEGER_CST)
+	fprintf (file, " 0x%lx%016lx",
+		 (unsigned long) TREE_INT_CST_HIGH (t),
+		 (unsigned long) ((unsigned HOST_WIDE_INT) TREE_INT_CST_HIGH (t)
+				  >> 32));
+#else
       if (TREE_CODE (t) == INTEGER_CST)
 	fprintf (file,
 #if HOST_BITS_PER_WIDE_INT == 64
@@ -358,6 +367,7 @@ yyprint (file, yychar, yylval)
 #endif
 #endif
 		 TREE_INT_CST_HIGH (t), TREE_INT_CST_LOW (t));
+#endif
       break;
     }
 }

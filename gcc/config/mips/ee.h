@@ -69,6 +69,12 @@ Boston, MA 02111-1307, USA.  */
 #undef FUNCTION_BOUNDARY
 #define FUNCTION_BOUNDARY 64
 
+/* For compatibility with SN Systems' GCC 2.95.3, a HOST_WIDE_INT
+   printed in decimal in the assembler output and the dumps shows its
+   low 32 bits, signed; in hexadecimal it shows whole.  */
+#undef HOST_WIDE_INT_DEC_VALUE
+#define HOST_WIDE_INT_DEC_VALUE(X) ((HOST_WIDE_INT) (int) (X))
+
 /* Uninitialized statics go to .bss (.sbss within -G), as a label, then
    the alignment and the size, between .section and .previous.  */
 #define ASM_OUTPUT_ALIGNED_LOCAL(STREAM, NAME, SIZE, ALIGN)		\

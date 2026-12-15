@@ -231,7 +231,8 @@ print_rtx (in_rtx)
 
       case 'w':
 	fprintf (outfile, " ");
-	fprintf (outfile, HOST_WIDE_INT_PRINT_DEC, XWINT (in_rtx, i));
+	fprintf (outfile, HOST_WIDE_INT_PRINT_DEC,
+		 HOST_WIDE_INT_DEC_VALUE (XWINT (in_rtx, i)));
 	fprintf (outfile, " [");
 	fprintf (outfile, HOST_WIDE_INT_PRINT_HEX, XWINT (in_rtx, i));
 	fprintf (outfile, "]");

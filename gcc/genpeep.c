@@ -327,7 +327,8 @@ match_rtx (x, path, fail_label)
 	    }
 
 	  printf ("  if (XWINT (x, %d) != ", i);
-	  printf (HOST_WIDE_INT_PRINT_DEC, XWINT (x, i));
+	  printf (HOST_WIDE_INT_PRINT_DEC,
+		  HOST_WIDE_INT_DEC_VALUE (XWINT (x, i)));
 	  printf (") goto L%d;\n", fail_label);
 	}
       else if (fmt[i] == 's')
