@@ -1,5 +1,11 @@
 2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* tree.c (get_file_function_name_long): Always use the input file
+	name, after weak_global_object_name.
+	(first_global_object_name): Do not declare.
+
+2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* config/mips/ee.h (ASM_OUTPUT_ALIGNED_BSS): Define.
 	(ASM_OUTPUT_ALIGNED_LOCAL): Output a .size directive.
 

@@ -4878,7 +4878,6 @@ dump_tree_statistics ()
 #endif	/* NO_DOT_IN_LABEL */
 #endif	/* NO_DOLLAR_IN_LABEL */
 
-extern char * first_global_object_name;
 extern char * weak_global_object_name;
 
 /* Appends 6 random characters to TEMPLATE to (hopefully) avoid name
@@ -4937,57 +4936,44 @@ get_file_function_name_long (type)
 {
   char *buf;
   register char *p;
+  const char *name = weak_global_object_name;
+  const char *file = main_input_filename;
 
-  if (first_global_object_name)
-    p = first_global_object_name;
-  else
-    {
-      /* We don't have anything that we know to be unique to this translation
-	 unit, so use what we do have and throw in some randomness.  */
+  /* Always name the functions after the input file, with some
+     randomness, even when the file defines a global object; before
+     the file, the name of the last weak or one-only public function
+     output before the file's first global object.  */
+  if (! name)
+    name = "";
+  if (! file)
+    file = input_filename;
 
-      const char *name = weak_global_object_name;
-      const char *file = main_input_filename;
-
-      if (! name)
-	name = "";
-      if (! file)
-	file = input_filename;
-
-      p = (char *) alloca (7 + strlen (name) + strlen (file));
-
-      sprintf (p, "%s%s", name, file);
-      append_random_chars (p);
-    }
+  p = (char *) alloca (7 + strlen (name) + strlen (file));
+  sprintf (p, "%s%s", name, file);
+  append_random_chars (p);
 
   buf = (char *) alloca (sizeof (FILE_FUNCTION_FORMAT) + strlen (p)
 			 + strlen (type));
 
   /* Set up the name of the file-level functions we may need.  */
-  /* Use a global object (which is already required to be unique over
-     the program) rather than the file name (which imposes extra
-     constraints).  -- Raeburn@MIT.EDU, 10 Jan 1990.  */
   sprintf (buf, FILE_FUNCTION_FORMAT, type, p);
 
-  /* Don't need to pull weird characters out of global names.  */
-  if (p != first_global_object_name)
-    {
-      for (p = buf+11; *p; p++)
-	if (! ((*p >= '0' && *p <= '9')
+  for (p = buf+11; *p; p++)
+    if (! ((*p >= '0' && *p <= '9')
 #if 0 /* we always want labels, which are valid C++ identifiers (+ `$') */
 #ifndef ASM_IDENTIFY_GCC	/* this is required if `.' is invalid -- k. raeburn */
-	       || *p == '.'
+	   || *p == '.'
 #endif
 #endif
 #ifndef NO_DOLLAR_IN_LABEL	/* this for `$'; unlikely, but... -- kr */
-	       || *p == '$'
+	   || *p == '$'
 #endif
 #ifndef NO_DOT_IN_LABEL		/* this for `.'; unlikely, but...  */
-	       || *p == '.'
+	   || *p == '.'
 #endif
-	       || (*p >= 'A' && *p <= 'Z')
-	       || (*p >= 'a' && *p <= 'z')))
-	  *p = '_';
-    }
+	   || (*p >= 'A' && *p <= 'Z')
+	   || (*p >= 'a' && *p <= 'z')))
+      *p = '_';
 
   return get_identifier (buf);
 }
