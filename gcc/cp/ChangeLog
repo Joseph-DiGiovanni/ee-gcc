@@ -1,3 +1,8 @@
+2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
+	* init.c (init_init_processing): Align the array cookie like a
+	long long (16 bytes).
+
 2026-12-13  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
 	* tree.c (cp_build_qualified_type): If we're asking for the
