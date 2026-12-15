@@ -179,3 +179,6 @@ Boston, MA 02111-1307, USA.  */
   (debug_info_level <= DINFO_LEVEL_TERSE					\
    || (write_symbols != DBX_DEBUG && write_symbols != SDB_DEBUG)	\
    || flag_force_link_once)
+
+/* `#pragma weak NAME [= VALUE]' (not `#pragma pack').  */
+#define HANDLE_PRAGMA_WEAK 1
