@@ -41,6 +41,8 @@ DEFINE_LANG_NAME ("C++")
   { "-fno-default-inline", "Do not inline member functions by default"},
   { "-frtti", "" },
   { "-fno-rtti", "Do not generate run time type descriptor information" },
+  { "-fembedded-cxx", "Implement Embedded C++ specification" },
+  { "-fno-embedded-cxx", "" },
   { "-felide-constructors", "" },
   { "-fno-elide-constructors", "" },
   { "-fenum-int-equiv", "" },

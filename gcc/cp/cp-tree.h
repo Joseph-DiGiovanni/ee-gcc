@@ -550,6 +550,10 @@ extern int flag_vtable_gc;
    The value of this flag is ignored if -pedantic is specified.  */
 extern int flag_permissive;
 
+/* Nonzero means the features Embedded C++ leaves out are diagnosed
+   (-fembedded-cxx).  */
+extern int flag_embedded_cxx;
+
 /* Nonzero if we want to obey access control semantics.  */
 
 extern int flag_access_control;

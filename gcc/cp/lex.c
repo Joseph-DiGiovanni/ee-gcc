@@ -85,6 +85,7 @@ static int token_cmp PROTO((int *, int *));
 #endif
 #endif
 static void begin_definition_of_inclass_inline PROTO((struct pending_inline*));
+static void check_embedded_cxx PROTO((int, enum rid));
 
 /* Given a file name X, return the nondirectory portion.
    Keep in mind that X can be computed more than once.  */
@@ -3459,6 +3460,8 @@ real_yylex ()
 		}
 
 	      value = (int) ptr->token;
+	      if (flag_embedded_cxx)
+		check_embedded_cxx (value, ptr->rid);
 	    }
 	}
 
@@ -5030,3 +5033,68 @@ handle_generic_pragma (token)
     }
 }
 #endif /* HANDLE_GENERIC_PRAGMAS */
+
+/* -fembedded-cxx: diagnose the keyword TOKEN (RID its reserved word id)
+   if it starts a feature Embedded C++ leaves out.  Templates and
+   namespaces (`namespace' and `using') share one first use: after the
+   first of either, both are `further uses' (`template' then `namespace'
+   gives `further uses of namespaces').  Exception handling (`try',
+   `catch', `throw') has its own.  typeid, the casts and mutable are named
+   at each use.  */
+
+static void
+check_embedded_cxx (token, rid)
+     int token;
+     enum rid rid;
+{
+  static int used[2];
+  int group = -1;
+  const char *what;
+
+  switch (token)
+    {
+    case TEMPLATE:
+      group = 0, what = "templates";
+      break;
+    case NAMESPACE:
+    case USING:
+      group = 0, what = "namespaces";
+      break;
+    case TRY:
+    case CATCH:
+    case THROW:
+      group = 1, what = "exception handling";
+      break;
+    case TYPEID:
+      what = "typeid";
+      break;
+    case DYNAMIC_CAST:
+      what = "dynamic_cast";
+      break;
+    case STATIC_CAST:
+      what = "static_cast";
+      break;
+    case REINTERPRET_CAST:
+      what = "reinterpret_cast";
+      break;
+    case CONST_CAST:
+      what = "const_cast";
+      break;
+    case SCSPEC:
+      if (rid != RID_MUTABLE)
+	return;
+      what = "mutable";
+      break;
+    default:
+      return;
+    }
+
+  if (group >= 0 && used[group])
+    pedwarn ("further uses of %s with Embedded C++ enabled", what);
+  else
+    {
+      pedwarn ("Embedded C++ prohibits use of %s", what);
+      if (group >= 0)
+	used[group] = 1;
+    }
+}

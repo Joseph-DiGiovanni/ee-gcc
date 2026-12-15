@@ -12398,6 +12398,8 @@ xref_basetypes (code_type_node, name, ref, binfo)
     }
 
   len = list_length (binfo);
+  if (flag_embedded_cxx && len > 1)
+    pedwarn ("Embedded C++ prohibits multiple inheritance");
   push_obstacks (TYPE_OBSTACK (ref), TYPE_OBSTACK (ref));
 
   /* First, make sure that any templates in base-classes are

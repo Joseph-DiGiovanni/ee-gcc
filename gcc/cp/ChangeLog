@@ -1,5 +1,17 @@
 2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* cp-tree.h (flag_embedded_cxx): Declare.
+	* decl2.c (flag_embedded_cxx): New.
+	(lang_decode_option): Take -fembedded-cxx.
+	* lang-options.h: Add -fembedded-cxx.
+	* lang-specs.h: Define __EMBEDDED_CXX__ for -fembedded-cxx.
+	* lex.c (check_embedded_cxx): New function.
+	(real_yylex): Call it.
+	* decl.c (xref_basetypes): Diagnose multiple inheritance with
+	-fembedded-cxx.
+
+2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* class.c (finish_struct_1): Call output_offset_info.
 
 2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>

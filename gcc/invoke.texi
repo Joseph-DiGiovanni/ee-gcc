@@ -995,6 +995,11 @@ not according to the place where they are first instantiated.
 
 This option is deprecated.
 
+@item -fembedded-cxx
+Warn about the use of what the Embedded C++ subset of C++ leaves out:
+templates, namespaces, exception handling, run-time type information,
+the new-style casts and multiple inheritance.
+
 @item -ffor-scope
 @itemx -fno-for-scope
 If -ffor-scope is specified, the scope of variables declared in

@@ -435,6 +435,14 @@ int flag_vtable_gc;
 
 int flag_permissive;
 
+/* -fembedded-cxx: Embedded C++.  Its keywords for templates, namespaces,
+   exception handling, typeid, the new-style casts and mutable, and
+   multiple inheritance are pedwarns; it also turns off exceptions and
+   RTTI and turns on vtable thunks, in order with the other options
+   (`-fembedded-cxx -fexceptions' has exceptions).  */
+
+int flag_embedded_cxx;
+
 /* Table of language-dependent -f options.
    STRING is the option name.  VARIABLE is the address of the variable.
    ON_VALUE is the value to store in VARIABLE
@@ -574,6 +582,19 @@ lang_decode_option (argc, argv)
       else if (!strcmp (p, "no-guiding-decls"))
 	{
 	  flag_guiding_decls = 0;
+	  found = 1;
+	}
+      else if (!strcmp (p, "embedded-cxx"))
+	{
+	  flag_embedded_cxx = 1;
+	  flag_exceptions = 0;
+	  flag_rtti = 0;
+	  flag_vtable_thunks = 1;
+	  found = 1;
+	}
+      else if (!strcmp (p, "no-embedded-cxx"))
+	{
+	  flag_embedded_cxx = 0;
 	  found = 1;
 	}
       else if (!strcmp (p, "new-abi"))
