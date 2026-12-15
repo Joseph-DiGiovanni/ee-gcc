@@ -1,3 +1,11 @@
+2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
+	* config/mips/mips.c (save_restore_insns): Save the general
+	registers lowest number first, from the top of the save area, when
+	they are saved in TImode.  Save $31 in DImode then if TARGET_64BIT.
+	(compute_frame_size): Count two words per general register saved
+	in TImode in num_gp; do not count the $gp that -mabicalls saves.
+
 2026-12-14  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
 	* testsuite/ee: New directory.
