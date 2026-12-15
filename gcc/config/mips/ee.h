@@ -69,6 +69,23 @@ Boston, MA 02111-1307, USA.  */
 #undef FUNCTION_BOUNDARY
 #define FUNCTION_BOUNDARY 64
 
+/* `cpp -v' prints its version and nothing after it.  */
+#undef TARGET_VERSION
+#define TARGET_VERSION
+
+/* The include defaults of SN Systems' GCC 2.95.3: four directories
+   with empty names, which are skipped, then /usr/include, a C system
+   directory.  */
+#define INCLUDE_DEFAULTS				\
+  {							\
+    { "", "G++", 1, 1, 0 },				\
+    { "", 0, 0, 1, 0 },					\
+    { "", "BINUTILS", 0, 0, 0 },			\
+    { "", "GCC", 0, 0, 0 },				\
+    { "/usr/include", 0, 0, 0, 0 },			\
+    { 0, 0, 0, 0, 0 }					\
+  }
+
 /* For compatibility with SN Systems' GCC 2.95.3, a HOST_WIDE_INT
    printed in decimal in the assembler output and the dumps shows its
    low 32 bits, signed; in hexadecimal it shows whole.  */
