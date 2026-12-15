@@ -1,5 +1,31 @@
 2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* config/mips/mips.h (mips_vu0_string, mips_vu0_last): Declare.
+	(TARGET_OPTIONS): Add VU0_TARGET_OPTIONS.
+	(VU0_TARGET_OPTIONS): New.
+	(FIRST_PSEUDO_REGISTER): Add the VU0 registers.
+	(FIXED_REGISTERS, CALL_USED_REGISTERS, REG_ALLOC_ORDER)
+	(REG_CLASS_NAMES): Use the VU_ macros.
+	(VU_FIXED_REGISTERS, VU_CALL_USED_REGISTERS, VU_REG_FIRST)
+	(VU_REG_LAST, VU_REG_NUM, VU_REG_P, VU_REG_CLASS_NAMES)
+	(VU_REG_CLASS_P, VU_REG_ALLOC_ORDER): New.
+	(CONDITIONAL_REGISTER_USAGE): Fix the VU0 registers not given by
+	-mvu0-use-vf0-.
+	(HARD_REGNO_NREGS, enum reg_class, REG_CLASS_CONTENTS)
+	(SECONDARY_OUTPUT_RELOAD_CLASS): Handle the VU0 registers.
+	* config/mips/mips.c (mips_vu0_string, mips_vu0_last): New.
+	(mips_reg_names, mips_sw_reg_names, mips_regno_to_class): Add
+	the VU0 registers.
+	(mips_move_ti): Move to and from VU0 registers.
+	(override_options): Parse -mvu0-use-vf0-.  Constraint letters j,
+	q, u, v and w.
+	* config/mips/mips.md (type): Add vu0.
+	(vu0_alu): New function unit.
+	(movti_internal): Add the VU0 alternatives.
+	* invoke.texi: Document -mvu0-use-vf0-vf<n>.
+
+2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* version.c: Bump to 2.9-ee-991111b.
 	(version_build, version_host_compiler): New.
 	* toplev.c (main): Append version_build to version_string.

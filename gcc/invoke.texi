@@ -4866,6 +4866,10 @@ The defaults are 3 for loops and functions and 2 for jumps.
 Skip at most @var{num} bytes (0 to 32767) to align a loop, a jump target
 or a function as the @samp{-malign-} options ask.
 
+@item -mvu0-use-vf0-vf@var{num}
+Let the register allocator use the vector unit 0 registers up to
+@samp{$vf@var{num}} for 128-bit values.
+
 @item -mmips-as
 Generate code for the MIPS assembler, and invoke @file{mips-tfile} to
 add normal debug information.  This is the default for all

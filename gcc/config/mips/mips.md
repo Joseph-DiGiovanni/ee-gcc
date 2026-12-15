@@ -56,11 +56,15 @@
 ;; fcmp		floating point compare
 ;; fcvt		floating point convert
 ;; fsqrt	floating point square root
+;; vload	load of a VU0 register (lqc2)
+;; vstore	store of a VU0 register (sqc2)
+;; vxfer	transfer between a general and a VU0 register (qmtc2, qmfc2)
+;; vmove	move between VU0 registers
 ;; multi	multiword sequence (or user asm statements)
 ;; nop		no operation
 
 (define_attr "type"
-  "unknown,branch,jump,call,load,store,move,xfer,hilo,arith,darith,imul,idiv,icmp,fadd,fmul,fmadd,fdiv,fabs,fneg,fcmp,fcvt,fsqrt,multi,nop"
+  "unknown,branch,jump,call,load,store,move,xfer,hilo,arith,darith,imul,idiv,icmp,fadd,fmul,fmadd,fdiv,fabs,fneg,fcmp,fcvt,fsqrt,vload,vstore,vxfer,vmove,multi,nop"
   (const_string "unknown"))
 
 ;; Main data type used by the insn
@@ -520,7 +524,7 @@
 ;; The R5900 issues two instructions a cycle: two integer pipelines (alu),
 ;; one load/store pipeline, two multiply/divide units (the second one is
 ;; used by mult1/div1), the FPU (fmac, fdiv, and flop for every FPU
-;; operation).
+;; operation) and the macro mode of VU0.
 
 (define_function_unit "memory" 1 0
   (and (eq_attr "type" "store") (eq_attr "cpu" "r5900"))
@@ -557,6 +561,21 @@
        (eq_attr "cpu" "r5900"))
   1 0)
 
+(define_function_unit "vu0_alu" 1 0
+  (and (eq_attr "type" "vmove") (eq_attr "cpu" "r5900"))
+  2 0)
+
+(define_function_unit "vu0" 1 0
+  (and (eq_attr "type" "vxfer,vmove") (eq_attr "cpu" "r5900"))
+  1 0)
+
+(define_function_unit "vu0" 1 0
+  (and (eq_attr "type" "vload,vstore") (eq_attr "cpu" "r5900"))
+  3 0)
+
+(define_function_unit "memory" 1 0
+  (and (eq_attr "type" "vload,vstore") (eq_attr "cpu" "r5900"))
+  2 0)
 
 ;; The following functional units do not use the cpu type, and use
 ;; much less memory in genattrtab.c.
@@ -5257,16 +5276,16 @@ move\\t%0,%z4\\n\\
 ;; the host's word (both with an upper doubleword copied up with
 ;; pcpyld).
 (define_insn "movti_internal"
-  [(set (match_operand:TI 0 "nonimmediate_operand" "=d,d,d,R,m,d,d,d,d,d")
-	(match_operand:TI 1 "general_operand" "d,R,m,d,d,J,K,L,M,NF"))]
+  [(set (match_operand:TI 0 "nonimmediate_operand" "=d,j,j,d,d,d,R,m,j,j,R,m,d,d,d,d,d")
+	(match_operand:TI 1 "general_operand" "d,j,d,j,R,m,d,d,R,m,j,j,J,K,L,M,NF"))]
   "TARGET_MIPS5900
    && (register_operand (operands[0], TImode)
        || register_operand (operands[1], TImode)
        || operands[1] == const0_rtx)"
   "* return mips_move_ti (operands, insn);"
-  [(set_attr "type"	"move,load,load,store,store,arith,arith,arith,arith,arith")
+  [(set_attr "type"	"move,vmove,vxfer,vxfer,load,load,store,store,vload,vload,vstore,vstore,arith,arith,arith,arith,arith")
    (set_attr "mode"	"TI")
-   (set_attr "length"	"1,1,1,1,1,1,2,2,8,15")])
+   (set_attr "length"	"1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,8,15")])
 
 (define_expand "movdi"
   [(set (match_operand:DI 0 "nonimmediate_operand" "")

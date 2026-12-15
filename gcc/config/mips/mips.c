@@ -226,6 +226,11 @@ const char *mips_no_mips16_string;
    set this option if such an option is used.  */
 const char *mips_explicit_type_size_string;
 
+/* The -mvu0-use-vf0-vf<n> option, and the last VU0 register it lets the
+   compiler allocate (vf1 to vf<n>; none without the option).  */
+const char *mips_vu0_string;
+int mips_vu0_last;
+
 /* Whether we are generating mips16 hard float code.  In mips16 mode
    we always set TARGET_SOFT_FLOAT; this variable is nonzero if
    -msoft-float was not specified by the user, which means that we
@@ -340,7 +345,11 @@ char mips_reg_names[][8] =
  "$f16", "$f17", "$f18", "$f19", "$f20", "$f21", "$f22", "$f23",
  "$f24", "$f25", "$f26", "$f27", "$f28", "$f29", "$f30", "$f31",
  "hi",   "lo",   "accum","$fcc0","$fcc1","$fcc2","$fcc3","$fcc4",
- "$fcc5","$fcc6","$fcc7","$rap", "hi1", "lo1", "accum1"
+ "$fcc5","$fcc6","$fcc7","$rap", "hi1", "lo1", "accum1",
+ "vf0",  "vf1",  "vf2",  "vf3",  "vf4",  "vf5",  "vf6",  "vf7",
+ "vf8",  "vf9",  "vf10", "vf11", "vf12", "vf13", "vf14", "vf15",
+ "vf16", "vf17", "vf18", "vf19", "vf20", "vf21", "vf22", "vf23",
+ "vf24", "vf25", "vf26", "vf27", "vf28", "vf29", "vf30", "vf31"
 };
 
 /* Mips software names for the registers, used to overwrite the
@@ -357,7 +366,11 @@ char mips_sw_reg_names[][8] =
   "$f16", "$f17", "$f18", "$f19", "$f20", "$f21", "$f22", "$f23",
   "$f24", "$f25", "$f26", "$f27", "$f28", "$f29", "$f30", "$f31",
   "hi",   "lo",   "accum","$fcc0","$fcc1","$fcc2","$fcc3","$fcc4",
-  "$fcc5","$fcc6","$fcc7","$rap", "hi1", "lo1", "accum1"
+  "$fcc5","$fcc6","$fcc7","$rap", "hi1", "lo1", "accum1",
+  "vf0",  "vf1",  "vf2",  "vf3",  "vf4",  "vf5",  "vf6",  "vf7",
+  "vf8",  "vf9",  "vf10", "vf11", "vf12", "vf13", "vf14", "vf15",
+  "vf16", "vf17", "vf18", "vf19", "vf20", "vf21", "vf22", "vf23",
+  "vf24", "vf25", "vf26", "vf27", "vf28", "vf29", "vf30", "vf31"
 };
 
 /* Map hard register number to register class */
@@ -382,7 +395,15 @@ enum reg_class mips_regno_to_class[] =
   HI_REG,	LO_REG,		HILO_REG,	ST_REGS,
   ST_REGS,	ST_REGS,	ST_REGS,	ST_REGS,
   ST_REGS,	ST_REGS,	ST_REGS,	GR_REGS,
-  HI1_REG,	LO1_REG,	HILO1_REG
+  HI1_REG,	LO1_REG,	HILO1_REG,
+  VU_REGS,	VU_REGS,	VU_REGS,	VU_REGS,
+  VU_REGS,	VU_REGS,	VU_REGS,	VU_REGS,
+  VU_REGS,	VU_REGS,	VU_REGS,	VU_REGS,
+  VU_REGS,	VU_REGS,	VU_REGS,	VU_REGS,
+  VU_REGS,	VU_REGS,	VU_REGS,	VU_REGS,
+  VU_REGS,	VU_REGS,	VU_REGS,	VU_REGS,
+  VU_REGS,	VU_REGS,	VU_REGS,	VU_REGS,
+  VU_REGS,	VU_REGS,	VU_REGS,	VU_REGS
 };
 
 /* Map register constraint character to register class.  */
@@ -2062,8 +2083,8 @@ mips_move_1word (operands, insn, unsignedp)
 /* Return the appropriate instructions to move 2 words */
 
 /* Return the instructions for a 128-bit move on the R5900: OPERANDS[0]
-   and OPERANDS[1] are a general register, memory or (into a general
-   register) a constant.  A CONST_INT is at most 64 bits (the
+   and OPERANDS[1] are a general register, a VU0 register, memory or (into
+   a general register) a constant.  A CONST_INT is at most 64 bits (the
    host's two words); its upper 64 bits are zero except for a small
    negative one.  A CONST_DOUBLE gives both halves.  */
 
@@ -2078,6 +2099,8 @@ mips_move_ti (operands, insn)
     {
       if (GET_CODE (op1) == REG && GP_REG_P (REGNO (op1)))
 	return "por %0,$0,%1";
+      if (GET_CODE (op1) == REG && VU_REG_P (REGNO (op1)))
+	return "qmfc2 %0, %1";
       if (GET_CODE (op1) == MEM)
 	return "lq %0,%1";
       if (op1 == const0_rtx)
@@ -2110,9 +2133,23 @@ mips_move_ti (operands, insn)
       return "por\t%0,$0,$0\n\tdli\t%0,%1 \t\t\t# general li macro";
     }
 
-  if (GET_CODE (op0) == MEM && GET_CODE (op1) == REG
-      && GP_REG_P (REGNO (op1)))
-    return "sq %1,%0";
+  if (GET_CODE (op0) == REG && VU_REG_P (REGNO (op0)))
+    {
+      if (GET_CODE (op1) == REG && GP_REG_P (REGNO (op1)))
+	return "qmtc2 %1, %0";
+      if (GET_CODE (op1) == REG && VU_REG_P (REGNO (op1)))
+	return "vmove %0,%1";
+      if (GET_CODE (op1) == MEM)
+	return "lqc2 %0,%1";
+    }
+
+  if (GET_CODE (op0) == MEM && GET_CODE (op1) == REG)
+    {
+      if (GP_REG_P (REGNO (op1)))
+	return "sq %1,%0";
+      if (VU_REG_P (REGNO (op1)))
+	return "sqc2 %1,%0";
+    }
 
   abort_with_insn (insn, "Bad move");
   return 0;
@@ -4665,10 +4702,21 @@ override_options ()
   mips_char_to_class['b'] = ALL_REGS;
   mips_char_to_class['y'] = GR_REGS;
   mips_char_to_class['z'] = ST_REGS;
+  mips_char_to_class['j'] = VU_REGS;
   mips_char_to_class['q'] = HI1_REG;
   mips_char_to_class['u'] = LO1_REG;
   mips_char_to_class['v'] = HILO1_REG;
   mips_char_to_class['w'] = MD1_REGS;
+
+  /* -mvu0-use-vf0-vf<n> lets the compiler allocate vf1 to vf<n>.  */
+  if (mips_vu0_string == 0)
+    mips_vu0_last = 0;
+  else if (! strncmp (mips_vu0_string, "vf", 2))
+    mips_vu0_last = atoi (mips_vu0_string + 2);
+  else
+    mips_vu0_last = VU_REG_NUM - 1;
+  if (mips_vu0_last > VU_REG_NUM - 1)
+    mips_vu0_last = VU_REG_NUM - 1;
 
   /* Set up array to map GCC register number to debug register number.
      Ignore the special purpose register numbers.  */
@@ -4732,6 +4780,9 @@ override_options ()
 		    && (size <= UNITS_PER_WORD
 			|| ((regno == MD_REG_FIRST || regno == MD1_REG_FIRST)
 			    && size == 2 * UNITS_PER_WORD)));
+
+	  else if (VU_REG_P (regno))
+	    temp = (mode == TImode);
 
 	  else
 	    temp = 0;

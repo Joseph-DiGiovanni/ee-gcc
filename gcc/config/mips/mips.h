@@ -149,6 +149,7 @@ extern const char *mips_abi_string;	/* for -mabi={32,n32,64} */
 extern const char *mips_entry_string;	/* for -mentry */
 extern const char *mips_no_mips16_string;/* for -mno-mips16 */
 extern const char *mips_explicit_type_size_string;/* for -mexplicit-type-size */
+extern const char *mips_vu0_string;	/* for -mvu0-use-vf0-vf<n> */
 extern const char *mips_align_loops_string; /* for -malign-loops= */
 extern const char *mips_align_jumps_string; /* for -malign-jumps= */
 extern const char *mips_align_funcs_string; /* for -malign-functions= */
@@ -157,6 +158,7 @@ extern const char *mips_max_skip_jumps_string; /* for -mmax-skip-jumps= */
 extern const char *mips_max_skip_funcs_string; /* -mmax-skip-functions= */
 extern int mips_align_loops, mips_align_jumps, mips_align_funcs;
 extern int mips_max_skip_loops, mips_max_skip_jumps, mips_max_skip_funcs;
+extern int mips_vu0_last;		/* last VU0 register to allocate */
 extern int mips_split_addresses;	/* perform high/lo_sum support */
 extern int dslots_load_total;		/* total # load related delay slots */
 extern int dslots_load_filled;		/* # filled load delay slots */
@@ -608,8 +610,13 @@ extern void		mips_select_section ();
   { "max-skip-jumps=", &mips_max_skip_jumps_string },			\
   { "max-skip-functions=", &mips_max_skip_funcs_string },		\
   { "no-mips16", &mips_no_mips16_string	},                              \
-  { "explicit-type-size", &mips_explicit_type_size_string }		\
+  { "explicit-type-size", &mips_explicit_type_size_string },		\
+  VU0_TARGET_OPTIONS							\
 }
+
+#define VU0_TARGET_OPTIONS						\
+  { "vu0-use-vf0-", &mips_vu0_string,					\
+      "Specify the range of vu0 registers to use" }
 
 /* This is meant to be redefined in the host dependent files.  */
 #define SUBTARGET_TARGET_OPTIONS
@@ -723,6 +730,16 @@ do									\
 	fixed_regs[27] = call_used_regs[27] = 1;                        \
 	fixed_regs[30] = call_used_regs[30] = 1;                        \
       }									\
+    /* vf0 is the constant (0, 0, 0, 1); -mvu0-use-vf0-vf<n> gives the	\
+       compiler vf1 to vf<n>.  */					\
+    {									\
+      int regno;							\
+									\
+      for (regno = VU_REG_FIRST; regno <= VU_REG_LAST; regno++)		\
+	if (regno == VU_REG_FIRST						\
+	    || regno > VU_REG_FIRST + mips_vu0_last)			\
+	  fixed_regs[regno] = call_used_regs[regno] = 1;		\
+    }									\
     SUBTARGET_CONDITIONAL_REGISTER_USAGE				\
   }									\
 while (0)
@@ -1538,7 +1555,7 @@ do {							\
    address reg ($31) was stored.  This is needed for C++ exception
    handling.  */
 
-#define FIRST_PSEUDO_REGISTER 79
+#define FIRST_PSEUDO_REGISTER 111
 
 /* 1 for registers that have pervasive standard uses
    and are not available for the register allocator.
@@ -1554,7 +1571,12 @@ do {							\
   0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,			\
   0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,			\
   0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0			\
+  VU_FIXED_REGISTERS							\
 }
+
+#define VU_FIXED_REGISTERS						\
+  ,1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,			\
+  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
 
 
 /* 1 for registers not available across function calls.
@@ -1571,7 +1593,12 @@ do {							\
   1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,			\
   1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,			\
   1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1			\
+  VU_CALL_USED_REGISTERS						\
 }
+
+#define VU_CALL_USED_REGISTERS						\
+  ,1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,			\
+  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
 
 
 /* Internal macros to classify a register number as to whether it's a
@@ -1603,6 +1630,11 @@ do {							\
 #define MD1_REG_LAST  78
 #define MD1_REG_NUM   (MD1_REG_LAST - MD1_REG_FIRST + 1)
 
+/* The R5900's coprocessor 2, VU0, in macro mode: vf0 to vf31.  */
+#define VU_REG_FIRST 79
+#define VU_REG_LAST  (FIRST_PSEUDO_REGISTER - 1)
+#define VU_REG_NUM   (VU_REG_LAST - VU_REG_FIRST + 1)
+
 #define AT_REGNUM	(GP_REG_FIRST + 1)
 #define HI_REGNUM	(MD_REG_FIRST + 0)
 #define LO_REGNUM	(MD_REG_FIRST + 1)
@@ -1623,6 +1655,7 @@ do {							\
 #define MD_REG_P(REGNO) ((unsigned) ((REGNO) - MD_REG_FIRST) < MD_REG_NUM)
 #define ST_REG_P(REGNO) ((unsigned) ((REGNO) - ST_REG_FIRST) < ST_REG_NUM)
 #define MD1_REG_P(REGNO) ((unsigned) ((REGNO) - MD1_REG_FIRST) < MD1_REG_NUM)
+#define VU_REG_P(REGNO) ((unsigned) ((REGNO) - VU_REG_FIRST) < VU_REG_NUM)
 
 /* Return number of consecutive hard regs needed starting at reg REGNO
    to hold something of mode MODE.
@@ -1636,7 +1669,8 @@ do {							\
 #define HARD_REGNO_NREGS(REGNO, MODE)					\
   (FP_REG_P (REGNO)							\
 	? ((GET_MODE_SIZE (MODE) + UNITS_PER_FPREG - 1) / UNITS_PER_FPREG) \
-   : (TARGET_MIPS5900 && GP_REG_P (REGNO) && (MODE) == TImode)	\
+   : ((TARGET_MIPS5900 && GP_REG_P (REGNO) && (MODE) == TImode)	\
+      || VU_REG_P (REGNO))						\
 	? ((GET_MODE_SIZE (MODE) + 15) / 16)				\
 	: ((GET_MODE_SIZE (MODE) + UNITS_PER_WORD - 1) / UNITS_PER_WORD))
 
@@ -1800,6 +1834,8 @@ enum reg_class
   LO01_AND_GR_REGS,
   HILO01_AND_GR_REGS,
   ST_REGS,			/* status registers (fp status) */
+  VU_REGS,			/* R5900 VU0 floating registers */
+  TI_REGS,			/* registers that hold 128 bits */
   ALL_REGS,			/* all registers */
   LIM_REG_CLASSES		/* max value + 1 */
 };
@@ -1840,8 +1876,14 @@ enum reg_class
   "LO01_AND_GR_REGS",							\
   "HILO01_AND_GR_REGS",							\
   "ST_REGS",								\
+  VU_REG_CLASS_NAMES							\
   "ALL_REGS"								\
 }
+
+/* The classes of the VU0 registers and of the registers that hold 128
+   bits.  */
+#define VU_REG_CLASS_NAMES "VU_REGS", "TI_REGS",
+#define VU_REG_CLASS_P(CLASS) ((CLASS) == VU_REGS || (CLASS) == TI_REGS)
 
 /* An initializer containing the contents of the register classes,
    as integers which are bit masks.  The Nth integer specifies the
@@ -1856,33 +1898,35 @@ enum reg_class
 
 #define REG_CLASS_CONTENTS						\
 {									\
-  { 0x00000000, 0x00000000, 0x00000000 },	/* no registers */	\
-  { 0x0003000c, 0x00000000, 0x00000000 },	/* mips16 nonarg */	\
-  { 0x000300fc, 0x00000000, 0x00000000 },	/* mips16 regs */	\
-  { 0x01000000, 0x00000000, 0x00000000 },	/* mips16 T reg */	\
-  { 0x010300fc, 0x00000000, 0x00000000 },	/* mips16 and T */	\
-  { 0xffffffff, 0x00000000, 0x00000000 },	/* integer regs */	\
-  { 0x00000000, 0xffffffff, 0x00000000 },	/* floating regs */	\
-  { 0x00000000, 0x00000000, 0x00000001 },	/* hi register */	\
-  { 0x00000000, 0x00000000, 0x00000002 },	/* lo register */	\
-  { 0x00000000, 0x00000000, 0x00000004 },	/* hilo register */	\
-  { 0x00000000, 0x00000000, 0x00000003 },	/* mul/div regs */	\
-  { 0xffffffff, 0x00000000, 0x00000001 },	/* union classes */	\
-  { 0xffffffff, 0x00000000, 0x00000002 },				\
-  { 0xffffffff, 0x00000000, 0x00000004 },				\
-  { 0x00000000, 0x00000000, 0x00001000 },	/* hi1 register */	\
-  { 0x00000000, 0x00000000, 0x00002000 },	/* lo1 register */	\
-  { 0x00000000, 0x00000000, 0x00004000 },	/* hilo1 register */	\
-  { 0x00000000, 0x00000000, 0x00003000 },	/* mul/div 1 regs */	\
-  { 0x00000000, 0x00000000, 0x00001001 },	/* hi, hi1 */		\
-  { 0x00000000, 0x00000000, 0x00002002 },	/* lo, lo1 */		\
-  { 0x00000000, 0x00000000, 0x00004004 },	/* hilo, hilo1 */	\
-  { 0x00000000, 0x00000000, 0x00003003 },	/* hi, lo, hi1, lo1 */	\
-  { 0xffffffff, 0x00000000, 0x00001001 },	/* union classes */	\
-  { 0xffffffff, 0x00000000, 0x00002002 },				\
-  { 0xffffffff, 0x00000000, 0x00004004 },				\
-  { 0x00000000, 0x00000000, 0x000007f8 },	/* status regs */	\
-  { 0xffffffff, 0xffffffff, 0x00007fff }	/* all registers */	\
+  { 0x00000000, 0x00000000, 0x00000000, 0x00000000 },	/* no registers */ \
+  { 0x0003000c, 0x00000000, 0x00000000, 0x00000000 },	/* mips16 nonarg */ \
+  { 0x000300fc, 0x00000000, 0x00000000, 0x00000000 },	/* mips16 regs */ \
+  { 0x01000000, 0x00000000, 0x00000000, 0x00000000 },	/* mips16 T reg */ \
+  { 0x010300fc, 0x00000000, 0x00000000, 0x00000000 },	/* mips16 and T */ \
+  { 0xffffffff, 0x00000000, 0x00000000, 0x00000000 },	/* integer regs */ \
+  { 0x00000000, 0xffffffff, 0x00000000, 0x00000000 },	/* floating regs */ \
+  { 0x00000000, 0x00000000, 0x00000001, 0x00000000 },	/* hi register */ \
+  { 0x00000000, 0x00000000, 0x00000002, 0x00000000 },	/* lo register */ \
+  { 0x00000000, 0x00000000, 0x00000004, 0x00000000 },	/* hilo register */ \
+  { 0x00000000, 0x00000000, 0x00000003, 0x00000000 },	/* mul/div regs */ \
+  { 0xffffffff, 0x00000000, 0x00000001, 0x00000000 },	/* union classes */ \
+  { 0xffffffff, 0x00000000, 0x00000002, 0x00000000 },			\
+  { 0xffffffff, 0x00000000, 0x00000004, 0x00000000 },			\
+  { 0x00000000, 0x00000000, 0x00001000, 0x00000000 },	/* hi1 register */ \
+  { 0x00000000, 0x00000000, 0x00002000, 0x00000000 },	/* lo1 register */ \
+  { 0x00000000, 0x00000000, 0x00004000, 0x00000000 },	/* hilo1 register */ \
+  { 0x00000000, 0x00000000, 0x00003000, 0x00000000 },	/* mul/div 1 regs */ \
+  { 0x00000000, 0x00000000, 0x00001001, 0x00000000 },	/* hi, hi1 */	\
+  { 0x00000000, 0x00000000, 0x00002002, 0x00000000 },	/* lo, lo1 */	\
+  { 0x00000000, 0x00000000, 0x00004004, 0x00000000 },	/* hilo, hilo1 */ \
+  { 0x00000000, 0x00000000, 0x00003003, 0x00000000 },	/* hi, lo, hi1, lo1 */ \
+  { 0xffffffff, 0x00000000, 0x00001001, 0x00000000 },	/* union classes */ \
+  { 0xffffffff, 0x00000000, 0x00002002, 0x00000000 },			\
+  { 0xffffffff, 0x00000000, 0x00004004, 0x00000000 },			\
+  { 0x00000000, 0x00000000, 0x000007f8, 0x00000000 },	/* status regs */ \
+  { 0x00000000, 0x00000000, 0xffff8000, 0x00007fff },	/* VU0 regs */	\
+  { 0xffffffff, 0x00000000, 0xffff8000, 0x00007fff },	/* 128-bit regs */ \
+  { 0xffffffff, 0xffffffff, 0xffffffff, 0x00007fff }	/* all registers */ \
 }
 
 
@@ -1932,7 +1976,12 @@ extern enum reg_class mips_regno_to_class[];
   32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47,	\
   48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63,	\
   64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78		\
+  VU_REG_ALLOC_ORDER							\
 }
+
+#define VU_REG_ALLOC_ORDER						\
+  ,79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95,	\
+  96, 97, 98, 99,100,101,102,103,104,105,106,107,108,109,110
 
 /* ORDER_REGS_FOR_LOCAL_ALLOC is a macro which permits reg_alloc_order
    to be rearranged based on a particular function.  On the mips16, we
@@ -2101,15 +2150,14 @@ extern enum reg_class	mips_secondary_reload_class ();
 /* Return the maximum number of consecutive registers
    needed to represent mode MODE in a register of class CLASS.
 
-   A TImode value in general registers counts as two words (the reload
-   of `(long long) a * b' from accum spills the pair $6, $7 for
-   reload_outdi's TImode scratch), though it takes one register (`sq
+   On the R5900 a TImode value takes one general or VU0 register (`sq
    $5' for the second argument).  */
 
 #define CLASS_UNITS(mode, size)						\
   ((GET_MODE_SIZE (mode) + (size) - 1) / (size))
 
-#define TI_REG_CLASS_P(CLASS) 0
+#define TI_REG_CLASS_P(CLASS) \
+  (GR_REG_CLASS_P (CLASS) || VU_REG_CLASS_P (CLASS))
 
 #define CLASS_MAX_NREGS(CLASS, MODE)					\
   ((CLASS) == FP_REGS							\
@@ -4014,7 +4062,42 @@ while (0)
   &mips_reg_names[76][0],						\
   &mips_reg_names[77][0],						\
   &mips_reg_names[78][0],						\
+  VU_REGISTER_NAMES							\
 }
+
+#define VU_REGISTER_NAMES						\
+  &mips_reg_names[79][0],						\
+  &mips_reg_names[80][0],						\
+  &mips_reg_names[81][0],						\
+  &mips_reg_names[82][0],						\
+  &mips_reg_names[83][0],						\
+  &mips_reg_names[84][0],						\
+  &mips_reg_names[85][0],						\
+  &mips_reg_names[86][0],						\
+  &mips_reg_names[87][0],						\
+  &mips_reg_names[88][0],						\
+  &mips_reg_names[89][0],						\
+  &mips_reg_names[90][0],						\
+  &mips_reg_names[91][0],						\
+  &mips_reg_names[92][0],						\
+  &mips_reg_names[93][0],						\
+  &mips_reg_names[94][0],						\
+  &mips_reg_names[95][0],						\
+  &mips_reg_names[96][0],						\
+  &mips_reg_names[97][0],						\
+  &mips_reg_names[98][0],						\
+  &mips_reg_names[99][0],						\
+  &mips_reg_names[100][0],						\
+  &mips_reg_names[101][0],						\
+  &mips_reg_names[102][0],						\
+  &mips_reg_names[103][0],						\
+  &mips_reg_names[104][0],						\
+  &mips_reg_names[105][0],						\
+  &mips_reg_names[106][0],						\
+  &mips_reg_names[107][0],						\
+  &mips_reg_names[108][0],						\
+  &mips_reg_names[109][0],						\
+  &mips_reg_names[110][0],
 
 /* print-rtl.c can't use REGISTER_NAMES, since it depends on mips.c.
    So define this for it.  */
@@ -4031,7 +4114,15 @@ while (0)
   "hi",   "lo",   "accum","$fcc0","$fcc1","$fcc2","$fcc3","$fcc4",	\
   "$fcc5","$fcc6","$fcc7","$rap",					\
   "hi1", "lo1", "accum1"						\
+  VU_DEBUG_REGISTER_NAMES						\
 }
+
+#define VU_DEBUG_REGISTER_NAMES						\
+  , "vf0", "vf1", "vf2", "vf3", "vf4",					\
+  "vf5", "vf6", "vf7", "vf8", "vf9", "vf10", "vf11", "vf12",		\
+  "vf13", "vf14", "vf15", "vf16", "vf17", "vf18", "vf19", "vf20",	\
+  "vf21", "vf22", "vf23", "vf24", "vf25", "vf26", "vf27", "vf28",	\
+  "vf29", "vf30", "vf31"
 
 /* If defined, a C initializer for an array of structures
    containing a name and a register number.  This macro defines
