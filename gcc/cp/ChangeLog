@@ -1,5 +1,10 @@
 2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* lex.c (init_parse): Exit with FATAL_EXIT_CODE instead of
+	aborting when cpp_start_read fails.
+
+2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* cp-tree.h (flag_embedded_cxx): Declare.
 	* decl2.c (flag_embedded_cxx): New.
 	(lang_decode_option): Take -fembedded-cxx.

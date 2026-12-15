@@ -490,7 +490,7 @@ init_parse (filename)
 #if USE_CPPLIB
   parse_in.show_column = 1;
   if (! cpp_start_read (&parse_in, filename))
-    abort ();
+    exit (FATAL_EXIT_CODE);	/* cpplib has reported the error.  */
 
   /* cpp_start_read always puts at least one line directive into the
      token buffer.  We must arrange to read it out here. */

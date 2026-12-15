@@ -1,5 +1,10 @@
 2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
 
+	* c-lex.c (init_parse): Exit with FATAL_EXIT_CODE instead of
+	aborting when cpp_start_read fails.
+
+2026-12-15  Joseph DiGiovanni  <good.yard7176@jdigi.net>
+
 	* toplev.c (flag_volatile_static): Remove.
 	(flag_peephole2, flag_unaligned_struct_hack)
 	(flag_optimize_comparisons): New.

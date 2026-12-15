@@ -200,7 +200,7 @@ init_parse (filename)
 #else /* !USE_CPPLIB */
   parse_in.show_column = 1;
   if (! cpp_start_read (&parse_in, filename))
-    abort ();
+    exit (FATAL_EXIT_CODE);	/* cpplib has reported the error.  */
 
   if (filename == 0 || !strcmp (filename, "-"))
     filename = "stdin";
