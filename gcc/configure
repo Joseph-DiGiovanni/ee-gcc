@@ -5894,7 +5894,7 @@ if test "${with_gcc_version_trigger+set}" = set; then
 else
 	gcc_version_trigger=${srcdir}/version.c
 fi
-gcc_version=`sed -e 's/.*\"\([^ \"]*\)[ \"].*/\1/' < ${gcc_version_trigger}`
+gcc_version=`sed -n -e '/version_string/{s/.*\"\([^ \"]*\)[ \"].*/\1/p;q;}' < ${gcc_version_trigger}`
 
 # Internationalization
 PACKAGE=gcc

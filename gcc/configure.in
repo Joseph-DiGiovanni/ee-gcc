@@ -3648,7 +3648,7 @@ else
 	gcc_version_trigger=${srcdir}/version.c
 fi
 changequote(,)dnl
-gcc_version=`sed -e 's/.*\"\([^ \"]*\)[ \"].*/\1/' < ${gcc_version_trigger}`
+gcc_version=`sed -n -e '/version_string/{s/.*\"\([^ \"]*\)[ \"].*/\1/p;q;}' < ${gcc_version_trigger}`
 changequote([,])dnl
 
 # Internationalization

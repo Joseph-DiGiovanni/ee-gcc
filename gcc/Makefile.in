@@ -248,7 +248,7 @@ GTHREAD_FLAGS=@gthread_flags@
 gcc_version=@gcc_version@
 gcc_version_trigger=@gcc_version_trigger@
 version=$(gcc_version)
-mainversion=`sed -e 's/.*\"\([0-9]*\.[0-9]*\).*/\1/' < $(srcdir)/version.c`
+mainversion=`sed -n -e '/version_string/{s/.*\"\([0-9]*\.[0-9]*\).*/\1/p;q;}' < $(srcdir)/version.c`
 
 # Common prefix for installation directories.
 # NOTE: This directory must exist when you start installation.
